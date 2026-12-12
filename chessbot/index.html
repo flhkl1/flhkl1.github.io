@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chessbot: full games of chess on a $360-class arm · CS 180 final project</title>
+<meta name="description" content="A 3D-printed arm with hobby servos plays full games of chess against a person by measuring its gripper against the board. CS 180 final project, UC Berkeley, Fall 2026.">
+<style>
+/* Everything this page needs lives in this one block: ambient.js carries <style>
+   tags across its page swaps, but not <link> tags in the head. */
+:root{
+  --paper:#faf8f3; --ink:#1b1a17; --soft:#55524b; --faint:#8b877d;
+  --rule:#e4dfd3; --wood:#9a5b2e; --wood-soft:#f1e7da; --night:#0d0c0a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+  font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--wood);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--wood)}
+
+/* ---- the film comes first ---- */
+.film{background:var(--night);padding:0 0 26px}
+.film .bar{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;
+  padding:16px 24px;font-family:var(--sans);font-size:13px;letter-spacing:.02em;color:#b9b3a6}
+.film .bar a{color:#e9e4d8;text-decoration:none}
+.film .bar a:hover{color:#fff}
+.film .frame{max-width:1180px;margin:0 auto;padding:0 24px}
+.film .ratio{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.film iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.film .note{max-width:1180px;margin:10px auto 0;padding:0 24px;font-family:var(--sans);font-size:12.5px;color:#8f897c}
+
+/* ---- the write-up ---- */
+main{max-width:720px;margin:0 auto;padding:64px 24px 40px}
+.kicker{font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood);margin:0 0 18px}
+h1{font-size:clamp(2.1rem,5.2vw,3.3rem);line-height:1.08;font-weight:500;letter-spacing:-.015em;margin:0 0 22px;text-wrap:balance}
+.dek{font-size:1.28rem;line-height:1.45;color:var(--soft);margin:0 0 30px;text-wrap:pretty}
+.by{font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--soft);margin:0 0 6px}
+.by b{color:var(--ink);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;font-family:var(--sans);font-size:14.5px}
+.links a{text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:7px 16px}
+.links a.fill{background:var(--ink);color:var(--paper)}
+.links a:hover{background:var(--wood);border-color:var(--wood);color:#fff}
+hr{border:0;border-top:1px solid var(--rule);margin:48px 0}
+h2{font-size:1.72rem;line-height:1.2;font-weight:500;letter-spacing:-.01em;margin:64px 0 14px;text-wrap:balance}
+h3{font-family:var(--sans);font-size:1.02rem;font-weight:650;margin:36px 0 6px}
+p{margin:0 0 20px;text-wrap:pretty}
+ul,ol{margin:0 0 20px;padding-left:1.3em}
+li{margin:0 0 8px}
+code{font-family:var(--mono);font-size:.84em;background:var(--wood-soft);padding:1px 5px;border-radius:3px}
+.math{font-family:var(--serif);font-style:italic;white-space:nowrap}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:40px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.stats div{padding:16px 14px 16px 0}
+.stats b{display:block;font-size:2rem;line-height:1.1;font-weight:500;letter-spacing:-.01em}
+.stats span{display:block;font-family:var(--sans);font-size:13px;line-height:1.4;color:var(--soft);margin-top:6px}
+
+figure{margin:36px 0}
+figure.wide{width:min(1100px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+figure img{display:block;width:100%;height:auto;border-radius:4px;background:#eee}
+figure .pair{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:end}
+figcaption{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--soft);margin-top:10px;max-width:720px}
+figure.wide figcaption{margin-left:auto;margin-right:auto}
+
+.callout{border-left:3px solid var(--wood);background:var(--wood-soft);padding:16px 20px;margin:28px 0;border-radius:0 4px 4px 0}
+.callout p:last-child{margin-bottom:0}
+
+.scroll{overflow-x:auto;margin:26px 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14.5px;line-height:1.4}
+caption{caption-side:bottom;text-align:left;font-size:13.5px;color:var(--soft);padding-top:10px;line-height:1.5}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{font-weight:600}
+
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:14px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;
+  border:1px solid var(--ink);font-family:var(--sans);font-size:13px;display:grid;place-items:center}
+
+.moves{font-family:var(--mono);font-size:14px;line-height:1.7;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:14px 18px;margin:0 0 20px}
+footer{max-width:720px;margin:0 auto;padding:10px 24px 80px;font-family:var(--sans);font-size:13.5px;color:var(--faint);line-height:1.6}
+footer a{text-decoration-color:var(--rule)}
+@media(max-width:640px){
+  body{font-size:17.5px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  figure .pair{grid-template-columns:1fr}
+  main{padding-top:44px}
+}
+</style>
+</head>
+<body>
+
+<!-- THE FILM. Paste the YouTube video id into data-youtube (the part after
+     watch?v=) and the page plays that. While it is empty, the page plays the
+     Twitch broadcast of the game instead. -->
+<section class="film" id="film" data-youtube="" data-twitch-video="2954826830">
+  <div class="bar"><a href="../">← Jack Yang · CS 180</a><span>Final project · Fall 2026</span></div>
+  <div class="frame"><div class="ratio" id="film-slot"></div></div>
+  <p class="note" id="film-note"></p>
+</section>
+
+<main>
+  <p class="kicker">CS 180 final project · Computer vision</p>
+  <h1>Chessbot: full games of chess on a $360-class arm</h1>
+  <p class="dek">Our arm is 3D-printed, runs on hobby servos, and does not know where its own gripper is to within a centimetre. It plays chess anyway, because it measures itself against the board.</p>
+  <p class="by"><b>Jack Tianxi Yang</b>, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui</p>
+  <p class="by">University of California, Berkeley · December 2026</p>
+  <div class="links">
+    <a class="fill" href="chessbot-paper.pdf">Read the paper (PDF)</a>
+    <a href="https://github.com/flhkl1/chess-bot">Code and weights</a>
+    <a href="#results">Results</a>
+  </div>
+
+  <div class="stats">
+    <div><b>11…Qxh2#</b><span>checkmate against a person, 10 December 2026</span></div>
+    <div><b>14 / 14</b><span>grasps held on the real arm with the wrist loop</span></div>
+    <div><b>2.6 mm</b><span>mean placement error on the real arm</span></div>
+    <div><b>5.0 → 0.7 mm</b><span>median placement error in simulation, open loop to closed loop</span></div>
+  </div>
+
+  <h2>The problem</h2>
+  <p>A chess robot has to do three things: read the position, choose a move, and move a piece without disturbing the other 31. Engines solved the second one decades ago. This project is about the first and the third, and on cheap hardware both of them turned out to be computer vision problems.</p>
+  <p>Our arm is an SO-101 that we lengthened and printed ourselves. Printed links bend. Hobby servos sag and have backlash. After our best calibration, the arm's own model put the gripper a median 3.2 mm, and up to 10 mm, away from where it really was. A chess grasp tolerates about 2 mm.</p>
+
+  <h2>The idea</h2>
+  <p>The idea is simple. A chessboard is a flat grid of known size, which is exactly the kind of thing people print out to calibrate a camera. So we stopped trusting the arm and started trusting the board.</p>
+  <p>On the way down to every piece and every square, a camera on the wrist finds the board's inner corners, solves for its own pose relative to the board, and corrects the gripper by a few millimetres. A keypoint detector measures the piece in the same frame. Joint offsets, sag and backlash all cancel, because the arm's kinematic model is no longer in the measurement.</p>
+  <div class="callout"><p>This was not the plan. We set out to extend a vision-language-action chess robot (a fine-tuned π0.5 that moves one king on an empty board) to boards that move. Our two π0.5 fine-tunes scored 0 of 30 in closed-loop simulation, the stock arm was too short for a real board, and open-loop planning was not accurate enough on a printed arm. Each of those pushed the project toward geometry.</p></div>
+
+  <figure class="wide">
+    <img src="media/three_cameras.jpg" alt="Three camera views of the chessboard at the same instant: from the side, from overhead, and from the wrist with a queen held in the gripper.">
+    <figcaption>What the robot sees at one instant of the game of 8 December: the side camera, the overhead camera, and the wrist camera with a queen in the jaws. All three are ordinary 1280×720 webcams.</figcaption>
+  </figure>
+
+  <h2>Two loops</h2>
+  <p>There is a slow loop and a fast loop.</p>
+  <p><b>The slow loop</b> reads the position from the fixed cameras about every 2.5 seconds. When it is sure the person has made a legal move, Stockfish (held to Elo 1500) picks the reply, and a planner works out the big motion in a simulated copy of the rig, with collision checks against every piece.</p>
+  <p><b>The fast loop</b> runs during every pick and every place. The planner only brings the gripper to a hover over the square. From there the wrist camera takes over: look, correct, descend, look again. A pick is three or four looks.</p>
+
+  <h2>Calibration</h2>
+  <p>Before any of this works the cameras have to be calibrated, and this is where we lost the most time.</p>
+  <ul>
+    <li><b>Intrinsics.</b> Each camera from 15 to 25 tilted views of a ChArUco board. Reprojection error came out at 0.33 px (overhead), 0.47 px (side) and 0.37 px (wrist, a 105° × 73° field of view). Our printed target was scaled, 28.43 mm squares for a nominal 30, which scales every metric number after it. Measure the print.</li>
+    <li><b>Extrinsics.</b> One ChArUco snapshot seen by both fixed cameras, solved by PnP, plus twelve jaw-tip touches to tie the cameras to the arm. The touches exposed joint offsets of up to 11.7°.</li>
+    <li><b>Hand-eye.</b> A bundle adjustment over the camera mount, the target pose and three joint corrections. Views collected by guiding the arm by hand were unusable, because hand forces bend the plastic links (2.2° of noise per view). When the arm replays the poses itself the noise drops to 0.8°. This is how we found a 21 mm, 3.5° disagreement between the cameras and the arm, which explained our first missed grasp.</li>
+    <li><b>Colour.</b> The overhead camera had locked itself at its coldest white balance with maximum gain. We bisect brightness until the light squares sit at 200 of 255, sweep the colour temperature, then apply per-channel gains.</li>
+  </ul>
+
+  <h2>Finding the board</h2>
+  <p>We wrote three board finders, each one because the previous one failed somewhere.</p>
+  <h3>1. The checkerboard detector</h3>
+  <p>OpenCV's <code>findChessboardCornersSB</code> on the 7 × 7 inner grid, falling back to smaller sub-grids when pieces hide the outer ranks. A sub-grid only fixes the lattice up to a whole-square shift and a 90° turn, so every placement is scored against the light and dark pattern at the 49 inner corners, then refined with a RANSAC homography. In simulation this finds square centres to a median 0.7 mm. On real photos with a full set of pieces it finds the board 65.3% of the time. It wants a complete checker pattern, and a game in progress does not give it one.</p>
+  <h3>2. A lattice finder from saddle points</h3>
+  <p>The second finder assumes most corners are hidden and builds the grid up from basic operations:</p>
+  <ol class="steps">
+    <li>Corner candidates are saddle points of the smoothed image (the determinant of the Hessian is negative), kept only if a ring of samples around the point changes sign exactly four times. A piece edge gives two sign changes. Texture gives many.</li>
+    <li>From each corner, along each of its four edge directions, link the nearest corner whose own directions agree. The mutual links fall into two families, and those are the lattice steps.</li>
+    <li>Grow integer lattice coordinates from a seed, neighbour by neighbour, letting the step follow perspective.</li>
+    <li>Fit a homography from lattice coordinates to pixels with RANSAC, add every candidate that lands on a predicted node, and fit again.</li>
+    <li>Choose which 8 × 8 block is the board from square interiors, straight sides, and the rule that corners only appear on lines 1 to 7.</li>
+  </ol>
+  <p>It needs no stored camera pose, so a camera that got bumped still works. This is what read the board during the games.</p>
+
+  <figure class="wide">
+    <img src="media/overhead_pipeline.jpg" alt="Three panels on a real overhead camera frame: saddle-point corner candidates, the fitted eight by eight grid with piece keypoints, and the rectified board with white and black occupancy dots.">
+    <figcaption>The slow loop on a real frame from the overhead camera, made by running our released code and weights on the recording. Left: 89 saddle-point candidates, of which the green ones were accepted into the lattice. Middle: the 8 × 8 block and each piece's base and top keypoints. Right: every base keypoint mapped onto the board lands in a square, 32 pieces, 16 of each colour.</figcaption>
+  </figure>
+
+  <h3>3. A corner network for the wrist</h3>
+  <p>From the wrist the board fills the frame at any roll, the jaws and a held piece cover the middle, and the hand-made saddle test breaks under glare and motion blur. So we trained a small fully convolutional network: a YOLO11s backbone, a top-down decoder back to quarter resolution, and two heads that predict a corner heatmap and a sub-pixel offset, trained with the CenterNet focal loss. It has 5.97 M parameters and runs in about 0.1 s on a laptop CPU.</p>
+  <p>The training data is the interesting part:</p>
+  <ul>
+    <li><b>About 7,000 synthetic wrist views</b> rendered in Blender, at any roll, 1.1 to 9 squares above random boards, with glare and a dark strip for our folding board's hinge. Labels are exact, and a corner hidden behind a piece is a negative.</li>
+    <li><b>Public board photos</b>, where only the four outer corners are labelled. The 49 inner corners follow from the homography, and a corner that might be under a piece is ignored in the loss.</li>
+    <li><b>218 frames from our own rig.</b></li>
+    <li><b>The real jaws, pasted in.</b> The jaws are fixed to the camera while everything else moves, so over a recording a jaw pixel barely changes. A low median absolute deviation over time is a jaw mask. We cut the jaws out and paste them onto training images.</li>
+  </ul>
+  <p>Corner F1 is 0.91 on synthetic test renders, 0.95 on real photos, and 0.97 on a second run from the same rig (an easy test, not a test of generalisation).</p>
+
+  <h2>Reading the game without reading the pieces</h2>
+  <p>We started the standard way: rectify the board and classify each of the 64 squares. A DINOv2 ViT-S trained on ChessReD plus 11,625 frames we harvested from chess videos reads 99.1% of squares on held-out videos. But steep overhead views, which are exactly what a robot's fixed camera sees, stayed weak. On another robot's overhead frames, that model called the king a king 5.8% of the time and a bishop 56% of the time. And on the first evening with our long arm, a piece detector found nothing at all in the room's evening light.</p>
+  <p>Two changes fixed this.</p>
+  <h3>Pieces as two keypoints</h3>
+  <p>PiecePose is one YOLO11s-pose model that outputs, for each piece, a class and two keypoints: the centre of the base and the top. The base is on the board plane by definition, so it maps through the board homography straight to a square, with no parallax to correct. It was trained on 23,000 Blender renders, then on 7,218 real photos relabelled by the first-stage model. On two piece sets it had never seen it reads 97.8% and 98.0% of squares, against 93.4% and 88.4% for our earlier box detector.</p>
+  <h3>Do not classify, compare</h3>
+  <p>In a game the robot already knows the position. It does not need to recognise 32 pieces. It needs to decide which of roughly 30 legal moves just happened. So the board service scores the current position, and the position after every legal move, against what the cameras see: a cost of 1 for a missing or extra piece, 1 for a wrong colour, and only 0.5 for a wrong type. The game advances only when one move beats "nothing happened" and every other move by a margin, three reads in a row. A hand or the arm over the board never fits a legal move, so occlusion takes care of itself.</p>
+
+  <h2>The wrist loop</h2>
+  <figure class="wide">
+    <img src="media/wrist_pipeline.jpg" alt="Four panels on a real wrist camera frame: the undistorted frame with the gripper jaws at the bottom, detected corner peaks, the fitted board lattice, and base and top keypoints on each piece.">
+    <figcaption>One look of the fast loop on a real wrist frame, made by running our released code and weights on the recording. The corner network finds the inner corners, the lattice is labelled and solved by PnP (here the camera is 113 mm above the board, from 19 corners), and PiecePose gives each piece's base and top. Standing pieces point their heads down in this view, so the frame is turned 180° before the detector sees it.</figcaption>
+  </figure>
+
+  <h3>Camera pose from the board</h3>
+  <p>The corner network gives unlabelled points. Turning them into a pose is the hard part, because a checker pattern looks the same if you slide it one square over.</p>
+  <ul>
+    <li><b>First look.</b> The only prior is the arm's own kinematics. We build the local lattice, which fixes each corner's coordinates up to a whole-square shift and the 8 symmetries of the grid, solve PnP for every labelling, and keep the one nearest the kinematic prediction. A one-square shift swaps dark and light squares, so labellings that put dark squares on light ones are dropped first. Brightness is sampled near each cell's corners, because a piece covers the middle of its square.</li>
+    <li><b>Later looks.</b> The prediction is the last measured pose moved by the commanded motion, good to under a millimetre. Project the 49 inner corners, pair each with the nearest detection, solve PnP with RANSAC, and refine. This works with a piece in the jaws.</li>
+    <li><b>Too few corners.</b> Near the grasp height only 3 to 5 corners show between the jaws and the pieces. A full six-parameter fit, held to the prediction by a prior, returned a pose in 424 of 424 replayed trials, a median 1.1 mm from the full-corner answer. The simpler fix we tried first managed 68%, and on the real arm it once lost three looks in a row and released a pawn blind.</li>
+  </ul>
+  <p>One more thing the real arm needed: a droop prior. Kinematics put the camera 24 to 32 mm too high with the shoulder spring off, because gears and printed links bend behind the encoders. That is far enough for the first look to pick the wrong labelling. With a droop model in the prior, first looks went from a pose in 13 of 43 recorded frames to 43 of 43.</p>
+
+  <h3>Where the piece is</h3>
+  <p>The base keypoint's ray is intersected with the board plane using the pose just measured. Over several looks the position is fused by least squares on reprojection error, with the base weighted half as much as the top, because from the wrist the base centre is hidden under the piece.</p>
+  <p>Two details mattered. At full resolution a piece a few centimetres away is 300 to 400 px tall, bigger than anything in training: the same weights found the pawn in 3 of 12 close frames at input size 1280 and 12 of 12 at 800. And the whole-board model named the pawn's class correctly in 1 of 12 close looks, so we built training data for exactly this view: meshes of our set lathed from a product photo, about 3,000 renders from the camera poses of real looks, with the real jaws pasted in. After one fine-tune the class was right on 25 of 25 held-out real looks, up from 7.</p>
+
+  <h2 id="results">Results</h2>
+  <h3>In simulation</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Arm errors</th><th>Mode</th><th class="n">Held at first close</th><th class="n">Placement error, mm (median / p90 / max)</th></tr></thead>
+    <tbody>
+      <tr><td>Nominal</td><td>Open loop</td><td class="n">13 / 18</td><td class="n">5.0 / 9.6 / 12.4</td></tr>
+      <tr class="best"><td></td><td>Closed loop</td><td class="n">16 / 18</td><td class="n">0.7 / 1.7 / 2.3</td></tr>
+      <tr><td>Stress (2× joint, 3× hand-eye)</td><td>Open loop</td><td class="n">8 / 18</td><td class="n">7.7 / 9.7 / 10.1</td></tr>
+      <tr class="best"><td></td><td>Closed loop</td><td class="n">17 / 18</td><td class="n">1.1 / 2.0 / 2.4</td></tr>
+    </tbody>
+    <caption>Blender renders the wrist camera, the real networks measure, and MuJoCo handles contact. Fresh seed, code frozen, run once.</caption>
+  </table></div>
+
+  <h3>On the real arm</h3>
+  <p>The first night produced 4 complete pick-and-places in 17 attempts. After the fixes above, over 16 pawn moves the jaw closed 14 times and held 14 times. In 13 placements the pawn ended a mean 2.6 mm (at most 5.0 mm) from the square's centre by the loop's own look after release, and within about 2 mm by eye and ruler. One move took about a minute.</p>
+
+  <h3>Games</h3>
+  <p>On 8 December the robot played Black against one of us to move 14. It was not a clean game: we logged five hardware incidents and fifteen arm-move incidents, and several moves were finished by hand.</p>
+  <p>On 10 December, after a new calibration procedure and fixes from that incident list, it played two games. In the first it delivered checkmate with 11…Qxh2#. The second ran to move 20 before the person ended it.</p>
+  <div class="callout"><p>These games came with compromises. Each one spanned several program launches, resuming from the position reached. We switched off two height limits after one of them blocked the mating move, let the loop continue on its own estimate when it could not see the board, and let failed moves retry. We do not have per-move statistics for these games yet.</p></div>
+
+  <h2>What did not work</h2>
+  <ul>
+    <li><b>The learned policy.</b> Two π0.5 fine-tunes, one replicating the original setup and one for our long arm, each scored 0 of 30 in closed-loop simulation. Offline error looked reasonable and did not predict this. We do not claim π0.5 cannot do the task, only that we did not get it to with one GPU.</li>
+    <li><b>Classifying pieces from the robot's own cameras.</b> Fine-tuning on photos from our rig barely helped one model and hurt another.</li>
+    <li><b>Measuring pieces by silhouette.</b> An early piece finder compared against an empty-board photo. It called a 50 mm queen a 23.5 mm pawn, because the photo was an hour old and the light had drifted.</li>
+    <li><b>Open-loop accuracy.</b> No amount of calibration got a printed arm inside grasp tolerance across the whole board.</li>
+  </ul>
+
+  <h2>A longer arm</h2>
+  <p>The stock SO-101 only reaches every square on boards with squares up to about 30 mm. We set a bar we called "all green": on all 64 squares the gripper has to grasp both a pawn and a king at no more than 15° of tilt and carry a pawn over the tallest piece. That takes 290 mm of extra length for a tournament board, and we chose +140 mm on the upper arm and +150 mm on the forearm, with a spring behind the shoulder to carry the extra torque. It prints in about 12 hours and 340 g of PLA.</p>
+  <figure>
+    <div class="pair">
+      <img src="media/arm_stock_vs_long.jpg" alt="Render of the stock arm and the longer arm stretched out side by side.">
+      <img src="media/arm_over_board.jpg" alt="Render of the long arm reaching across a tournament-size chessboard.">
+    </div>
+    <figcaption>The stock and long follower (reach 513 mm and 803 mm), and the long arm over a 57 mm board. Both are renders from our CAD and simulator, not photographs.</figcaption>
+  </figure>
+
+  <h2>What we learned</h2>
+  <p><b>The hard part was knowing where the gripper is.</b> We expected it to be the learned policy. The fix was not a better arm model but a measurement that does not need one. A chessboard makes that unusually cheap, because the calibration target is already in the scene.</p>
+  <p><b>Use what you already know.</b> Reading a position from scratch is hard. Deciding which legal move just happened is not. Classifying a piece from the wrist is hard. Locating the base of the piece you already know is on that square is not.</p>
+  <p><b>Synthetic data worked when it copied the failure.</b> Generic renders did not transfer. Renders made from the real camera poses, of our set, with the real jaws pasted in, fixed the detector in one fine-tune.</p>
+
+  <h2>Limitations</h2>
+  <p>The headline result is two games on one board, one piece set and one rig, against team members. It shows the system can play, not how reliably. We have not tested other boards, sets or lighting on the real arm. The rank nearest the robot's base is still hard, and the one-piece numbers on the real arm are for a pawn. The full account, with every number and its caveats, is in the <a href="chessbot-paper.pdf">paper</a>.</p>
+
+  <hr>
+  <p class="by"><b>Team.</b> Jack Tianxi Yang, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui. Built for CS 180 / 280A (Intro to Computer Vision and Computational Photography) at UC Berkeley, Fall 2026, with Alexei Efros and Ren Ng.</p>
+  <p class="by">The project started from the SO-101 chess robot of Kripner and Straka, whose simulator and data we used early on.</p>
+</main>
+
+<footer>
+  <a href="../">← Back to all projects</a>
+</footer>
+
+<script>
+/* Fill the film slot. YouTube if an id has been pasted in above; otherwise the
+   Twitch broadcast, which needs this page's own host name as its "parent". */
+(function(){
+  var film = document.getElementById('film');
+  var slot = document.getElementById('film-slot');
+  var note = document.getElementById('film-note');
+  if(!film || !slot) return;
+  var yt = (film.getAttribute('data-youtube') || '').trim();
+  var tw = (film.getAttribute('data-twitch-video') || '').trim();
+  var f = document.createElement('iframe');
+  f.setAttribute('allowfullscreen','');
+  f.setAttribute('loading','eager');
+  if(yt){
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?rel=0&modestbranding=1';
+    f.title = 'Chessbot: the film';
+    f.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  } else if(tw){
+    f.src = 'https://player.twitch.tv/?video=' + encodeURIComponent(tw) +
+            '&parent=' + encodeURIComponent(location.hostname) + '&autoplay=false';
+    f.title = 'Chessbot: the broadcast of the game';
+    if(note) note.textContent = 'This is the unedited broadcast of the game. The edited film replaces it here once it is uploaded.';
+  } else { return; }
+  slot.appendChild(f);
+})();
+</script>
+<script src="../assets/ambient.js?v=2"
+        data-src="../assets/audio/call-it-what-you-like.mp3"
+        data-title="Call It What You Like"></script>
+</body>
+</html>

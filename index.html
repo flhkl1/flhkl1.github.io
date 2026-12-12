@@ -278,6 +278,25 @@ footer{text-align:center;font-family:var(--display);font-size:9.5px;
   <span class="avatar-label">Project 4 &nbsp;→</span>
 </a>
 
+<!-- The chequered ottoman in front of the doors: the way into Chessbot, the final
+     project. Its cushions are the nearest thing in the room to a chessboard. Same
+     treatment as the others -- traced in the painting's natural pixels, lit from
+     the edge -- and a plain link, so ambient.js carries it with its usual fade. -->
+<a class="avatar" id="ottoman" href="./chessbot/"
+   aria-label="Enter Chessbot, the final project · the chequered ottoman">
+  <svg class="door" aria-hidden="true">
+    <defs>
+      <path id="ottoman-path" vector-effect="non-scaling-stroke" d="M1202 573 L1372 592 L1352 665 L1318 752 L1118 734 L1120 700 L1182 625 Z"/>
+    </defs>
+    <g id="ottoman-g">
+      <use class="hit"  href="#ottoman-path"/>
+      <use class="glow" href="#ottoman-path"/>
+      <use class="rim"  href="#ottoman-path"/>
+    </g>
+  </svg>
+  <span class="avatar-label">Chessbot &nbsp;→</span>
+</a>
+
 <div class="wrap">
   <div class="eyebrow"><a class="ig" href="https://www.instagram.com/jackyang03/"
          target="_blank" rel="noopener noreferrer">Jack Yang</a></div>
@@ -319,6 +338,10 @@ footer{text-align:center;font-family:var(--display);font-size:9.5px;
   var win      = document.getElementById('window');
   var winG     = document.getElementById('window-g');
   var winLabel = win && win.querySelector('.avatar-label');
+  var OTT   = { cx:1245, cy:662 };        // the chequered ottoman, Chessbot
+  var ott      = document.getElementById('ottoman');
+  var ottG     = document.getElementById('ottoman-g');
+  var ottLabel = ott && ott.querySelector('.avatar-label');
   if(!img || !hot) return;
 
   function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
@@ -434,6 +457,16 @@ footer{text-align:center;font-family:var(--display);font-size:9.5px;
       win.classList.add('placed');
     }
 
+    if(ott){
+      if(ottG) ottG.setAttribute('transform',
+        'translate(' + ox + ',' + oy + ') scale(' + scale + ')');
+      if(ottLabel){
+        ottLabel.style.left = (ox + OTT.cx*scale) + 'px';
+        ottLabel.style.top  = (oy + OTT.cy*scale) + 'px';
+      }
+      ott.classList.add('placed');
+    }
+
     // Lay the type onto the table and the carpet, using the crop just solved.
     var scene = cw >= 900 && ch >= 560;
     document.body.classList.toggle('scene', scene);
@@ -479,6 +512,7 @@ footer{text-align:center;font-family:var(--display);font-size:9.5px;
   if(cab) cab.addEventListener('pointerenter', function(){ cab.classList.add('touched'); }, {once:true});
   if(tbl) tbl.addEventListener('pointerenter', function(){ tbl.classList.add('touched'); }, {once:true});
   if(win) win.addEventListener('pointerenter', function(){ win.classList.add('touched'); }, {once:true});
+  if(ott) ott.addEventListener('pointerenter', function(){ ott.classList.add('touched'); }, {once:true});
 })();
 </script>
 
