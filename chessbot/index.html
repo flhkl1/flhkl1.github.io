@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chessbot: full games of chess on a $360-class arm · CS 180 final project</title>
-<meta name="description" content="A 3D-printed arm with hobby servos plays full games of chess against a person by measuring its gripper against the board. CS 180 final project, UC Berkeley, Fall 2026.">
+<title>Chess-bot: a modified SO-101 that plays chess · CS 180 final project</title>
+<meta name="description" content="We trained a $165 SO-101 arm to play chess. It checkmated a person on move 11 by measuring its gripper against the board through a wrist camera. CS 180 final project, UC Berkeley, Fall 2026.">
 <style>
-/* Everything this page needs lives in this one block: ambient.js carries <style>
-   tags across its page swaps, but not <link> tags in the head. */
+/* Everything this page needs lives in <style> blocks: ambient.js carries <style>
+   tags across its page swaps, but not <link> tags in the head. The interactive
+   figures carry their own scoped <style> next to their markup. */
 :root{
   --paper:#faf8f3; --ink:#1b1a17; --soft:#55524b; --faint:#8b877d;
   --rule:#e4dfd3; --wood:#9a5b2e; --wood-soft:#f1e7da; --night:#0d0c0a;
+  --cv-corner:#2ecc71; --cv-reject:#e5534b; --cv-lattice:#f2c230; --cv-base:#e33ad1; --cv-top:#35b6e0;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{background:var(--paper)}
+html{background:var(--paper);scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
   font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--wood);text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{color:var(--wood)}
+:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 
-/* ---- the film comes first ---- */
-.film{background:var(--night);padding:0 0 26px}
+/* ---- the stream comes first ---- */
+.film{background:var(--night);padding:0 0 22px}
 .film .bar{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;
   padding:16px 24px;font-family:var(--sans);font-size:13px;letter-spacing:.02em;color:#b9b3a6}
 .film .bar a{color:#e9e4d8;text-decoration:none}
@@ -31,57 +35,65 @@ a:hover{color:var(--wood)}
 .film .frame{max-width:1180px;margin:0 auto;padding:0 24px}
 .film .ratio{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
 .film iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.film .note{max-width:1180px;margin:10px auto 0;padding:0 24px;font-family:var(--sans);font-size:12.5px;color:#8f897c}
+.film .under{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;
+  max-width:1180px;margin:14px auto 0;padding:0 24px;font-family:var(--sans);font-size:12.5px;color:#8f897c}
+.film .under .links{margin:0}
+.film .links a{border-color:#5d584e;color:#e9e4d8}
+.film .links a.fill{background:#f3eee3;border-color:#f3eee3;color:var(--night)}
+.film .links a:hover{background:var(--wood);border-color:var(--wood);color:#fff}
 
 /* ---- the write-up ---- */
 main{max-width:720px;margin:0 auto;padding:64px 24px 40px}
 .kicker{font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood);margin:0 0 18px}
 h1{font-size:clamp(2.1rem,5.2vw,3.3rem);line-height:1.08;font-weight:500;letter-spacing:-.015em;margin:0 0 22px;text-wrap:balance}
-.dek{font-size:1.28rem;line-height:1.45;color:var(--soft);margin:0 0 30px;text-wrap:pretty}
-.by{font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--soft);margin:0 0 6px}
+.dek{font-size:1.28rem;line-height:1.45;color:var(--soft);margin:0 0 28px;text-wrap:pretty}
+.by{font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--soft);margin:0 0 4px}
 .by b{color:var(--ink);font-weight:600}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;font-family:var(--sans);font-size:14.5px}
-.links a{text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:7px 16px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;font-family:var(--sans);font-size:14px}
+.links a{text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:7px 16px;transition:background .15s,color .15s,border-color .15s}
 .links a.fill{background:var(--ink);color:var(--paper)}
 .links a:hover{background:var(--wood);border-color:var(--wood);color:#fff}
-hr{border:0;border-top:1px solid var(--rule);margin:48px 0}
-h2{font-size:1.72rem;line-height:1.2;font-weight:500;letter-spacing:-.01em;margin:64px 0 14px;text-wrap:balance}
-h3{font-family:var(--sans);font-size:1.02rem;font-weight:650;margin:36px 0 6px}
+hr{border:0;border-top:1px solid var(--rule);margin:56px 0}
+h2{font-size:1.72rem;line-height:1.2;font-weight:500;letter-spacing:-.01em;margin:72px 0 14px;text-wrap:balance}
+h2 .no{font-family:var(--sans);font-size:.8rem;font-weight:500;letter-spacing:.08em;color:var(--wood);display:block;margin-bottom:8px}
 p{margin:0 0 20px;text-wrap:pretty}
 ul,ol{margin:0 0 20px;padding-left:1.3em}
 li{margin:0 0 8px}
-code{font-family:var(--mono);font-size:.84em;background:var(--wood-soft);padding:1px 5px;border-radius:3px}
-.math{font-family:var(--serif);font-style:italic;white-space:nowrap}
+.num{font-family:var(--mono);font-size:.86em;font-variant-numeric:tabular-nums}
 
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:40px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:44px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
 .stats div{padding:16px 14px 16px 0}
-.stats b{display:block;font-size:2rem;line-height:1.1;font-weight:500;letter-spacing:-.01em}
+.stats b{display:block;font-size:1.9rem;line-height:1.1;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
 .stats span{display:block;font-family:var(--sans);font-size:13px;line-height:1.4;color:var(--soft);margin-top:6px}
 
-figure{margin:36px 0}
+.pivots{counter-reset:p;list-style:none;padding:0;margin:26px 0 24px}
+.pivots li{counter-increment:p;position:relative;padding:0 0 0 48px;margin:0 0 18px}
+.pivots li::before{content:counter(p);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--ink);font-family:var(--sans);font-size:13px;display:grid;place-items:center}
+.pivots b{font-weight:600}
+.pivots a{font-family:var(--sans);font-size:13.5px;color:var(--soft);white-space:nowrap}
+
+figure{margin:40px 0}
 figure.wide{width:min(1100px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
 figure img{display:block;width:100%;height:auto;border-radius:4px;background:#eee}
 figure .pair{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:end}
-figcaption{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--soft);margin-top:10px;max-width:720px}
+figcaption{font-family:var(--sans);font-size:13.5px;line-height:1.55;color:var(--soft);margin-top:12px;max-width:720px}
 figure.wide figcaption{margin-left:auto;margin-right:auto}
 
-.callout{border-left:3px solid var(--wood);background:var(--wood-soft);padding:16px 20px;margin:28px 0;border-radius:0 4px 4px 0}
-.callout p:last-child{margin-bottom:0}
-
-.scroll{overflow-x:auto;margin:26px 0}
+.scroll{overflow-x:auto;margin:28px 0}
 table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14.5px;line-height:1.4}
 caption{caption-side:bottom;text-align:left;font-size:13.5px;color:var(--soft);padding-top:10px;line-height:1.5}
 th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;border-bottom:1px solid var(--ink);white-space:nowrap}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.best td{font-weight:600}
+td.zero{color:var(--faint)}
 
-.steps{counter-reset:s;list-style:none;padding:0}
-.steps li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:14px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;
-  border:1px solid var(--ink);font-family:var(--sans);font-size:13px;display:grid;place-items:center}
+.moves{font-family:var(--mono);font-size:14px;line-height:1.75;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;margin:0 0 20px;color:var(--soft)}
+.moves b{color:var(--ink);font-weight:600}
+.callout{border-left:2px solid var(--wood);padding:2px 0 2px 20px;margin:28px 0;color:var(--soft)}
+.callout p:last-child{margin-bottom:0}
 
-.moves{font-family:var(--mono);font-size:14px;line-height:1.7;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:14px 18px;margin:0 0 20px}
 footer{max-width:720px;margin:0 auto;padding:10px 24px 80px;font-family:var(--sans);font-size:13.5px;color:var(--faint);line-height:1.6}
 footer a{text-decoration-color:var(--rule)}
 @media(max-width:640px){
@@ -89,175 +101,958 @@ footer a{text-decoration-color:var(--rule)}
   .stats{grid-template-columns:repeat(2,1fr)}
   figure .pair{grid-template-columns:1fr}
   main{padding-top:44px}
+  h2{margin-top:56px}
 }
 </style>
 </head>
 <body>
 
-<!-- THE FILM. Paste the YouTube video id into data-youtube (the part after
-     watch?v=) and the page plays that. While it is empty, the page plays the
-     Twitch broadcast of the game instead. -->
+<!-- THE STREAM. Paste a YouTube video id into data-youtube (the part after
+     watch?v=) and the page plays that instead. While it is empty, the page plays
+     the Twitch broadcast of the game. -->
 <section class="film" id="film" data-youtube="" data-twitch-video="2954826830">
   <div class="bar"><a href="../">← Jack Yang · CS 180</a><span>Final project · Fall 2026</span></div>
   <div class="frame"><div class="ratio" id="film-slot"></div></div>
-  <p class="note" id="film-note"></p>
+  <div class="under">
+    <span id="film-note">The broadcast of the robot's games against a person.</span>
+    <div class="links">
+      <a class="fill" href="chessbot-paper.pdf">Read the paper (PDF)</a>
+      <a href="https://www.twitch.tv/videos/2954826830" target="_blank" rel="noopener">Watch on Twitch</a>
+      <a href="https://github.com/flhkl1/chess-bot" target="_blank" rel="noopener">Code</a>
+    </div>
+  </div>
 </section>
 
 <main>
   <p class="kicker">CS 180 final project · Computer vision</p>
-  <h1>Chessbot: full games of chess on a $360-class arm</h1>
-  <p class="dek">Our arm is 3D-printed, runs on hobby servos, and does not know where its own gripper is to within a centimetre. It plays chess anyway, because it measures itself against the board.</p>
+  <h1>Chess-bot: a modified SO-101 that plays chess</h1>
+  <p class="dek">We trained a $165 arm to play chess. It doesn't know where its own gripper is to within a centimetre, so on the way down to every piece it measures itself against the board.</p>
   <p class="by"><b>Jack Tianxi Yang</b>, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui</p>
   <p class="by">University of California, Berkeley · December 2026</p>
-  <div class="links">
-    <a class="fill" href="chessbot-paper.pdf">Read the paper (PDF)</a>
-    <a href="https://github.com/flhkl1/chess-bot">Code and weights</a>
-    <a href="#results">Results</a>
-  </div>
 
   <div class="stats">
-    <div><b>11…Qxh2#</b><span>checkmate against a person, 10 December 2026</span></div>
-    <div><b>14 / 14</b><span>grasps held on the real arm with the wrist loop</span></div>
-    <div><b>2.6 mm</b><span>mean placement error on the real arm</span></div>
-    <div><b>5.0 → 0.7 mm</b><span>median placement error in simulation, open loop to closed loop</span></div>
+    <div><b>Mate in 11</b><span>the robot, playing Black, against a person on 10 Dec</span></div>
+    <div><b>5–20 mm</b><span>how far the arm's own model is off at the gripper</span></div>
+    <div><b>~2 mm</b><span>what a chess grasp tolerates</span></div>
+    <div><b>14 / 14</b><span>pawn grasps held once the wrist camera closed the loop</span></div>
   </div>
 
-  <h2>The problem</h2>
-  <p>A chess robot has to do three things: read the position, choose a move, and move a piece without disturbing the other 31. Engines solved the second one decades ago. This project is about the first and the third, and on cheap hardware both of them turned out to be computer vision problems.</p>
-  <p>Our arm is an SO-101 that we lengthened and printed ourselves. Printed links bend. Hobby servos sag and have backlash. After our best calibration, the arm's own model put the gripper a median 3.2 mm, and up to 10 mm, away from where it really was. A chess grasp tolerates about 2 mm.</p>
+  <h2>Introduction</h2>
+  <p>At a high level, making a robot play chess involves reading the position, choosing a move, then picking and placing a piece without disturbing the others. Stockfish handles the middle one. This project is about the other two.</p>
+  <p>Kripner and Straka used the same arm, an SO-101, to play full games against a person. A small network reads the board from an overhead camera, Stockfish picks the move, and a fine-tuned π0.5 vision-language-action model (VLA) does the pick and the place while scripted inverse kinematics (IK) handles everything else. Their board sits at one fixed, measured pose.</p>
+  <p>Our vision was a robot that plays simul-chess: one arm sliding along a rail past several boards. Our first idea was to detect each board before every move, aim the IK at the detected squares, and keep the VLA for the close-range pick and place, so that a board placed anywhere would need no new demonstrations. We made three pivots along the way, each from something we observed:</p>
+  <ol class="pivots">
+    <li><b>The arm was too short.</b> The stock SO-101 reaches every square only on boards with squares of about 30 mm. We designed a longer arm, verified it in simulation and with finite elements, and printed it. <a href="#arm">A longer arm ↓</a></li>
+    <li><b>The learned policy didn't work in closed loop.</b> Neither of our two π0.5 fine-tunes completed a single move in simulation. We moved manipulation to a planner with IK and collision checks. <a href="#vla">The policy ↓</a></li>
+    <li><b>Open-loop IK wasn't accurate enough.</b> Sag, backlash and calibration error put the printed arm's gripper 5 to 20 mm from where its model said, and the error grew with elbow extension. <a href="#wrist">The wrist loop ↓</a></li>
+  </ol>
+  <p>So instead of learning pick and place from demonstrations, we measure the gripper against the board through a wrist camera and make millimetre corrections on the way down. A chessboard is a flat grid of known size, which is exactly what people print out to calibrate cameras. The target is already in the scene.</p>
+  <p>This is a systems project and a case study, not a new method. In the end it's Gambit's 2011 approach, visual servoing from a camera on the hand, on hardware that costs two orders of magnitude less.</p>
 
-  <h2>The idea</h2>
-  <p>The idea is simple. A chessboard is a flat grid of known size, which is exactly the kind of thing people print out to calibrate a camera. So we stopped trusting the arm and started trusting the board.</p>
-  <p>On the way down to every piece and every square, a camera on the wrist finds the board's inner corners, solves for its own pose relative to the board, and corrects the gripper by a few millimetres. A keypoint detector measures the piece in the same frame. Joint offsets, sag and backlash all cancel, because the arm's kinematic model is no longer in the measurement.</p>
-  <div class="callout"><p>This was not the plan. We set out to extend a vision-language-action chess robot (a fine-tuned π0.5 that moves one king on an empty board) to boards that move. Our two π0.5 fine-tunes scored 0 of 30 in closed-loop simulation, the stock arm was too short for a real board, and open-loop planning was not accurate enough on a printed arm. Each of those pushed the project toward geometry.</p></div>
+<!-- figure: timeline -->
+<style>
+#fig-timeline{
+  --tl-ink:var(--ink,#1b1a17); --tl-soft:var(--soft,#55524b); --tl-faint:var(--faint,#8b877d);
+  --tl-rule:var(--rule,#e4dfd3); --tl-wood:var(--wood,#9a5b2e); --tl-wood-soft:var(--wood-soft,#f1e7da);
+  --tl-paper:var(--paper,#faf8f3);
+  --tl-real:var(--wood,#9a5b2e); --tl-sim:#2b2a26; --tl-data:#7591a6;
+  --tl-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --tl-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+  --tl-gutter:112px;
+}
+#fig-timeline .tl{max-width:960px;margin:0 auto;font-family:var(--tl-sans);font-size:13px;line-height:1.4;color:var(--tl-soft)}
+#fig-timeline .tl-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 12px;font-size:12.5px}
+#fig-timeline .tl-legend .lab{color:var(--tl-faint)}
+#fig-timeline .sw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;position:relative;top:-1px}
+#fig-timeline .sw.real,#fig-timeline .bar.real{background:var(--tl-real)}
+#fig-timeline .sw.sim,#fig-timeline .bar.sim{background:var(--tl-sim)}
+#fig-timeline .sw.data,#fig-timeline .bar.data{background:var(--tl-data)}
 
+#fig-timeline .tl-plot{position:relative}
+#fig-timeline .tl-grid{position:absolute;top:0;bottom:0;left:var(--tl-gutter);right:0;pointer-events:none}
+#fig-timeline .tl-grid i{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--tl-rule)}
+#fig-timeline ol{list-style:none;margin:0;padding:0;position:relative}
+#fig-timeline li{margin:0;padding:0}
+#fig-timeline .row{display:grid;grid-template-columns:var(--tl-gutter) 1fr;align-items:center;width:100%;
+  margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  height:24px;border-radius:4px;-webkit-tap-highlight-color:transparent}
+#fig-timeline .row:focus{outline:none}
+#fig-timeline .row:focus-visible{outline:2px solid var(--tl-ink);outline-offset:1px}
+#fig-timeline .date{font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--tl-faint);white-space:nowrap;padding-left:2px}
+#fig-timeline .track{position:relative;height:100%}
+#fig-timeline .bar{position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:3px;min-width:6px;opacity:.5;transition:opacity .15s,height .15s,margin .15s}
+#fig-timeline .bar.split{background:none}
+#fig-timeline .bar.split b{position:absolute;left:0;right:0;height:2px;border-radius:1px}
+#fig-timeline .bar.split b.sim{top:0;background:var(--tl-sim)}
+#fig-timeline .bar.split b.data{bottom:0;background:var(--tl-data)}
+#fig-timeline .text{display:none}
+#fig-timeline .row.on .date{color:var(--tl-ink)}
+#fig-timeline .row.on .bar{opacity:1;height:8px;margin-top:-4px}
+#fig-timeline .row.on .bar.split b{height:3px}
+#fig-timeline .row:hover .bar{opacity:1}
+#fig-timeline .row.on{background:var(--tl-wood-soft)}
+
+#fig-timeline .tl-axis{position:relative;margin-left:var(--tl-gutter);height:22px;border-top:1px solid var(--tl-soft);margin-top:4px}
+#fig-timeline .tl-axis span{position:absolute;top:5px;transform:translateX(-50%);font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--tl-faint);white-space:nowrap}
+#fig-timeline .tl-detail{margin:12px 0 0 var(--tl-gutter);min-height:2.9em;font-size:13.5px;color:var(--tl-ink);border-left:2px solid var(--tl-wood);padding:2px 0 2px 12px}
+#fig-timeline .tl-detail .d{font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--tl-soft);margin-right:8px}
+#fig-timeline .tl-detail .w{font-size:12px;color:var(--tl-faint);margin-left:6px;white-space:nowrap}
+
+/* phones: a vertical list, each item with a small bar */
+#fig-timeline .tl.narrow .tl-grid,#fig-timeline .tl.narrow .tl-axis,#fig-timeline .tl.narrow .tl-detail{display:none}
+#fig-timeline .tl.narrow li{border-top:1px solid var(--tl-rule)}
+#fig-timeline .tl.narrow li:last-child{border-bottom:1px solid var(--tl-rule)}
+#fig-timeline .tl.narrow .row{height:auto;grid-template-columns:86px 1fr;grid-template-rows:auto auto;padding:8px 4px;align-items:start;cursor:default;background:none}
+#fig-timeline .tl.narrow .date{grid-row:1;grid-column:1;padding-top:1px}
+#fig-timeline .tl.narrow .text{display:block;grid-row:1;grid-column:2;color:var(--tl-ink);font-size:13.5px;line-height:1.4}
+#fig-timeline .tl.narrow .text .w{font-size:12px;color:var(--tl-faint);margin-left:4px}
+#fig-timeline .tl.narrow .track{grid-row:2;grid-column:2;height:10px;margin-top:6px;background:linear-gradient(var(--tl-rule),var(--tl-rule)) 0 50%/100% 1px no-repeat}
+#fig-timeline .tl.narrow .bar{opacity:1;height:6px;margin-top:-3px}
+#fig-timeline .tl.narrow .bar.split b{height:2px}
+@media (prefers-reduced-motion:reduce){#fig-timeline .bar{transition:none}}
+</style>
+<figure class="cv wide" id="fig-timeline">
+  <div class="tl">
+    <div class="tl-legend" aria-hidden="true">
+      <span class="lab">Where it ran</span>
+      <span><i class="sw real"></i>real arm</span>
+      <span><i class="sw sim"></i>simulation</span>
+      <span><i class="sw data"></i>data</span>
+    </div>
+    <div class="tl-plot">
+      <div class="tl-grid"></div>
+      <ol></ol>
+    </div>
+    <div class="tl-axis" aria-hidden="true"></div>
+    <p class="tl-detail" aria-live="polite"></p>
+  </div>
+  <figcaption>What we did, in order (2026), from Table 1 of the paper. Most of November was simulation and data; the real arm played its first full closed-loop games in the last week.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-timeline'); if(!root) return;
+  var wrap=root.querySelector('.tl'), ol=root.querySelector('ol'), grid=root.querySelector('.tl-grid'),
+      axis=root.querySelector('.tl-axis'), detail=root.querySelector('.tl-detail');
+  // Day index from 25 Oct 2026 (day 0). Oct has 31 days.
+  function d(m,day){ return m==='Oct' ? day-25 : m==='Nov' ? 7+day-1 : 37+day-1; }
+  var D0=0, D1=d('Dec',11); // axis 25 Oct .. 11 Dec
+  var rows=[
+    ['25 Oct – 9 Nov', d('Oct',25), d('Nov',9), ['real'], 'Assemble the stock leader and follower; wiring, calibration'],
+    ['6 – 9 Nov',      d('Nov',6),  d('Nov',9), ['sim','data'], 'Board detection, piece reader, moved-board test, first π0.5 fine-tune'],
+    ['9 – 18 Nov',     d('Nov',9),  d('Nov',18),['data'], 'Piece recognition: synthetic data, multi-set ViT, stress tests, move reader'],
+    ['17 – 19 Nov',    d('Nov',17), d('Nov',19),['sim'], 'Long-arm design, structural checks; IK-only player; long-arm π0.5 retrain'],
+    ['21 Nov',         d('Nov',21), d('Nov',21),['real'], 'IK player on the stock arm, small board; first (partial) game'],
+    ['2 – 5 Dec',      d('Dec',2),  d('Dec',5), ['real'], 'Long arm printed and brought up; table pick-up; match loop'],
+    ['6 – 7 Dec',      d('Dec',6),  d('Dec',7), ['real'], 'Wrist closed loop: first picks, then 14 of 14 grasps'],
+    ['8 Dec',          d('Dec',8),  d('Dec',8), ['real'], 'Game against a person to move 14, with many interventions'],
+    ['9 Dec',          d('Dec',9),  d('Dec',9), ['real'], 'Standard calibration procedure'],
+    ['10 Dec',         d('Dec',10), d('Dec',10),['real'], 'Two closed-loop games; checkmate in the first']
+  ];
+  var WHERE={real:'real',sim:'sim',data:'data'};
+  function pct(x){ return (100*(x-D0)/(D1-D0)).toFixed(3)+'%'; }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  // ticks: Sundays-ish weekly from 25 Oct, labelled
+  var ticks=[['25 Oct',d('Oct',25)],['1 Nov',d('Nov',1)],['8 Nov',d('Nov',8)],['15 Nov',d('Nov',15)],
+             ['22 Nov',d('Nov',22)],['29 Nov',d('Nov',29)],['6 Dec',d('Dec',6)]];
+  ticks.forEach(function(t){
+    var g=document.createElement('i'); g.style.left=pct(t[1]); grid.appendChild(g);
+    var s=document.createElement('span'); s.textContent=t[0]; s.style.left=pct(t[1]); axis.appendChild(s);
+  });
+
+  var buttons=[];
+  rows.forEach(function(r,i){
+    var li=document.createElement('li'), b=document.createElement('button');
+    b.type='button'; b.className='row';
+    var where=r[3].map(function(w){return WHERE[w];}).join(', ');
+    b.setAttribute('aria-label', r[0]+' 2026, '+where+': '+r[4]);
+    var bar = r[3].length>1
+      ? '<span class="bar split"><b class="sim"></b><b class="data"></b></span>'
+      : '<span class="bar '+r[3][0]+'"></span>';
+    b.innerHTML='<span class="date">'+esc(r[0])+'</span><span class="track">'+bar+'</span>'+
+      '<span class="text">'+esc(r[4])+'<span class="w">'+where+'</span></span>';
+    var el=b.querySelector('.bar');
+    el.style.left=pct(r[1]); el.style.width='calc('+pct(r[2]+1)+' - '+pct(r[1])+')';
+    li.appendChild(b); ol.appendChild(li); buttons.push(b);
+    b.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse') show(i); });
+    b.addEventListener('focus',function(){ show(i); });
+    b.addEventListener('click',function(){ show(i); });
+  });
+  var last=rows.length-1, cur=-1;
+  function show(i){
+    if(i===cur) return; cur=i;
+    buttons.forEach(function(b,j){ b.classList.toggle('on', j===i); });
+    var r=rows[i];
+    detail.innerHTML='<span class="d">'+esc(r[0])+'</span>'+esc(r[4])+
+      '<span class="w">· '+r[3].map(function(w){return WHERE[w];}).join(', ')+'</span>';
+  }
+  // leaving the chart with the mouse returns to the default (checkmate) row
+  ol.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse' && !ol.contains(document.activeElement)) show(last); });
+  show(last);
+
+  function fit(){ wrap.classList.toggle('narrow', root.clientWidth < 560); }
+  fit();
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){ if(!root.isConnected){ ro.disconnect(); return; } fit(); });
+    ro.observe(root);
+  }
+})();
+</script>
+
+
+  <h2>The system</h2>
   <figure class="wide">
-    <img src="media/three_cameras.jpg" alt="Three camera views of the chessboard at the same instant: from the side, from overhead, and from the wrist with a queen held in the gripper.">
-    <figcaption>What the robot sees at one instant of the game of 8 December: the side camera, the overhead camera, and the wrist camera with a queen in the jaws. All three are ordinary 1280×720 webcams.</figcaption>
+    <img src="media/three_cameras.jpg" alt="Three camera views of the chessboard at one instant: from the side, from overhead, and from the wrist with a queen held in the gripper.">
+    <figcaption>One instant of the game of 8 December, from the side camera, the overhead camera, and the wrist camera with a queen in the jaws.</figcaption>
   </figure>
-
-  <h2>Two loops</h2>
-  <p>There is a slow loop and a fast loop.</p>
-  <p><b>The slow loop</b> reads the position from the fixed cameras about every 2.5 seconds. When it is sure the person has made a legal move, Stockfish (held to Elo 1500) picks the reply, and a planner works out the big motion in a simulated copy of the rig, with collision checks against every piece.</p>
-  <p><b>The fast loop</b> runs during every pick and every place. The planner only brings the gripper to a hover over the square. From there the wrist camera takes over: look, correct, descend, look again. A pick is three or four looks.</p>
-
-  <h2>Calibration</h2>
-  <p>Before any of this works the cameras have to be calibrated, and this is where we lost the most time.</p>
-  <ul>
-    <li><b>Intrinsics.</b> Each camera from 15 to 25 tilted views of a ChArUco board. Reprojection error came out at 0.33 px (overhead), 0.47 px (side) and 0.37 px (wrist, a 105° × 73° field of view). Our printed target was scaled, 28.43 mm squares for a nominal 30, which scales every metric number after it. Measure the print.</li>
-    <li><b>Extrinsics.</b> One ChArUco snapshot seen by both fixed cameras, solved by PnP, plus twelve jaw-tip touches to tie the cameras to the arm. The touches exposed joint offsets of up to 11.7°.</li>
-    <li><b>Hand-eye.</b> A bundle adjustment over the camera mount, the target pose and three joint corrections. Views collected by guiding the arm by hand were unusable, because hand forces bend the plastic links (2.2° of noise per view). When the arm replays the poses itself the noise drops to 0.8°. This is how we found a 21 mm, 3.5° disagreement between the cameras and the arm, which explained our first missed grasp.</li>
-    <li><b>Colour.</b> The overhead camera had locked itself at its coldest white balance with maximum gain. We bisect brightness until the light squares sit at 200 of 255, sweep the colour temperature, then apply per-channel gains.</li>
-  </ul>
+  <p>The long arm is clamped to a table beside a 15-inch folding wooden board with 42 mm squares and an ordinary wooden set. It sits on Black's side. Three cameras watch: an overhead Logitech C920, a side camera, and a global-shutter camera on the wrist.</p>
+  <p>The person plays White by hand. A board service reads the fixed cameras every few seconds. When it confirms a legal move, Stockfish (limited to Elo 1500, one second per move) picks the reply. A MuJoCo twin of the rig plans the big motion, with collision checks of the arm, jaws, camera housing and carried piece against every other piece. Over the square, the wrist camera takes over. Afterwards the board is read again to check the move, and a failed move is retried.</p>
+  <p>None of it works without calibration: each lens from a ChArUco board, joint offsets fitted from touches, the fixed cameras by PnP on the board's 49 inner corners, and a board model taught with the arm powered. We learned that last one the hard way: a board taught with the arm limp put powered moves about 17 mm off and 30 mm high.</p>
 
   <h2>Finding the board</h2>
-  <p>We wrote three board finders, each one because the previous one failed somewhere.</p>
-  <h3>1. The checkerboard detector</h3>
-  <p>OpenCV's <code>findChessboardCornersSB</code> on the 7 × 7 inner grid, falling back to smaller sub-grids when pieces hide the outer ranks. A sub-grid only fixes the lattice up to a whole-square shift and a 90° turn, so every placement is scored against the light and dark pattern at the 49 inner corners, then refined with a RANSAC homography. In simulation this finds square centres to a median 0.7 mm. On real photos with a full set of pieces it finds the board 65.3% of the time. It wants a complete checker pattern, and a game in progress does not give it one.</p>
-  <h3>2. A lattice finder from saddle points</h3>
-  <p>The second finder assumes most corners are hidden and builds the grid up from basic operations:</p>
-  <ol class="steps">
-    <li>Corner candidates are saddle points of the smoothed image (the determinant of the Hessian is negative), kept only if a ring of samples around the point changes sign exactly four times. A piece edge gives two sign changes. Texture gives many.</li>
-    <li>From each corner, along each of its four edge directions, link the nearest corner whose own directions agree. The mutual links fall into two families, and those are the lattice steps.</li>
-    <li>Grow integer lattice coordinates from a seed, neighbour by neighbour, letting the step follow perspective.</li>
-    <li>Fit a homography from lattice coordinates to pixels with RANSAC, add every candidate that lands on a predicted node, and fit again.</li>
-    <li>Choose which 8 × 8 block is the board from square interiors, straight sides, and the rule that corners only appear on lines 1 to 7.</li>
-  </ol>
-  <p>It needs no stored camera pose, so a camera that got bumped still works. This is what read the board during the games.</p>
+  <p>Our original plan rested on one claim: if the robot can find a board that has moved, it can aim at it. The detector looks for the board's inner corners, scores each hypothesis by whether light and dark squares alternate around the 49 inner corners, and refines a board-to-image homography with RANSAC. When pieces hide the outer ranks it falls back to sub-grids. The same homography rectifies the board, so each square can be read on its own.</p>
 
-  <figure class="wide">
-    <img src="media/overhead_pipeline.jpg" alt="Three panels on a real overhead camera frame: saddle-point corner candidates, the fitted eight by eight grid with piece keypoints, and the rectified board with white and black occupancy dots.">
-    <figcaption>The slow loop on a real frame from the overhead camera, made by running our released code and weights on the recording. Left: 89 saddle-point candidates, of which the green ones were accepted into the lattice. Middle: the 8 × 8 block and each piece's base and top keypoints. Right: every base keypoint mapped onto the board lands in a square, 32 pieces, 16 of each colour.</figcaption>
-  </figure>
+<!--PART:board-->
 
-  <h3>3. A corner network for the wrist</h3>
-  <p>From the wrist the board fills the frame at any roll, the jaws and a held piece cover the middle, and the hand-made saddle test breaks under glare and motion blur. So we trained a small fully convolutional network: a YOLO11s backbone, a top-down decoder back to quarter resolution, and two heads that predict a corner heatmap and a sub-pixel offset, trained with the CenterNet focal loss. It has 5.97 M parameters and runs in about 0.1 s on a laptop CPU.</p>
-  <p>The training data is the interesting part:</p>
-  <ul>
-    <li><b>About 7,000 synthetic wrist views</b> rendered in Blender, at any roll, 1.1 to 9 squares above random boards, with glare and a dark strip for our folding board's hinge. Labels are exact, and a corner hidden behind a piece is a negative.</li>
-    <li><b>Public board photos</b>, where only the four outer corners are labelled. The 49 inner corners follow from the homography, and a corner that might be under a piece is ignored in the loss.</li>
-    <li><b>218 frames from our own rig.</b></li>
-    <li><b>The real jaws, pasted in.</b> The jaws are fixed to the camera while everything else moves, so over a recording a jaw pixel barely changes. A low median absolute deviation over time is a jaw mask. We cut the jaws out and paste them onto training images.</li>
-  </ul>
-  <p>Corner F1 is 0.91 on synthetic test renders, 0.95 on real photos, and 0.97 on a second run from the same rig (an easy test, not a test of generalisation).</p>
-
-  <h2>Reading the game without reading the pieces</h2>
-  <p>We started the standard way: rectify the board and classify each of the 64 squares. A DINOv2 ViT-S trained on ChessReD plus 11,625 frames we harvested from chess videos reads 99.1% of squares on held-out videos. But steep overhead views, which are exactly what a robot's fixed camera sees, stayed weak. On another robot's overhead frames, that model called the king a king 5.8% of the time and a bishop 56% of the time. And on the first evening with our long arm, a piece detector found nothing at all in the room's evening light.</p>
-  <p>Two changes fixed this.</p>
-  <h3>Pieces as two keypoints</h3>
-  <p>PiecePose is one YOLO11s-pose model that outputs, for each piece, a class and two keypoints: the centre of the base and the top. The base is on the board plane by definition, so it maps through the board homography straight to a square, with no parallax to correct. It was trained on 23,000 Blender renders, then on 7,218 real photos relabelled by the first-stage model. On two piece sets it had never seen it reads 97.8% and 98.0% of squares, against 93.4% and 88.4% for our earlier box detector.</p>
-  <h3>Do not classify, compare</h3>
-  <p>In a game the robot already knows the position. It does not need to recognise 32 pieces. It needs to decide which of roughly 30 legal moves just happened. So the board service scores the current position, and the position after every legal move, against what the cameras see: a cost of 1 for a missing or extra piece, 1 for a wrong colour, and only 0.5 for a wrong type. The game advances only when one move beats "nothing happened" and every other move by a margin, three reads in a row. A hand or the arm over the board never fits a legal move, so occlusion takes care of itself.</p>
-
-  <h2>The wrist loop</h2>
-  <figure class="wide">
-    <img src="media/wrist_pipeline.jpg" alt="Four panels on a real wrist camera frame: the undistorted frame with the gripper jaws at the bottom, detected corner peaks, the fitted board lattice, and base and top keypoints on each piece.">
-    <figcaption>One look of the fast loop on a real wrist frame, made by running our released code and weights on the recording. The corner network finds the inner corners, the lattice is labelled and solved by PnP (here the camera is 113 mm above the board, from 19 corners), and PiecePose gives each piece's base and top. Standing pieces point their heads down in this view, so the frame is turned 180° before the detector sees it.</figcaption>
-  </figure>
-
-  <h3>Camera pose from the board</h3>
-  <p>The corner network gives unlabelled points. Turning them into a pose is the hard part, because a checker pattern looks the same if you slide it one square over.</p>
-  <ul>
-    <li><b>First look.</b> The only prior is the arm's own kinematics. We build the local lattice, which fixes each corner's coordinates up to a whole-square shift and the 8 symmetries of the grid, solve PnP for every labelling, and keep the one nearest the kinematic prediction. A one-square shift swaps dark and light squares, so labellings that put dark squares on light ones are dropped first. Brightness is sampled near each cell's corners, because a piece covers the middle of its square.</li>
-    <li><b>Later looks.</b> The prediction is the last measured pose moved by the commanded motion, good to under a millimetre. Project the 49 inner corners, pair each with the nearest detection, solve PnP with RANSAC, and refine. This works with a piece in the jaws.</li>
-    <li><b>Too few corners.</b> Near the grasp height only 3 to 5 corners show between the jaws and the pieces. A full six-parameter fit, held to the prediction by a prior, returned a pose in 424 of 424 replayed trials, a median 1.1 mm from the full-corner answer. The simpler fix we tried first managed 68%, and on the real arm it once lost three looks in a row and released a pawn blind.</li>
-  </ul>
-  <p>One more thing the real arm needed: a droop prior. Kinematics put the camera 24 to 32 mm too high with the shoulder spring off, because gears and printed links bend behind the encoders. That is far enough for the first look to pick the wrong labelling. With a droop model in the prior, first looks went from a pose in 13 of 43 recorded frames to 43 of 43.</p>
-
-  <h3>Where the piece is</h3>
-  <p>The base keypoint's ray is intersected with the board plane using the pose just measured. Over several looks the position is fused by least squares on reprojection error, with the base weighted half as much as the top, because from the wrist the base centre is hidden under the piece.</p>
-  <p>Two details mattered. At full resolution a piece a few centimetres away is 300 to 400 px tall, bigger than anything in training: the same weights found the pawn in 3 of 12 close frames at input size 1280 and 12 of 12 at 800. And the whole-board model named the pawn's class correctly in 1 of 12 close looks, so we built training data for exactly this view: meshes of our set lathed from a product photo, about 3,000 renders from the camera poses of real looks, with the real jaws pasted in. After one fine-tune the class was right on 25 of 25 held-out real looks, up from 7.</p>
-
-  <h2 id="results">Results</h2>
-  <h3>In simulation</h3>
-  <div class="scroll"><table>
-    <thead><tr><th>Arm errors</th><th>Mode</th><th class="n">Held at first close</th><th class="n">Placement error, mm (median / p90 / max)</th></tr></thead>
+  <p>To test the claim, we shifted and rotated the board in Kripner and Straka's released simulator and aimed a scripted arm from three sources.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Arm aims from</th><th class="n">random poses</th><th class="n">unmoved</th><th class="n">moved grid</th></tr></thead>
     <tbody>
-      <tr><td>Nominal</td><td>Open loop</td><td class="n">13 / 18</td><td class="n">5.0 / 9.6 / 12.4</td></tr>
-      <tr class="best"><td></td><td>Closed loop</td><td class="n">16 / 18</td><td class="n">0.7 / 1.7 / 2.3</td></tr>
-      <tr><td>Stress (2× joint, 3× hand-eye)</td><td>Open loop</td><td class="n">8 / 18</td><td class="n">7.7 / 9.7 / 10.1</td></tr>
-      <tr class="best"><td></td><td>Closed loop</td><td class="n">17 / 18</td><td class="n">1.1 / 2.0 / 2.4</td></tr>
+      <tr><td>The board's fixed, nominal pose</td><td class="n zero">0%</td><td class="n">80%</td><td class="n zero">0%</td></tr>
+      <tr class="best"><td>The detected pose</td><td class="n">80%</td><td class="n">80%</td><td class="n">79%</td></tr>
+      <tr><td>The true pose</td><td class="n">78%</td><td class="n">80%</td><td class="n">82%</td></tr>
     </tbody>
-    <caption>Blender renders the wrist camera, the real networks measure, and MuJoCo handles contact. Fresh seed, code frozen, run once.</caption>
-  </table></div>
+    <caption>King-move success in simulation with a scripted arm on boards moved by up to ±40 mm and ±15° (40 random poses, 20 unmoved moves, 180 moves on a grid of poses). Aiming at the detected pose recovers the unmoved success rate. The remaining failures belong to the scripted pick itself.</caption>
+  </table>
+  </div>
+  <p>The detected board's centre was a median 0.7 mm from the truth. Aiming from a detected pose works. Whether a VLA survives the hand-off is a separate question, and we never got to test it.</p>
 
-  <h3>On the real arm</h3>
-  <p>The first night produced 4 complete pick-and-places in 17 attempts. After the fixes above, over 16 pawn moves the jaw closed 14 times and held 14 times. In 13 placements the pawn ended a mean 2.6 mm (at most 5.0 mm) from the square's centre by the loop's own look after release, and within about 2 mm by eye and ruler. One move took about a minute.</p>
+  <h2 id="vla">The policy that never moved a piece</h2>
+  <p>We fine-tuned π0.5 on 300 scripted king moves from the simulator, on one rented GPU for about ten hours (the original work used eight GPUs). Offline it looked fine: the fingertip error over a 50-action chunk fell from 90.0 to 32.6 mm. In closed loop it scored <span class="num">0 / 30</span>. The arm travelled to the king, knocked it over or hovered, and went home without closing the jaw. The scripted expert scored 8 of 8 in the same grader, so it wasn't the harness.</p>
+  <p>A retrain for the long arm, on 520 new demonstrations, also scored <span class="num">0 / 30</span>. Afterwards we found that its pieces had been scaled 1.84×, which gave a 116 mm king.</p>
+  <p>We don't claim π0.5 can't do this task. We claim we didn't get it to with a fraction of the original compute, and that offline error didn't predict closed-loop failure. No π0.5 policy ever ran on our real arm.</p>
 
-  <h3>Games</h3>
-  <p>On 8 December the robot played Black against one of us to move 14. It was not a clean game: we logged five hardware incidents and fifteen arm-move incidents, and several moves were finished by hand.</p>
-  <p>On 10 December, after a new calibration procedure and fixes from that incident list, it played two games. In the first it delivered checkmate with 11…Qxh2#. The second ran to move 20 before the person ended it.</p>
-  <div class="callout"><p>These games came with compromises. Each one spanned several program launches, resuming from the position reached. We switched off two height limits after one of them blocked the mating move, let the loop continue on its own estimate when it could not see the board, and let failed moves retry. We do not have per-move statistics for these games yet.</p></div>
+  <h2>Reading moves, not pieces</h2>
+  <p>We spent two weeks on reading arbitrary positions from photos. The best model, a DINOv2 ViT-S trained on ChessReD plus 11,625 validated frames from online chess videos, reads 99.1% of squares on held-out videos. But steep overhead views, exactly what a robot's fixed camera sees, stayed weak. On the original robot's overhead frames it called the king a bishop 56% of the time. On the first evening with the long arm, a YOLO piece detector found nothing at all in the room's evening light.</p>
+  <p>The conclusion shaped the final system, and Kripner had already reached it: in a game, the robot doesn't need to recognise pieces. It knows the position. It only needs to see which squares changed, and the rules name the move. On a 32-piece start position this got all 32 squares and colours right, while the detector's own type labels were mostly wrong.</p>
 
-  <h2>What did not work</h2>
-  <ul>
-    <li><b>The learned policy.</b> Two π0.5 fine-tunes, one replicating the original setup and one for our long arm, each scored 0 of 30 in closed-loop simulation. Offline error looked reasonable and did not predict this. We do not claim π0.5 cannot do the task, only that we did not get it to with one GPU.</li>
-    <li><b>Classifying pieces from the robot's own cameras.</b> Fine-tuning on photos from our rig barely helped one model and hurt another.</li>
-    <li><b>Measuring pieces by silhouette.</b> An early piece finder compared against an empty-board photo. It called a 50 mm queen a 23.5 mm pawn, because the photo was an hour old and the light had drifted.</li>
-    <li><b>Open-loop accuracy.</b> No amount of calibration got a printed arm inside grasp tolerance across the whole board.</li>
-  </ul>
+<!-- figure: reader -->
+<style>
+#fig-reader{--rd-ink:var(--ink,#1b1a17);--rd-soft:var(--soft,#55524b);--rd-faint:var(--faint,#8b877d);--rd-rule:var(--rule,#e4dfd3);--rd-paper:var(--paper,#faf8f3);--rd-wood:var(--wood,#9a5b2e);--rd-wood-soft:var(--wood-soft,#f1e7da);--rd-reject:var(--cv-reject,#e5534b);--rd-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);--rd-mono:var(--mono,ui-monospace,"SF Mono",Menlo,Consolas,monospace);color:var(--rd-ink)}
+#fig-reader .rd-wrap{border-top:1px solid var(--rd-rule);border-bottom:1px solid var(--rd-rule);padding:18px 0 20px}
+#fig-reader .rd-moves{font-family:var(--rd-mono);font-size:13px;line-height:1.9;color:var(--rd-soft);font-variant-numeric:tabular-nums;margin:0 0 10px}
+#fig-reader .rd-moves .rd-no{color:var(--rd-faint);margin:0 2px 0 6px}
+#fig-reader .rd-moves .rd-no:first-child{margin-left:0}
+#fig-reader .rd-mv{font:inherit;color:inherit;background:none;border:0;border-radius:4px;padding:1px 4px;cursor:pointer}
+#fig-reader .rd-mv:hover{color:var(--rd-ink);background:var(--rd-wood-soft)}
+#fig-reader .rd-mv.on{background:var(--rd-ink);color:var(--rd-paper)}
+#fig-reader .rd-mv.past{color:var(--rd-ink)}
+#fig-reader .rd-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+#fig-reader .rd-nav input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--rd-ink)}
+#fig-reader .rd-pill{font-family:var(--rd-sans);font-size:13px;color:var(--rd-ink);background:transparent;border:1px solid var(--rd-ink);border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.2}
+#fig-reader .rd-pill:hover{background:var(--rd-wood-soft)}
+#fig-reader .rd-pill[aria-pressed=true]{background:var(--rd-ink);color:var(--rd-paper)}
+#fig-reader .rd-pill:disabled{opacity:.35;cursor:default;background:transparent}
+#fig-reader button:focus-visible,#fig-reader input:focus-visible{outline:2px solid var(--rd-wood);outline-offset:2px}
+#fig-reader .rd-ply{font-family:var(--rd-sans);font-size:13px;color:var(--rd-soft);min-width:13em}
+#fig-reader .rd-ply b{font-family:var(--rd-mono);font-weight:600;color:var(--rd-ink)}
+#fig-reader .rd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+#fig-reader .rd-h{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-soft);margin:0 0 8px;letter-spacing:.02em}
+#fig-reader .rd-h span{color:var(--rd-faint)}
+#fig-reader svg.rd-board{display:block;width:100%;max-width:400px;height:auto;touch-action:manipulation}
+#fig-reader .rd-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--rd-sans);font-size:12px;color:var(--rd-faint);margin-top:8px}
+#fig-reader .rd-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1px solid var(--rd-ink)}
+#fig-reader .rd-legend i.w{background:#fbf7ee}
+#fig-reader .rd-legend i.b{background:#1b1a17}
+#fig-reader .rd-legend i.h{background:#a59f92;border-color:#6d685e}
+#fig-reader .rd-legend i.x{border-radius:2px;border:1.5px solid var(--rd-reject);background:transparent}
+#fig-reader .rd-status{font-family:var(--rd-sans);font-size:14px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#fig-reader .rd-tag{font-family:var(--rd-sans);font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;border:1px solid currentColor}
+#fig-reader .rd-tag.ok{color:var(--rd-paper);background:var(--rd-ink);border-color:var(--rd-ink)}
+#fig-reader .rd-tag.wait{color:var(--rd-wood)}
+#fig-reader .rd-status .rd-why{color:var(--rd-soft);font-size:13px}
+#fig-reader ol.rd-list{list-style:none;margin:0;padding:0}
+#fig-reader .rd-row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:4px;padding:3px 4px;cursor:pointer;text-align:left;color:var(--rd-soft)}
+#fig-reader .rd-row:hover,#fig-reader .rd-row.focus{background:var(--rd-wood-soft)}
+#fig-reader .rd-san{font-family:var(--rd-mono);font-size:13px;white-space:nowrap}
+#fig-reader .rd-san.nm{font-family:var(--rd-sans);font-style:italic;font-size:12.5px}
+#fig-reader .rd-track{position:relative;height:14px}
+#fig-reader .rd-bar{position:absolute;left:0;top:6px;height:2px;background:var(--rd-faint);border-radius:1px;min-width:2px}
+#fig-reader .rd-sc{font-family:var(--rd-mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+#fig-reader .rd-row.best{color:var(--rd-ink)}
+#fig-reader .rd-row.best .rd-san{font-weight:600}
+#fig-reader .rd-row.best .rd-bar{background:var(--rd-ink);height:4px;top:5px}
+#fig-reader .rd-row.best.waiting .rd-bar{background:var(--rd-wood)}
+#fig-reader .rd-gap{font-family:var(--rd-sans);font-size:12px;color:var(--rd-faint);padding:4px 4px 2px}
+#fig-reader .rd-margin{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-soft);margin-top:10px;border-top:1px solid var(--rd-rule);padding-top:8px}
+#fig-reader .rd-margin b{font-family:var(--rd-mono);font-variant-numeric:tabular-nums;font-weight:600;color:var(--rd-ink)}
+#fig-reader .rd-note{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-wood);margin-top:6px;min-height:1.4em}
+#fig-reader .rd-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:20px;padding-top:14px;border-top:1px solid var(--rd-rule);font-family:var(--rd-sans);font-size:13px;color:var(--rd-soft)}
+#fig-reader .rd-ctl label{display:flex;align-items:center;gap:10px}
+#fig-reader .rd-ctl input[type=range]{width:140px;accent-color:var(--rd-ink)}
+#fig-reader .rd-ctl output{font-family:var(--rd-mono);font-variant-numeric:tabular-nums;color:var(--rd-ink);min-width:1.4em}
+#fig-reader .rd-ctl .rd-fine{color:var(--rd-faint);font-size:12px;flex-basis:100%}
+@media (max-width:640px){#fig-reader .rd-main{grid-template-columns:1fr;gap:22px}#fig-reader svg.rd-board{max-width:none}}
+</style>
+<figure class="cv wide" id="fig-reader">
+<div class="rd-wrap">
+  <div class="rd-moves" aria-label="Moves of the game of 8 December"></div>
+  <div class="rd-nav">
+    <button type="button" class="rd-pill" data-step="-1" aria-label="Previous move">&#8592; Prev</button>
+    <button type="button" class="rd-pill" data-step="1" aria-label="Next move">Next &#8594;</button>
+    <input type="range" class="rd-scrub" min="0" max="26" step="1" value="0" aria-label="Move in the game">
+    <span class="rd-ply" aria-live="polite"></span>
+  </div>
+  <div class="rd-main">
+    <div>
+      <p class="rd-h">What the camera reads <span>&middot; occupancy and colour, no piece types</span></p>
+      <svg class="rd-board" viewBox="0 0 352 352" role="img" aria-label="Camera read of the board"></svg>
+      <div class="rd-legend"><span><i class="w"></i>white piece</span><span><i class="b"></i>black piece</span><span class="rd-lh" hidden><i class="h"></i>hand: occupied, colour unknown</span><span><i class="x"></i>disagrees with the move in focus</span></div>
+    </div>
+    <div>
+      <p class="rd-h">Legal moves, ranked by mismatch <span>&middot; squares that disagree with the read</span></p>
+      <div class="rd-status" aria-live="polite"></div>
+      <ol class="rd-list"></ol>
+      <div class="rd-margin"></div>
+      <div class="rd-note"></div>
+    </div>
+  </div>
+  <div class="rd-ctl">
+    <label>Camera noise <input type="range" class="rd-noise" min="0" max="8" step="1" value="0" aria-label="Number of squares misread"> <output class="rd-nout">0</output> <span>squares misread</span></label>
+    <button type="button" class="rd-pill rd-hand" aria-pressed="false">Hand over board</button>
+    <span class="rd-fine">Illustration: the score is a plain count of disagreeing squares, the noise is simulated, and the margin of 2 is illustrative; the real reader weighs its evidence differently.</span>
+  </div>
+</div>
+<figcaption>The robot doesn't need to recognise pieces. The game loop knows the position, so it only asks which legal move explains what changed on the board, and it waits until one move clearly beats the rest. Castling (11. O-O) reads cleanly because four squares change at once; captures read by colour.</figcaption>
+</figure>
+<script>
+(function(){
+var root=document.getElementById('fig-reader');if(!root)return;
+var D=["wwwwwwwwwwwwwwww................................bbbbbbbbbbbbbbbb|e4|Nh3:G.Xw,Nf3:G.Vw,Nc3:B.Sw,Na3:B.Qw,h3:P.Xw,g3:O.Ww,f3:N.Vw,e3:M.Uw,d3:L.Tw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,e4:M.cw,d4:L.bw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwwww.www............w...................bbbbbbbbbbbbbbbb|e6|Nh6:vb-.,Nf6:tb-.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,e6:sb0.,d6:rbz.,c6:qby.,b6:pbx.,a6:obw.,h5:nb3.,g5:mb2.,f5:lb1.,e5:kb0.,d5:jbz.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwwww.www............w...............b...bbbb.bbbbbbbbbbb|d4|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qe2:D.Mw,Nc3:B.Sw,Na3:B.Qw,e5:c.kw,h3:P.Xw,g3:O.Ww,f3:N.Vw,d3:L.Tw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,d4:L.bw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwww..www...........ww...............b...bbbb.bbbbbbbbbbb|d5|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Qe7:0b7.,Qf6:tb7.,Qg5:mb7.,Qh4:fb7.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,d6:rbz.,c6:qby.,b6:pbx.,a6:obw.,e5:kbs.,h5:nb3.,g5:mb2.,f5:lb1.,d5:jbz.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwww..www...........ww......b........b...bbb..bbbbbbbbbbb|e5|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nd2:B.Lw,exd5:c.jw,e5:c.kw,h3:P.Xw,g3:O.Ww,f3:N.Vw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwww..www...........w.......bw.......b...bbb..bbbbbbbbbbb|b6|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Bd7:zb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,b6:pbx.,a6:obw.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwww..www...........w.......bw....b..b...b.b..bbbbbbbbbbb|Nf3|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nd2:B.Lw,h3:P.Xw,g3:O.Ww,f3:N.Vw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwww.wwww..www.....w.....w.......bw....b..b...b.b..bbbbbbbbbbb|Bb7|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Bd7:zb6.,Bb7:xb6.,Ba6:ob6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","wwwwww.wwww..www.....w.....w.......bw....b..b...bbb..bbbbb.bbbbb|c4|Ng5:V.mw,Nh4:V.fw,Nfd2:LwV.,Ng1:GwV.,Rg1:GwH.,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nbd2:B.Lw,h3:P.Xw,g3:O.Ww,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwww.www...www.....w....ww.......bw....b..b...bbb..bbbbb.bbbbb|Bb4+|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,dxc4:abj.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","wwwwww.www...www.....w...bww.......bw....b..b...bbb..bbbbb.bb.bb|Nc3|Ke2:E.Mw,Nfd2:LwV.,Qd2:D.Lw,Bd2:C.Lw,Nc3:B.Sw,Nbd2:B.Lw","w.wwww.www...www..w..w...bww.......bw....b..b...bbb..bbbbb.bb.bb|c5|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Ke7:0b8.,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,Bf8:Z.9b,Be7:Z.0b,Bd6:Z.rb,Bc5:Z.ib,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","w.wwww.www...www..w..w...bww......bbw....b..b...bb...bbbbb.bb.bb|Bg5|Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Rb1:A.Bw,dxc5:b.iw,cxd5:a.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..www.www...www..w..w...bww......bbw.w..b..b...bb...bbbbb.bb.bb|Qc8|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qc7:yb7.,Qf6:tb7.,Qd6:rb7.,Qxg5:mb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..www.www...www..w..w...bww......bbw.w..b..b...bb...bbbbbb.b.bb|Bd3|Bd8:m.7w,Be7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,dxc5:b.iw,cxd5:a.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..ww.w...bww......bbw.w..b..b...bb...bbbbbb.b.bb|dxc4|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..ww..www...www..ww.w...bbw......b.w.w..b..b...bb...bbbbbb.b.bb|Bxc4|Bd8:m.7w,Be7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Bxh7:T.3w,Bg6:T.uw,Bf5:T.lw,Be4:T.cw,Bxc4:T.aw,Be2:MwT.,Bc2:KwT.,Bf1:FwT.,Bb1:BwT.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4+:D.Yw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..w..w...bww......b.w.w..b..b...bb...bbbbbb.b.bb|Ne7|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..ww..www...www..w..w...bww......b.w.w..b..b...bb..bbbbbbb.b..b|Bxe7|Bxe7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5+:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Bf1:Fwa.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..w..w...bww......b.w....b..b...bb..wbbbbbb.b..b|Kxe7|Rg8:-b_.,Rf8:9b_.,Kxe7:0b8.,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w..ww..www...www..w..w...bww......b.w....b..b...bb..bbbbbbb....b|O-O|Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Bf1:Fwa.,Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..w.ww.ww...www..w..w...bww......b.w....b..b...bb..bbbbbbb....b|cxd4|Rg8:-b_.,Rf8:9b_.,Re8:8b_.,Rd8:7b_.,Qg8:6.-b,Qf8:6.9b,Qe8:6.8b,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Kf8:0.9b,Ke8:0.8b,Kd8:0.7b,Kd7:zb0.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w..w.ww.ww...www..w..w...bwb........w....b..b...bb..bbbbbbb....b|Qxd4|Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nh4:V.fw,Nxd4:V.bw,Nd2:LwV.,Ne1:EwV.,Nd5+:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nb1:BwS.,Kh1:G.Hw,Re1:EwF.,Qxd4:D.bw,Qa4:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qe1:D.Ew,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w....ww.ww...www..w..w...bww........w....b..b...bb..bbbbbbb....b|Rd8|Rg8:-b_.,Rf8:9b_.,Re8:8b_.,Rd8:7b_.,Qg8:6.-b,Qf8:6.9b,Qe8:6.8b,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Qc5:ib6.,Qxc4:ab6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Kf8:0.9b,Ke8:0.8b,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Bd6:Z.rb,Bc5:Z.ib,Ba5:Z.gb,Bxc3:SbZ.,Ba3:QbZ.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w....ww.ww...www..w..w...bww........w....b..b...bb..bbbbbbbb....|Qh4+|Qxd8+:b.7w,Qd7+:b.zw,Qd6+:b.rw,Qxb6:b.pw,Qd5:b.jw,Qc5+:b.iw,Qh4+:b.fw,Qg4:b.ew,Qf4:b.dw,Qe4:b.cw,Qe3:Uwb.,Qd3:Twb.,Qd2:Lwb.,Qd1:Dwb.,Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ne1:EwV.,Nd5+:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nd1:DwS.,Nb1:BwS.,Kh1:G.Hw,Rfe1:EwF.,Rfd1:DwF.,Rfc1:CwF.,Rfb1:BwF.,Rae1:A.Ew,Rad1:A.Dw,Rac1:A.Cw,Rab1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w....ww.ww...www..w..w...bw....w....w....b..b...bb..bbbbbbbb....|Kd7|Kf8:0.9b,Ke8:0.8b,Kd7:zb0.,f6:tb1.,g5:mb2.","w....ww.ww...www..w..w...bw....w....w....b..b...bb.b.bbbbbbb....|Rad1+|Qxd8+:f.7w,Qxh7:f.3w,Qe7+:f.0w,Qh6:f.vw,Qf6:f.tw,Qh5:f.nw,Qg5:f.mw,Qg4:ewf.,Qf4:dwf.,Qe4:cwf.,Qd4+:bwf.,Qh3:Xwf.,Qg3:Wwf.,Bxe6+:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5+:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nd4:V.bw,Nd2:LwV.,Ne1:EwV.,Nd5:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nd1:DwS.,Nb1:BwS.,Kh1:G.Hw,Rfe1:EwF.,Rfd1+:DwF.,Rfc1:CwF.,Rfb1:BwF.,Rae1:A.Ew,Rad1+:A.Dw,Rac1:A.Cw,Rab1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,g4:O.ew,a4:I.Yw"];
+var A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+var MARGIN=2,SHOW=8,NS='http://www.w3.org/2000/svg';
+var plies=D.map(function(s){var p=s.split('|');var mv=p[2].split(',').map(function(t){var k=t.lastIndexOf(':');var c=t.slice(k+1),ch=[];for(var i=0;i<c.length;i+=2)ch.push([A.indexOf(c[i]),c[i+1]]);return{san:t.slice(0,k),ch:ch};});return{before:p[0],played:p[1],moves:mv};});
+var N=plies.length;
+var $=function(s){return root.querySelector(s);};
+var movesEl=$('.rd-moves'),scrub=$('.rd-scrub'),plyEl=$('.rd-ply'),svg=$('.rd-board'),list=$('.rd-list'),status=$('.rd-status'),marginEl=$('.rd-margin'),noteEl=$('.rd-note'),noise=$('.rd-noise'),nout=$('.rd-nout'),handBtn=$('.rd-hand'),legH=$('.rd-lh');
+var st={ply:0,k:0,hand:false,focus:null};
+scrub.max=N-1;
+// move list
+var mvBtns=[];
+plies.forEach(function(p,i){if(i%2===0){var n=document.createElement('span');n.className='rd-no';n.textContent=(i/2+1)+'.';movesEl.appendChild(n);}var b=document.createElement('button');b.type='button';b.className='rd-mv';b.textContent=p.played;b.setAttribute('aria-label',(i%2?'Black ':'White ')+'move '+(Math.floor(i/2)+1)+', '+p.played);b.addEventListener('click',function(){go(i);});movesEl.appendChild(b);movesEl.appendChild(document.createTextNode(' '));mvBtns.push(b);});
+// board scaffolding
+function el(n,a,par){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e;}
+var S=40,O=16,cells=[];
+var gSq=el('g',{},svg),gHand=el('g',{},svg),gPc=el('g',{},svg),gMk=el('g',{},svg),gLab=el('g',{},svg);
+for(var sq=0;sq<64;sq++){var f=sq%8,r=sq>>3,x=O+f*S,y=O+(7-r)*S;el('rect',{x:x,y:y,width:S,height:S,fill:((f+r)%2)?'#ecd9b8':'#b5835a'},gSq);cells.push({x:x,y:y});}
+el('rect',{x:O,y:O,width:8*S,height:8*S,fill:'none',stroke:'#1b1a17','stroke-opacity':.35,'stroke-width':1},gSq);
+for(var i=0;i<8;i++){var t=el('text',{x:O+i*S+S/2,y:O+8*S+12,'text-anchor':'middle'},gLab);t.textContent='abcdefgh'[i];t=el('text',{x:O-8,y:O+(7-i)*S+S/2+4,'text-anchor':'middle'},gLab);t.textContent=String(i+1);}
+gLab.setAttribute('style','font:11px var(--rd-sans);fill:var(--rd-faint)');
+function sqName(i){return 'abcdefgh'[i%8]+(1+(i>>3));}
+// seeded noise: a fixed permutation per ply, so increasing k adds flips and scrubbing is stable
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function noisePlan(ply){var R=rng(ply*7919+17),p=[];for(var i=0;i<64;i++)p.push(i);for(i=63;i>0;i--){var j=Math.floor(R()*(i+1)),tm=p[i];p[i]=p[j];p[j]=tm;}return p.map(function(s){return{s:s,u:R()};});}
+var plans=[];for(i=0;i<N;i++)plans.push(noisePlan(i));
+function apply(pos,ch){var a=pos.split('');ch.forEach(function(c){a[c[0]]=c[1];});return a;}
+function handRect(p,white){var mv=p.moves.filter(function(m){return m.san===p.played;})[0],fs=mv.ch.map(function(c){return c[0]%8;}),rs=mv.ch.map(function(c){return c[0]>>3;});var f0=Math.min.apply(null,fs),f1=Math.max.apply(null,fs),r0=Math.min.apply(null,rs),r1=Math.max.apply(null,rs);if(f1===f0){if(f1<7)f1++;else f0--;}if(white)r0=0;else r1=7;return{f0:f0,f1:f1,r0:r0,r1:r1,white:white};}
+function compute(){var p=plies[st.ply],truth=apply(p.before,p.moves.filter(function(m){return m.san===p.played;})[0].ch),read=truth.slice(),flipped={};
+ plans[st.ply].slice(0,st.k).forEach(function(n){var o='.wb'.replace(read[n.s],'');read[n.s]=o[n.u<.5?0:1];flipped[n.s]=1;});
+ var hr=null;if(st.hand){hr=handRect(p,st.ply%2===0);for(var s=0;s<64;s++){var f=s%8,r=s>>3;if(f>=hr.f0&&f<=hr.f1&&r>=hr.r0&&r<=hr.r1)read[s]='h';}}
+ function cost(exp){var c=0,bad=[];for(var s=0;s<64;s++){var e=exp[s],g=read[s];var mis=g==='h'?(e==='.'):(e!==g);if(mis){c++;bad.push(s);}}return{c:c,bad:bad};}
+ var cands=p.moves.map(function(m){var r=cost(apply(p.before,m.ch));return{san:m.san,score:r.c,bad:r.bad,nm:false};});
+ var r0=cost(p.before.split(''));cands.push({san:'no move',score:r0.c,bad:r0.bad,nm:true});
+ cands.sort(function(a,b){return a.score-b.score||(a.nm-b.nm)||(a.san<b.san?-1:1);});
+ return{p:p,read:read,hr:hr,cands:cands};}
+function go(i){st.ply=Math.max(0,Math.min(N-1,i));st.focus=null;render();}
+var cur=null;
+function render(){var R=cur=compute(),p=R.p,c=R.cands,best=c[0],second=c[1],margin=second.score-best.score,ok=!best.nm&&margin>=MARGIN;
+ scrub.value=st.ply;mvBtns.forEach(function(b,i){b.classList.toggle('on',i===st.ply);b.classList.toggle('past',i<st.ply);if(i===st.ply)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+ root.querySelector('[data-step="-1"]').disabled=st.ply===0;root.querySelector('[data-step="1"]').disabled=st.ply===N-1;
+ var white=st.ply%2===0;plyEl.innerHTML='';var b=document.createElement('b');b.textContent=(Math.floor(st.ply/2)+1)+(white?'. ':'... ')+p.played;plyEl.appendChild(b);plyEl.appendChild(document.createTextNode(white?'  the person’s move':'  the robot’s move, read back to verify'));
+ nout.textContent=st.k;handBtn.setAttribute('aria-pressed',st.hand?'true':'false');legH.hidden=!st.hand;
+ // board
+ gPc.textContent='';gMk.textContent='';gHand.textContent='';
+ R.read.forEach(function(v,s){var q=cells[s];if(v==='w'||v==='b'){el('circle',{cx:q.x+S/2,cy:q.y+S/2,r:13,fill:v==='w'?'#fbf7ee':'#1b1a17',stroke:v==='w'?'#1b1a17':'#fbf7ee','stroke-width':v==='w'?1.2:.8,'stroke-opacity':v==='w'?.85:.25},gPc);}});
+ if(R.hr){var h=R.hr,x0=O+h.f0*S,y0=O+(7-h.r1)*S,w=(h.f1-h.f0+1)*S,hh=(h.r1-h.r0+1)*S;el('rect',{x:x0+2,y:y0+2,width:w-4,height:hh-4,rx:6,fill:'#a59f92','fill-opacity':.82,stroke:'#6d685e','stroke-width':1},gHand);var t=el('text',{x:x0+w/2,y:h.white?y0+hh-10:y0+18,'text-anchor':'middle',style:'font:12px var(--rd-sans);fill:#2a2824'},gHand);t.textContent=h.white?'hand':'arm';}
+ // status
+ status.textContent='';var tg=document.createElement('span');tg.className='rd-tag '+(ok?'ok':'wait');tg.textContent=ok?'reads '+best.san:'waiting';status.appendChild(tg);var wy=document.createElement('span');wy.className='rd-why';
+ wy.textContent=ok?(best.san===p.played?'matches the move that was played':'a wrong move cleared the margin'):(best.nm?'the read fits no legal move better than “no move”':'no move beats the runner-up by '+MARGIN);status.appendChild(wy);
+ // list
+ list.textContent='';var shown=c.slice(0,SHOW),nmIn=shown.some(function(x){return x.nm;});var mx=Math.max(6,shown[shown.length-1].score);if(!nmIn)mx=Math.max(mx,c.filter(function(x){return x.nm;})[0].score);
+ function row(x,isBest){var li=document.createElement('li'),bt=document.createElement('button');bt.type='button';bt.dataset.san=x.san;bt.className='rd-row'+(isBest?' best':'')+(isBest&&!ok?' waiting':'');
+  bt.setAttribute('aria-label',x.san+': '+x.score+' squares disagree'+(isBest?', best':''));
+  var a=document.createElement('span');a.className='rd-san'+(x.nm?' nm':'');a.textContent=x.san;var tr=document.createElement('span');tr.className='rd-track';var br=document.createElement('span');br.className='rd-bar';br.style.width=(100*Math.min(x.score,mx)/mx)+'%';tr.appendChild(br);var sc=document.createElement('span');sc.className='rd-sc';sc.textContent=x.score;
+  bt.appendChild(a);bt.appendChild(tr);bt.appendChild(sc);
+  bt.addEventListener('mouseenter',function(){setFocus(x.san);});bt.addEventListener('focus',function(){setFocus(x.san);});bt.addEventListener('mouseleave',function(){if(document.activeElement!==bt)setFocus(null);});bt.addEventListener('blur',function(){setFocus(null);});bt.addEventListener('click',function(){setFocus(x.san);});
+  li.appendChild(bt);list.appendChild(li);}
+ shown.forEach(function(x,i){row(x,i===0);});
+ var rest=c.length-SHOW;if(!nmIn){var g=document.createElement('li');g.className='rd-gap';g.textContent='… '+(rest-1)+' more legal moves';list.appendChild(g);row(c.filter(function(x){return x.nm;})[0],false);}else if(rest>0){g=document.createElement('li');g.className='rd-gap';g.textContent='… '+rest+' more legal moves';list.appendChild(g);}
+ marginEl.innerHTML='';marginEl.appendChild(document.createTextNode('Margin to the runner-up: '));var mb=document.createElement('b');mb.textContent=margin;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' · needed: '));mb=document.createElement('b');mb.textContent=MARGIN;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' (illustrative)'));
+ var note='';if(st.hand)note='A hand over the board doesn’t look like any legal move, so the reader waits for it to leave.';else if(p.played==='O-O'&&st.k===0)note='Castling changes four squares (e1, f1, g1, h1), so it stands far clear of every other move.';else if(p.played.indexOf('x')>=0&&st.k===0)note='A capture leaves the target square occupied; only its colour changes, and colour is enough.';
+ noteEl.textContent=note;drawFocus();}
+function drawFocus(){var R=cur,c=R.cands,fc=null;if(st.focus!==null)fc=c.filter(function(x){return x.san===st.focus;})[0];if(!fc)fc=c[0];gMk.textContent='';
+ fc.bad.forEach(function(s){var q=cells[s];el('rect',{x:q.x+3,y:q.y+3,width:S-6,height:S-6,rx:3,fill:'none',stroke:'#e5534b','stroke-width':2},gMk);});
+ list.querySelectorAll('.rd-row').forEach(function(b){b.classList.toggle('focus',st.focus!==null&&b.dataset.san===st.focus);});
+ svg.setAttribute('aria-label','Camera read, '+(st.hand?'with a hand over part of the board, ':'')+st.k+' squares misread. Move in focus '+fc.san+' disagrees on '+(fc.bad.length?fc.bad.map(sqName).join(', '):'no squares'));}
+function setFocus(s){if(st.focus===s)return;st.focus=s;drawFocus();}
+root.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(st.ply+(+b.getAttribute('data-step')));});});
+scrub.addEventListener('input',function(){go(+scrub.value);});
+noise.addEventListener('input',function(){st.k=+noise.value;render();});
+handBtn.addEventListener('click',function(){st.hand=!st.hand;render();});
+render();
+})();
+</script>
 
-  <h2>A longer arm</h2>
-  <p>The stock SO-101 only reaches every square on boards with squares up to about 30 mm. We set a bar we called "all green": on all 64 squares the gripper has to grasp both a pawn and a king at no more than 15° of tilt and carry a pawn over the tallest piece. That takes 290 mm of extra length for a tournament board, and we chose +140 mm on the upper arm and +150 mm on the forearm, with a spring behind the shoulder to carry the extra torque. It prints in about 12 hours and 340 g of PLA.</p>
+
+  <h2 id="arm">A longer arm</h2>
+  <p>Tournament boards have 57 mm squares and a border the base can't stand on. We set a bar we called "all green": on every one of the 64 squares, the gripper must grasp both a pawn and a king at no more than 15° of tilt, carry a pawn over the tallest piece, and reach a tray beside the board. We swept the two link extensions in 5 mm steps and kept only pairs that stayed all green with the base 10 mm off and the board yawed by 1°. We chose +140 mm on the upper arm and +150 mm on the forearm.</p>
   <figure>
     <div class="pair">
       <img src="media/arm_stock_vs_long.jpg" alt="Render of the stock arm and the longer arm stretched out side by side.">
       <img src="media/arm_over_board.jpg" alt="Render of the long arm reaching across a tournament-size chessboard.">
     </div>
-    <figcaption>The stock and long follower (reach 513 mm and 803 mm), and the long arm over a 57 mm board. Both are renders from our CAD and simulator, not photographs.</figcaption>
+    <figcaption>The stock and long follower, stretched (horizontal reach 513 and 803 mm), and the long arm over a 57 mm board. Both are renders from our CAD and simulator.</figcaption>
   </figure>
 
+<!-- figure: reach -->
+<style>
+#fig-reach{
+  --rc-ink:var(--ink,#1b1a17); --rc-soft:var(--soft,#55524b); --rc-faint:var(--faint,#8b877d);
+  --rc-rule:var(--rule,#e4dfd3); --rc-wood:var(--wood,#9a5b2e); --rc-wood-soft:var(--wood-soft,#f1e7da);
+  --rc-paper:var(--paper,#faf8f3);
+  --rc-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --rc-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+  --rc-gutter:150px;
+}
+#fig-reach .rc{font-family:var(--rc-sans);font-size:13px;line-height:1.4;color:var(--rc-soft)}
+#fig-reach .rc-boards{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+#fig-reach .rc-boards .lab{font-size:12.5px;color:var(--rc-faint);margin-right:4px}
+#fig-reach .pill{font:inherit;font-size:12.5px;color:var(--rc-ink);background:transparent;border:1px solid var(--rc-ink);
+  border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+#fig-reach .pill .n{font-family:var(--rc-mono);font-variant-numeric:tabular-nums}
+#fig-reach .pill[aria-pressed="true"]{background:var(--rc-ink);color:var(--rc-paper)}
+#fig-reach .pill:focus{outline:none}
+#fig-reach .pill:focus-visible{outline:2px solid var(--rc-wood);outline-offset:2px}
+
+#fig-reach .rc-plot{position:relative}
+#fig-reach .rc-area{position:absolute;top:0;bottom:0;left:var(--rc-gutter);right:0;pointer-events:none}
+#fig-reach .rc-area i{position:absolute;top:0;bottom:0;border-left:1px solid var(--rc-rule)}
+#fig-reach .mk{position:absolute;top:-6px;bottom:0;width:0;border-left:1px dashed var(--rc-faint);opacity:.7}
+#fig-reach .mk.on{border-left:1.5px solid var(--rc-ink);opacity:1}
+#fig-reach .mk span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);font-family:var(--rc-mono);font-size:11px;color:var(--rc-faint);white-space:nowrap;padding-bottom:1px}
+#fig-reach .mk.on span{color:var(--rc-ink)}
+#fig-reach .arm{display:grid;grid-template-columns:var(--rc-gutter) 1fr;align-items:center;min-height:44px;transition:opacity .15s}
+#fig-reach .arm .nm{color:var(--rc-ink);font-size:13px;line-height:1.25;padding-right:10px}
+#fig-reach .arm .nm small{display:block;font-size:12px;color:var(--rc-faint)}
+#fig-reach .arm .tr{position:relative;height:14px}
+#fig-reach .arm .bar{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--rc-wood)}
+#fig-reach .arm .bar.sim{background:repeating-linear-gradient(135deg,var(--rc-wood) 0 2px,var(--rc-wood-soft) 2px 5px);box-shadow:inset 0 0 0 1px var(--rc-wood)}
+#fig-reach .arm .end{position:absolute;top:50%;transform:translate(6px,-50%);font-family:var(--rc-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--rc-soft);white-space:nowrap}
+#fig-reach .arm .end.in{transform:translate(calc(-100% - 6px),-50%);color:var(--rc-ink);background:var(--rc-paper);padding:0 4px;border-radius:3px;line-height:1.35}
+#fig-reach .arm.no{opacity:.32}
+#fig-reach .arm.yes .nm{font-weight:600}
+#fig-reach .rc-axis{position:relative;margin-left:var(--rc-gutter);height:34px;border-top:1px solid var(--rc-soft);margin-top:4px}
+#fig-reach .rc-axis span{position:absolute;top:5px;transform:translateX(-50%);font-family:var(--rc-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--rc-faint)}
+#fig-reach .rc-axis em{position:absolute;right:0;bottom:0;font-style:normal;font-size:12px;color:var(--rc-faint)}
+#fig-reach .rc-read{margin:10px 0 0 var(--rc-gutter);min-height:2.9em;font-size:13.5px;color:var(--rc-ink);border-left:2px solid var(--rc-wood);padding:2px 0 2px 12px}
+#fig-reach .rc-read:empty{border-color:transparent}
+@media (max-width:560px){
+  #fig-reach{--rc-gutter:0px}
+  #fig-reach .arm{grid-template-columns:1fr;min-height:0;padding:6px 0 4px}
+  #fig-reach .arm .nm{padding:0 0 4px}
+  #fig-reach .arm .nm small{display:inline;margin-left:6px}
+  #fig-reach .rc-read{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){#fig-reach .arm{transition:none}}
+</style>
+<figure class="cv" id="fig-reach">
+  <div class="rc">
+    <div class="rc-boards" role="group" aria-label="Pick a board">
+      <span class="lab">Board</span>
+    </div>
+    <div class="rc-plot">
+      <div class="rc-area"></div>
+      <div class="rc-arms"></div>
+    </div>
+    <div class="rc-axis" aria-hidden="true"><em>largest square, mm</em></div>
+    <p class="rc-read" aria-live="polite"></p>
+  </div>
+  <figcaption>Largest board square each arm can grasp on at a near-vertical wrist, from our reach analysis. The long arm's 57&nbsp;mm is its design case, checked in simulation only; it played real games on 42&nbsp;mm squares.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-reach'); if(!root) return;
+  var X0=20, X1=60;
+  function pct(x){ return (100*(x-X0)/(X1-X0)).toFixed(3)+'%'; }
+  var arms=[
+    {nm:'Stock SO-101', sub:'as sold', max:30, lab:'about 30 mm', sim:false},
+    {nm:'+50 mm per link', sub:'analysis only', max:40, lab:'about 40 mm', sim:false},
+    {nm:'Our long arm', sub:'+140 / +150 mm', max:57, lab:'57 mm, sim', sim:true}
+  ];
+  var boards=[
+    {mm:27.25, key:'27.25', who:'stock arm, 21 Nov',
+     txt:'27.25 mm squares: the small board the stock arm played on, 21 November. All three arms reach it.'},
+    {mm:42, key:'42', who:'long arm, December',
+     txt:'42 mm squares: the wooden board of the December games. Only the long arm reaches it; the stock arm tops out near 30 mm and the +50 mm arm near 40 mm.'},
+    {mm:57, key:'57', who:'tournament',
+     txt:'57 mm squares: a tournament board. The long arm was designed for it ("all green": every square, pawn and king at 15° tilt or less, carry over the tallest piece), verified in simulation only. We never played on one.'}
+  ];
+  var area=root.querySelector('.rc-area'), armsEl=root.querySelector('.rc-arms'),
+      axis=root.querySelector('.rc-axis'), read=root.querySelector('.rc-read'), pills=root.querySelector('.rc-boards');
+
+  [20,30,40,50,60].forEach(function(v){
+    var g=document.createElement('i'); g.style.left=pct(v); area.appendChild(g);
+    var s=document.createElement('span'); s.textContent=v; s.style.left=pct(v); axis.appendChild(s);
+  });
+  var rows=arms.map(function(a){
+    var r=document.createElement('div'); r.className='arm';
+    r.innerHTML='<div class="nm">'+a.nm+'<small>'+a.sub+'</small></div>'+
+      '<div class="tr"><span class="bar'+(a.sim?' sim':'')+'" style="width:'+pct(a.max)+'"></span>'+
+      '<span class="end'+(a.sim?' in':'')+'" style="left:'+pct(a.max)+'">'+a.lab+'</span></div>';
+    armsEl.appendChild(r); return r;
+  });
+  var marks=boards.map(function(b){
+    var m=document.createElement('div'); m.className='mk'; m.style.left=pct(b.mm);
+    m.innerHTML='<span>'+b.key+'</span>'; area.appendChild(m); return m;
+  });
+  var btns=boards.map(function(b,i){
+    var p=document.createElement('button'); p.type='button'; p.className='pill';
+    p.setAttribute('aria-pressed','false');
+    p.innerHTML='<span class="n">'+b.key+'</span> mm · '+b.who;
+    p.addEventListener('click',function(){ sel(cur===i?-1:i); });
+    pills.appendChild(p); return p;
+  });
+  var cur=-1;
+  function sel(i){
+    cur=i;
+    btns.forEach(function(p,j){ p.setAttribute('aria-pressed', String(j===i)); });
+    marks.forEach(function(m,j){ m.classList.toggle('on', j===i); });
+    rows.forEach(function(r,k){
+      var ok = i>=0 && arms[k].max>=boards[i].mm;
+      r.classList.toggle('yes', i>=0 && ok); r.classList.toggle('no', i>=0 && !ok);
+    });
+    read.textContent = i>=0 ? boards[i].txt : '';
+  }
+  sel(1);
+})();
+</script>
+
+
+  <p>Longer links mean more torque at the shoulder: at the far corner, 82% of the servo's stall torque. A spring behind the shoulder brings the simulated peak from 2.87 to 1.63 N·m. Finite-element analysis put the printed PLA at 3–5 MPa against a 45 MPa strength. The weak points were elsewhere: the spring's mounting ear, which we gusseted, and tipping, since a free-standing base lifts in every load case. A paper budget for gear backlash predicted up to 13 mm at the gripper. That warning turned out to be right. The arm prints in about 12 hours from 340 g of PLA.</p>
+  <p>The printed arm exposed what the models had missed. The spring bowed and popped below a shoulder angle we had assumed safe. At the stock gains the elbow lagged 2–6°, which is 20–50 mm at the gripper. We tried having the arm set up the board from 32 pieces on the table, and by 3 a.m. it had placed four.</p>
+
+  <h2 id="wrist">The wrist loop</h2>
+  <p>This is the core of the project. Over a square, the wrist camera sees the board's inner corners. From them we solve for the camera's pose relative to the board, and so for where the gripper really is, without using the arm's kinematic model at all. A keypoint detector, PiecePose, gives each piece's base and top in the same frame. The loop descends in a few looks, moving the tool a few millimetres each time, closes the jaw without moving the arm's goals, lifts, carries, and does the same over the target square.</p>
+
+<!-- figure: wrist -->
+<style>
+#fig-wrist{
+  --w-paper:var(--paper,#faf8f3); --w-ink:var(--ink,#1b1a17); --w-soft:var(--soft,#55524b);
+  --w-faint:var(--faint,#8b877d); --w-rule:var(--rule,#e4dfd3); --w-wood:var(--wood,#9a5b2e);
+  --w-wood-soft:var(--wood-soft,#f1e7da);
+  --cv-corner:#2ecc71; --cv-reject:#e5534b; --cv-lattice:#f2c230; --cv-base:#e33ad1; --cv-top:#35b6e0;
+  --w-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --w-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-wrist .fw-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px 44px;align-items:start}
+#fig-wrist .fw-h{font-family:var(--w-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--w-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--w-rule);display:flex;justify-content:space-between;gap:12px}
+#fig-wrist .fw-h span:last-child{text-transform:none;letter-spacing:0}
+#fig-wrist .fw-stage{position:relative;aspect-ratio:589/331;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a);outline:none}
+#fig-wrist .fw-stage:focus-visible{box-shadow:0 0 0 2px var(--w-paper),0 0 0 4px var(--w-wood)}
+#fig-wrist .fw-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;display:block}
+#fig-wrist .fw-stage img.on{opacity:1}
+#fig-wrist .fw-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+#fig-wrist .fw-steps .fw-sep{color:var(--w-faint);font-family:var(--w-sans);font-size:12px}
+#fig-wrist .fw-note{font-family:var(--w-sans);font-size:13px;line-height:1.5;color:var(--w-soft);margin:10px 0 0;min-height:3em}
+#fig-wrist .fw-note b{font-weight:600;color:var(--w-ink)}
+#fig-wrist .fw-sw{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;margin:0 2px}
+#fig-wrist button{font-family:var(--w-sans);font-size:13px;line-height:1.2;color:var(--w-ink);background:transparent;border:1px solid var(--w-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-wrist button:hover{background:var(--w-wood-soft)}
+#fig-wrist button[aria-pressed="true"],#fig-wrist button.fill{background:var(--w-ink);color:var(--w-paper)}
+#fig-wrist button:disabled{opacity:.38;cursor:default;background:transparent}
+#fig-wrist button:focus-visible,#fig-wrist input:focus-visible{outline:2px solid var(--w-wood);outline-offset:2px}
+#fig-wrist button.fw-arrow{padding:6px 11px}
+#fig-wrist .fw-sim{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+#fig-wrist svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-wrist .fw-plan{border-radius:5px;overflow:hidden}
+#fig-wrist .fw-read{font-family:var(--w-sans);font-size:12.5px;color:var(--w-soft)}
+#fig-wrist .fw-read dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+#fig-wrist .fw-read dt{color:var(--w-faint)}
+#fig-wrist .fw-read dd{margin:0;font-family:var(--w-mono);font-variant-numeric:tabular-nums;color:var(--w-ink);font-size:13px}
+#fig-wrist .fw-read dd.fw-big{font-size:22px;line-height:1}
+#fig-wrist .fw-state{display:inline-block;margin-top:12px;font-family:var(--w-sans);font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--w-rule);color:var(--w-soft)}
+#fig-wrist .fw-state.ok{border-color:var(--cv-corner);color:#1e7f47;background:rgba(46,204,113,.09)}
+#fig-wrist .fw-prof{margin-top:14px}
+#fig-wrist .fw-prof-l{font-family:var(--w-sans);font-size:12px;color:var(--w-faint);margin:0 0 4px}
+#fig-wrist .fw-ctl{margin-top:16px;display:grid;gap:12px}
+#fig-wrist .fw-slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-family:var(--w-sans);font-size:12.5px;color:var(--w-soft)}
+#fig-wrist .fw-slider label{grid-column:1/-1;color:var(--w-ink);font-size:13px}
+#fig-wrist .fw-slider small{grid-column:1/-1;color:var(--w-faint);font-size:12px;margin-top:-6px}
+#fig-wrist input[type=range]{width:100%;accent-color:var(--w-wood);margin:0}
+#fig-wrist .fw-btns{display:flex;flex-wrap:wrap;gap:8px}
+#fig-wrist .fw-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--w-sans);font-size:12px;color:var(--w-soft);margin-top:10px}
+#fig-wrist .fw-legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+#fig-wrist .fw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:820px){#fig-wrist .fw-grid{grid-template-columns:minmax(0,1fr);gap:36px}}
+@media (max-width:420px){#fig-wrist .fw-sim{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){#fig-wrist .fw-stage img{transition:none}}
+</style>
+<figure class="cv wide" id="fig-wrist">
+  <div class="fw-grid">
+    <section class="fw-a" aria-label="One look of the wrist camera">
+      <h3 class="fw-h"><span>One look</span><span class="fw-count">1 / 4</span></h3>
+      <div class="fw-stage" tabindex="0" role="group" aria-roledescription="stepper" aria-label="Wrist camera frame, use left and right arrow keys to step">
+        <img class="on" src="media/wrist_pipeline_a.jpg" alt="Undistorted frame from the wrist camera, looking down at the wooden board and pieces" width="589" height="331">
+        <img src="media/wrist_pipeline_b.jpg" alt="Corner heatmap over the frame; each peak is an inner corner of the board" width="589" height="331" loading="lazy">
+        <img src="media/wrist_pipeline_c.jpg" alt="Accepted corners in green with the fitted board lattice in yellow" width="589" height="331" loading="lazy">
+        <img src="media/wrist_pipeline_d.jpg" alt="Piece detections: base keypoints in pink, top keypoints in cyan" width="588" height="331" loading="lazy">
+      </div>
+      <div class="fw-steps">
+        <button class="fw-arrow" type="button" data-d="-1" aria-label="Previous step">&larr;</button>
+        <button type="button" data-s="0" aria-pressed="true">Frame</button><span class="fw-sep" aria-hidden="true">&middot;</span>
+        <button type="button" data-s="1" aria-pressed="false">Corners</button><span class="fw-sep" aria-hidden="true">&middot;</span>
+        <button type="button" data-s="2" aria-pressed="false">Pose</button><span class="fw-sep" aria-hidden="true">&middot;</span>
+        <button type="button" data-s="3" aria-pressed="false">Piece</button>
+        <button class="fw-arrow" type="button" data-d="1" aria-label="Next step">&rarr;</button>
+      </div>
+      <p class="fw-note" aria-live="polite"></p>
+    </section>
+
+    <section class="fw-b" aria-label="Open loop versus closed loop, illustration">
+      <h3 class="fw-h"><span>Open loop vs. closed loop</span><span>one 42&nbsp;mm square, top view</span></h3>
+      <div class="fw-sim">
+        <div>
+          <svg class="fw-plan" viewBox="-30 -30 60 60" role="img" aria-label="Top view of one square: piece base at the centre, dashed 2 millimetre tolerance circle, and the gripper's path"></svg>
+          <div class="fw-legend" aria-hidden="true">
+            <span><i class="fw-sw" style="background:var(--cv-base)"></i>piece base</span>
+            <span><i style="width:12px;height:12px;border:1px dashed var(--w-ink);border-radius:50%"></i>2&nbsp;mm</span>
+            <span><i style="width:12px;height:0;border-top:1.5px solid var(--w-wood)"></i>gripper path</span>
+          </div>
+        </div>
+        <div class="fw-read">
+          <dl>
+            <dt>error</dt><dd class="fw-big"><span class="fw-err">0.0</span> <span style="font-size:13px">mm</span></dd>
+            <dt>looks</dt><dd class="fw-looks">0</dd>
+            <dt>height</dt><dd class="fw-ht">hover</dd>
+          </dl>
+          <span class="fw-state">open loop</span>
+          <div class="fw-prof">
+            <p class="fw-prof-l">side view, descent per look</p>
+            <svg class="fw-side" viewBox="-30 -12 60 38" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="fw-ctl">
+        <div class="fw-slider">
+          <label for="fw-ext">Elbow extension</label>
+          <small>illustrative: error grows with extension, 5&ndash;20&nbsp;mm</small>
+          <span>short</span><input id="fw-ext" type="range" min="0" max="100" value="70" aria-valuetext=""><span>long reach</span>
+        </div>
+        <div class="fw-btns">
+          <button type="button" class="fw-look fill">Look</button>
+          <button type="button" class="fw-run">Run</button>
+          <button type="button" class="fw-reset">Reset</button>
+        </div>
+      </div>
+      <p class="fw-sr" aria-live="polite"></p>
+    </section>
+  </div>
+  <figcaption>The arm doesn&rsquo;t know where its gripper is to within a centimetre; the board does. On the left, one look from our wrist camera, a real frame: corners, then the camera&rsquo;s pose against the board, then the piece in the same frame. On the right, an illustration with simulated noise of what a few looks do to the open-loop error.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-wrist'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+  /* ---------- Part 1: one-look stepper ---------- */
+  var imgs=root.querySelectorAll('.fw-stage img');
+  var stepBtns=root.querySelectorAll('.fw-steps button[data-s]');
+  var note=q('.fw-note'), count=q('.fw-count'), stage=q('.fw-stage');
+  var notes=[
+    '<b>Frame.</b> Undistorted frame from the wrist camera, held over a square.',
+    '<b>Corners.</b> The corner network&rsquo;s heatmap; each peak is one of the board&rsquo;s inner corners.',
+    '<b>Pose.</b> Accepted corners <i class="fw-sw" style="background:var(--cv-corner)"></i> fit to the board lattice <i class="fw-sw" style="background:var(--cv-lattice)"></i>; PnP gives the camera&rsquo;s pose against the board, so where the gripper really is.',
+    '<b>Piece.</b> PiecePose finds each piece&rsquo;s base <i class="fw-sw" style="background:var(--cv-base)"></i> and top <i class="fw-sw" style="background:var(--cv-top)"></i>, in the same board frame.'
+  ];
+  var cur=0;
+  function show(i){
+    cur=(i+4)%4;
+    for(var k=0;k<imgs.length;k++) imgs[k].classList.toggle('on',k===cur);
+    for(k=0;k<stepBtns.length;k++) stepBtns[k].setAttribute('aria-pressed',k===cur?'true':'false');
+    note.innerHTML=notes[cur]; count.textContent=(cur+1)+' / 4';
+  }
+  root.querySelector('.fw-steps').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.s!=null) show(+b.dataset.s); else show(cur+(+b.dataset.d));
+  });
+  root.querySelector('.fw-a').addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT') return;
+    if(e.key==='ArrowRight'){show(cur+1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'){show(cur-1);e.preventDefault();}
+  });
+  show(0);
+
+  /* ---------- Part 2: open loop vs closed loop ---------- */
+  var plan=q('.fw-plan'), side=q('.fw-side');
+  var S=42, TOL=2;
+  // board: centre square light, neighbours alternate
+  var gB=el('g',{},plan);
+  for(var r=-1;r<=1;r++)for(var c=-1;c<=1;c++){
+    el('rect',{x:c*S-S/2,y:r*S-S/2,width:S,height:S,fill:((r+c)&1)?'#b5835a':'#ecd9b8'},gB);
+  }
+  el('rect',{x:-S/2,y:-S/2,width:S,height:S,fill:'none',stroke:'rgba(27,26,23,.35)','stroke-width':1,'vector-effect':'non-scaling-stroke'},gB);
+  // piece base (seen from above)
+  el('circle',{cx:0,cy:0,r:9,fill:'rgba(154,91,46,.18)',stroke:'rgba(154,91,46,.55)','stroke-width':1,'vector-effect':'non-scaling-stroke'},plan);
+  el('circle',{cx:0,cy:0,r:TOL,fill:'none',stroke:'#1b1a17','stroke-width':1,'stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke'},plan);
+  el('circle',{cx:0,cy:0,r:.8,fill:'var(--cv-base)'},plan);
+  var openLine=el('line',{x1:0,y1:0,x2:0,y2:0,stroke:'#1b1a17','stroke-opacity':.45,'stroke-width':1,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'},plan);
+  var trail=el('polyline',{points:'',fill:'none',stroke:'var(--w-wood)','stroke-width':1.6,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'},plan);
+  var dots=el('g',{},plan);
+  var grip=el('g',{},plan);
+  var gRing=el('circle',{cx:0,cy:0,r:2.2,fill:'none',stroke:'#1b1a17','stroke-width':1.6,'vector-effect':'non-scaling-stroke'},grip);
+  var gH=el('line',{x1:-4,y1:0,x2:4,y2:0,stroke:'#1b1a17','stroke-width':1,'vector-effect':'non-scaling-stroke'},grip);
+  var gV=el('line',{x1:0,y1:-4,x2:0,y2:4,stroke:'#1b1a17','stroke-width':1,'vector-effect':'non-scaling-stroke'},grip);
+  var openLbl=el('text',{x:0,y:0,'font-size':2.6,fill:'#55524b','font-family':'system-ui,sans-serif'},plan);
+  openLbl.textContent='open-loop landing';
+
+  // side view
+  var BOARD_Y=24;
+  el('line',{x1:-30,y1:BOARD_Y,x2:30,y2:BOARD_Y,stroke:'#b5835a','stroke-width':1.5,'vector-effect':'non-scaling-stroke'},side);
+  el('line',{x1:0,y1:-12,x2:0,y2:BOARD_Y,stroke:'#8b877d','stroke-width':1,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'},side);
+  // pawn silhouette
+  el('path',{d:'M-7 24 L7 24 L6 22 L3.6 21 L2.4 16 L3.6 15 L1.8 14.4 A3.4 3.4 0 1 0 -1.8 14.4 L-3.6 15 L-2.4 16 L-3.6 21 L-6 22 Z',fill:'#ecd9b8',stroke:'#9a5b2e','stroke-width':1,'vector-effect':'non-scaling-stroke'},side);
+  el('circle',{cx:0,cy:BOARD_Y,r:.9,fill:'var(--cv-base)'},side);
+  var sGrip=el('g',{},side);
+  el('rect',{x:-7.5,y:-12,width:15,height:5,rx:1,fill:'#1b1a17'},sGrip);
+  var jawL=el('rect',{x:-6.5,y:-7,width:1.4,height:8,fill:'#1b1a17'},sGrip);
+  var jawR=el('rect',{x:5.1,y:-7,width:1.4,height:8,fill:'#1b1a17'},sGrip);
+  // jaw tip y (in viewBox units) for each height level: hover, high, low, grasp
+  var LEVELS=[2.5,8,13,19], LNAME=['hover','high','low','grasp height'];
+
+  var ext=q('#fw-ext'), errOut=q('.fw-err'), looksOut=q('.fw-looks'), htOut=q('.fw-ht'),
+      stateOut=q('.fw-state'), sr=q('.fw-sr'),
+      bLook=q('.fw-look'), bRun=q('.fw-run'), bReset=q('.fw-reset');
+
+  // seeded PRNG (mulberry32)
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  var seed=7, rand, dir;
+  var st; // {x,y,h(level float),lvl,looks,trail:[[x,y]],grasp}
+  var anim=0, runTimer=0, running=false;
+
+  function mag(){return 5+15*(+ext.value)/100;}
+  function newRun(keepDir){
+    rand=rng(seed);
+    if(!keepDir) dir=rand()*Math.PI*2; else rand();
+    var m=mag();
+    st={x:m*Math.cos(dir),y:m*Math.sin(dir),h:0,lvl:0,looks:0,trail:[],grasp:false};
+    st.trail.push([st.x,st.y]);
+    ext.setAttribute('aria-valuetext',m.toFixed(0)+' millimetres open-loop error');
+    draw(); status();
+  }
+  function err(){return Math.hypot(st.x,st.y);}
+  function status(){
+    var e=err();
+    errOut.textContent=e.toFixed(1);
+    looksOut.textContent=st.looks;
+    htOut.textContent=LNAME[st.lvl];
+    stateOut.classList.toggle('ok',st.grasp);
+    stateOut.textContent=st.grasp?'grasp: inside 2 mm':(st.looks?'closing the loop':'open loop');
+    bLook.disabled=st.grasp||running; bRun.disabled=st.grasp||running;
+    sr.textContent=st.grasp?('Grasp after '+st.looks+' looks, error '+e.toFixed(1)+' millimetres.'):
+      ('Error '+e.toFixed(1)+' millimetres after '+st.looks+' looks.');
+  }
+  function draw(px,py,ph){
+    if(px==null){px=st.x;py=st.y;ph=st.h;}
+    grip.setAttribute('transform','translate('+px.toFixed(3)+' '+py.toFixed(3)+')');
+    var col=st.grasp?'#1e9a56':'#1b1a17';
+    gRing.setAttribute('stroke',col);gH.setAttribute('stroke',col);gV.setAttribute('stroke',col);
+    var o=st.trail[0];
+    openLine.setAttribute('x2',o[0]);openLine.setAttribute('y2',o[1]);
+    var lx=o[0], ly=o[1]+(o[1]>0?5:-3.5);
+    lx=Math.max(-28,Math.min(28-20,lx-10));
+    ly=Math.max(-26.5,Math.min(28,ly));
+    openLbl.setAttribute('x',lx);openLbl.setAttribute('y',ly);
+    var pts=st.trail.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2);});
+    pts.push(px.toFixed(2)+','+py.toFixed(2));
+    trail.setAttribute('points',pts.join(' '));
+    while(dots.firstChild) dots.removeChild(dots.firstChild);
+    st.trail.forEach(function(p,i){el('circle',{cx:p[0],cy:p[1],r:i?0.7:1,fill:i?'var(--w-wood)':'#1b1a17'},dots);});
+    // side view: gripper x offset and height (level index can be fractional mid-tween)
+    var i0=Math.floor(ph), f=ph-i0, ty=LEVELS[i0]+(i0<3?(LEVELS[i0+1]-LEVELS[i0])*f:0);
+    sGrip.setAttribute('transform','translate('+px.toFixed(3)+' '+(ty-1).toFixed(3)+')');
+    var open=st.grasp?3.6:6.5;
+    jawL.setAttribute('x',-open-0.7);jawR.setAttribute('x',open-0.7);
+  }
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+  function tween(from,to,done){
+    cancelAnimationFrame(anim);
+    if(reduce){draw();done&&done();return;}
+    var t0=performance.now(), D=350;
+    (function frame(now){
+      if(!root.isConnected) return;
+      var t=Math.min(1,(now-t0)/D), k=ease(t);
+      draw(from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k,from[2]+(to[2]-from[2])*k);
+      if(t<1) anim=requestAnimationFrame(frame); else {draw();done&&done();}
+    })(t0);
+  }
+  function gauss(){var u=rand()||1e-9,v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function look(done){
+    if(st.grasp){done&&done();return;}
+    var from=[st.x,st.y,st.h];
+    // measure the offset from the board corners, with 0.5-1 mm of noise
+    var na=rand()*Math.PI*2, nm=0.5+0.5*rand();
+    var mx=st.x+nm*Math.cos(na), my=st.y+nm*Math.sin(na);
+    // translate the tool by the measured offset; the move itself lands imperfectly,
+    // its error growing with the size of the move
+    var cmd=Math.hypot(mx,my), k=0.22+0.12*rand(), ea=rand()*Math.PI*2, em=k*cmd*(0.7+0.3*Math.abs(gauss()));
+    st.x=st.x-mx+em*Math.cos(ea); st.y=st.y-my+em*Math.sin(ea);
+    st.lvl=Math.min(3,st.lvl+1); st.h=st.lvl; st.looks++;
+    var to=[st.x,st.y,st.h], landed=[st.x,st.y];
+    if(st.lvl===3&&err()<TOL) st.grasp=true;
+    var g=st.grasp; st.grasp=false;
+    status(); bLook.disabled=true; bRun.disabled=true;
+    tween(from,to,function(){st.trail.push(landed);st.grasp=g;draw();status();done&&done();});
+  }
+  function stopRun(){running=false;clearTimeout(runTimer);}
+  function run(){
+    if(st.grasp) return;
+    running=true; status();
+    (function step(){
+      if(!root.isConnected){stopRun();return;}
+      look(function(){
+        if(st.grasp||st.looks>=8){stopRun();status();return;}
+        runTimer=setTimeout(step,reduce?0:420);
+      });
+    })();
+  }
+  bLook.addEventListener('click',function(){look();});
+  bRun.addEventListener('click',run);
+  bReset.addEventListener('click',function(){stopRun();cancelAnimationFrame(anim);seed++;newRun(false);});
+  ext.addEventListener('input',function(){stopRun();cancelAnimationFrame(anim);newRun(true);});
+  newRun(false);
+})();
+</script>
+
+
+  <p>The first night on the real arm, with one pawn, gave 4 clean pick-and-places in 17 attempts, with the code changing between attempts. The real arm needed things simulation hadn't: a single gripper orientation per pick, a jaw that closes without re-sending arm goals (otherwise the arm sank 8–10 mm), and a droop model for the first look. The piece detector, trained on whole-board views, found the pawn in only 3 of 14 close wrist views. So we rendered synthetic wrist views of this exact set, pasted in the real jaws, and retrained it.</p>
+  <p>Later that night, over 16 pawn moves, the jaw closed 14 times and held 14 times. In 13 placements the pawn ended a mean 2.6 mm (at most 5.0 mm) from the square's centre, by the loop's own look after release.</p>
+
+  <h2>The games</h2>
+  <p>The first real play, on 21 November, used the stock arm on a small board and was stopped while castling, because the wrist camera's housing (which the twin didn't model) pressed into the arm's own shoulder.</p>
+  <p>On 8 December the long arm played Black against the first author:</p>
+  <p class="moves">1. e4 e6 2. d4 d5 3. e5 b6 4. Nf3 Bb7 5. c4 Bb4+ 6. Nc3 c5 7. Bg5 Qc8 8. Bd3 dxc4 9. Bxc4 Ne7 10. Bxe7 Kxe7 11. O-O cxd4 12. Qxd4 Rd8 13. Qh4+ Kd7 14. Rad1+ <b>(paused)</b></p>
+  <p>It wasn't a clean game. We logged five hardware incidents (among them three cameras overrunning one USB controller, and two losses of servo power) and fifteen arm-move incidents, and some moves were finished by hand. The rank next to the robot's base was the worst: most moves there are outside what the loop can do, and the open-loop fallback missed the king in 4 of 4 grasps.</p>
+
+<!-- figure: timing -->
+<style>
+#fig-timing{
+  --tm-ink:var(--ink,#1b1a17); --tm-soft:var(--soft,#55524b); --tm-faint:var(--faint,#8b877d);
+  --tm-rule:var(--rule,#e4dfd3); --tm-wood:var(--wood,#9a5b2e); --tm-paper:var(--paper,#faf8f3);
+  --tm-plan:#2b2a26; --tm-move:var(--wood,#9a5b2e); --tm-look:#7591a6;
+  --tm-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --tm-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+}
+#fig-timing .tm{font-family:var(--tm-sans);font-size:13px;line-height:1.4;color:var(--tm-soft)}
+#fig-timing .tm-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--tm-faint)}
+#fig-timing .tm-head b{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--tm-ink);font-size:13px}
+#fig-timing .tm-labels,#fig-timing .tm-bar{display:flex;gap:2px}
+#fig-timing .tm-labels .c{min-width:0;padding:0 4px 6px 0;transition:opacity .15s}
+#fig-timing .tm-labels .k{display:block;color:var(--tm-ink);font-size:13px;line-height:1.25}
+#fig-timing .tm-labels .v{display:block;font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--tm-soft);margin-top:2px;white-space:nowrap}
+#fig-timing .tm-bar .s{height:14px;border:0;padding:0;margin:0;cursor:default;transition:opacity .15s}
+#fig-timing .tm-bar .s:first-child{border-radius:4px 0 0 4px}
+#fig-timing .tm-bar .s:last-child{border-radius:0 4px 4px 0}
+#fig-timing .tm-bar .s:focus{outline:none}
+#fig-timing .tm-bar .s:focus-visible{outline:2px solid var(--tm-ink);outline-offset:2px}
+#fig-timing .plan{background:var(--tm-plan)} #fig-timing .move{background:var(--tm-move)} #fig-timing .look{background:var(--tm-look)}
+#fig-timing .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#fig-timing .tm.hl .c:not(.on),#fig-timing .tm.hl .s:not(.on){opacity:.35}
+#fig-timing .tm-note{margin:8px 0 0;font-size:12px;color:var(--tm-faint)}
+#fig-timing .tm-stats{margin:26px 0 0;border-top:1px solid var(--tm-ink)}
+#fig-timing .tm-stats h4{margin:10px 0 2px;font-family:var(--tm-sans);font-size:12.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--tm-faint)}
+#fig-timing .tm-stats dl{margin:0}
+#fig-timing .tm-stats .r{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--tm-rule)}
+#fig-timing .tm-stats dt{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-size:22px;line-height:1.1;color:var(--tm-ink);white-space:nowrap}
+#fig-timing .tm-stats dd{margin:0;font-size:13.5px;line-height:1.45;color:var(--tm-soft)}
+#fig-timing .tm-stats dd b{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--tm-ink);font-size:13px}
+@media (max-width:520px){
+  #fig-timing .tm-labels{flex-direction:column;gap:4px;order:2;margin-top:10px}
+  #fig-timing .tm-labels .c{flex:none!important;display:flex;justify-content:space-between;padding:0}
+  #fig-timing .tm-labels .v{margin:0}
+  #fig-timing .tm-body{display:flex;flex-direction:column}
+  #fig-timing .tm-stats .r{grid-template-columns:84px 1fr}
+  #fig-timing .tm-stats dt{font-size:19px}
+}
+@media (min-width:521px){#fig-timing .tm-labels .sw{display:none}}
+@media (prefers-reduced-motion:reduce){#fig-timing .tm-labels .c,#fig-timing .tm-bar .s{transition:none}}
+</style>
+<figure class="cv" id="fig-timing">
+  <div class="tm">
+    <div class="tm-head"><span>One closed-loop pawn move, 8 December</span><b>92.8 s</b></div>
+    <div class="tm-body">
+      <div class="tm-labels"></div>
+      <div class="tm-bar" role="group" aria-label="92.8 second pawn move: 28% planning, 57% streaming motion, 16% looking and settling"></div>
+    </div>
+    <p class="tm-note">Shares as measured; they sum to 101% from rounding. Seconds are approximate, computed from the shares.</p>
+    <div class="tm-stats">
+      <h4>Planning speed, in simulation</h4>
+      <dl>
+        <div class="r"><dt>62–87%</dt><dd>of planning time was inverse kinematics, when we profiled the planner.</dd></div>
+        <div class="r"><dt>2.1×</dt><dd>faster from an exact memo of IK paths.</dd></div>
+        <div class="r"><dt>0.41 s</dt><dd>median plan after we precomputed grasp IK for every square, piece type, heading and tilt (<b>221,184</b> entries); plan plus motion <b>5.9 s</b>, over a 39-move dry-run game.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <figcaption>On the real arm, most of a move is the arm moving under a speed cap, not the planner thinking. The planner itself we made fast in simulation.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-timing'); if(!root) return;
+  var T=92.8, parts=[['plan','planning',28],['move','streaming motion',57],['look','looking and settling',16]];
+  var wrap=root.querySelector('.tm'), labels=root.querySelector('.tm-labels'), bar=root.querySelector('.tm-bar');
+  var cells=[], segs=[];
+  parts.forEach(function(p,i){
+    var sec=Math.round(p[2]/100*T);
+    var c=document.createElement('div'); c.className='c'; c.style.flex=p[2]+' 1 0';
+    c.innerHTML='<span class="k"><i class="sw '+p[0]+'"></i>'+p[1]+'</span><span class="v">'+p[2]+'% · ≈'+sec+' s</span>';
+    labels.appendChild(c); cells.push(c);
+    var s=document.createElement('span'); s.className='s '+p[0]; s.style.flex=p[2]+' 1 0'; s.tabIndex=0; s.setAttribute("role","img");
+    s.setAttribute('aria-label',p[1]+', '+p[2]+'%, about '+sec+' seconds');
+    bar.appendChild(s); segs.push(s);
+    function on(){ hl(i); } function off(){ hl(-1); }
+    [c,s].forEach(function(el){
+      el.addEventListener('pointerenter',on); el.addEventListener('pointerleave',off);
+    });
+    s.addEventListener('focus',on); s.addEventListener('blur',off);
+  });
+  function hl(i){
+    wrap.classList.toggle('hl', i>=0);
+    cells.forEach(function(c,j){ c.classList.toggle('on', j===i); });
+    segs.forEach(function(s,j){ s.classList.toggle('on', j===i); });
+  }
+})();
+</script>
+
+
+  <p>On 10 December, after a new calibration procedure and fixes from the incident list, the robot played two games as Black. In the first it delivered checkmate with its queen on h2 on move 11. The second ran to move 20 before the person ended it.</p>
+  <div class="callout"><p>We want to state the compromises plainly. Each game spanned several program launches. We switched off two height floors after one blocked the mating move by 1.6 mm, let the loop continue on its own estimate when no board pose was measured, lowered the margin needed to confirm a move, allowed up to ten retries, and adjusted one camera's exposure by hand. We report no per-move statistics for these games.</p></div>
+
   <h2>What we learned</h2>
-  <p><b>The hard part was knowing where the gripper is.</b> We expected it to be the learned policy. The fix was not a better arm model but a measurement that does not need one. A chessboard makes that unusually cheap, because the calibration target is already in the scene.</p>
-  <p><b>Use what you already know.</b> Reading a position from scratch is hard. Deciding which legal move just happened is not. Classifying a piece from the wrist is hard. Locating the base of the piece you already know is on that square is not.</p>
-  <p><b>Synthetic data worked when it copied the failure.</b> Generic renders did not transfer. Renders made from the real camera poses, of our set, with the real jaws pasted in, fixed the detector in one fine-tune.</p>
+  <p><b>The hard part was knowing where the gripper is.</b> We expected it to be the learned policy. The arm's model was 5–8 mm off from kinematics and hand-eye calibration, plus 3–17 mm from droop and servo error, against a grasp that tolerates about 2 mm. No offline calibration closed that gap on a printed arm with hobby servos. Measuring against the board did. It's the lesson Gambit drew in 2011: the close-range stage has to see what it is doing.</p>
+  <p><b>Two routes to the same game.</b> Kripner's system learns the close-range stage, from teleoperated demonstrations (they release 1,014 real episodes) and a π0.5 served from a remote GPU. Ours measures it, with no demonstrations and an ordinary wooden set, and pays for that with calibration, a planning twin and a great deal of engineering.</p>
+  <p><b>Simulation was right about geometry and wrong about contact.</b> The twin's reach, torque, collision and tipping predictions held up. Jaw angles at grasp, sag under load, the spring near its slack length, and anything we didn't model, like a camera housing or a USB cable, it got wrong.</p>
+  <p><b>The VLA question is still open.</b> Whether a VLA needs no new data once it is aimed at a detected board remains untested. The pieces to test it now exist: Kripner's released demonstrations, and an IK player that completes moves on its own and could generate more on any board pose.</p>
 
   <h2>Limitations</h2>
-  <p>The headline result is two games on one board, one piece set and one rig, against team members. It shows the system can play, not how reliably. We have not tested other boards, sets or lighting on the real arm. The rank nearest the robot's base is still hard, and the one-piece numbers on the real arm are for a pawn. The full account, with every number and its caveats, is in the <a href="chessbot-paper.pdf">paper</a>.</p>
+  <p>The headline result is two games on one board, one set and one rig, with relaunches, relaxed safety limits and no per-move statistics. It shows the system can play, not how reliably. The loop's placement numbers come from its own camera and were checked only by eye and ruler. The rank nearest the base is still hard. The arm was designed for 57 mm squares, but every real game used smaller boards, so that claim is verified in simulation only. Much of the code was written with AI coding agents under our direction, and we kept a results log in which each experiment's design was written down before its numbers. The <a href="chessbot-paper.pdf">paper</a> has all of it.</p>
 
   <hr>
-  <p class="by"><b>Team.</b> Jack Tianxi Yang, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui. Built for CS 180 / 280A (Intro to Computer Vision and Computational Photography) at UC Berkeley, Fall 2026, with Alexei Efros and Ren Ng.</p>
-  <p class="by">The project started from the SO-101 chess robot of Kripner and Straka, whose simulator and data we used early on.</p>
+  <p class="by"><b>Team.</b> Jack Tianxi Yang, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui. Built for CS 180 / 280A (Intro to Computer Vision and Computational Photography) at UC Berkeley, Fall 2026.</p>
+  <p class="by">The project started from the SO-101 chess robot of Kripner and Straka, whose simulator and data we used early on. Code and run records: <a href="https://github.com/flhkl1/chess-bot">github.com/flhkl1/chess-bot</a>.</p>
 </main>
 
 <footer>
@@ -265,12 +1060,11 @@ footer a{text-decoration-color:var(--rule)}
 </footer>
 
 <script>
-/* Fill the film slot. YouTube if an id has been pasted in above; otherwise the
+/* Fill the stream slot. YouTube if an id has been pasted in above; otherwise the
    Twitch broadcast, which needs this page's own host name as its "parent". */
 (function(){
   var film = document.getElementById('film');
   var slot = document.getElementById('film-slot');
-  var note = document.getElementById('film-note');
   if(!film || !slot) return;
   var yt = (film.getAttribute('data-youtube') || '').trim();
   var tw = (film.getAttribute('data-twitch-video') || '').trim();
@@ -279,14 +1073,13 @@ footer a{text-decoration-color:var(--rule)}
   f.setAttribute('loading','eager');
   if(yt){
     f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?rel=0&modestbranding=1';
-    f.title = 'Chessbot: the film';
+    f.title = 'Chess-bot: the film';
     f.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
     f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   } else if(tw){
     f.src = 'https://player.twitch.tv/?video=' + encodeURIComponent(tw) +
-            '&parent=' + encodeURIComponent(location.hostname) + '&autoplay=false';
-    f.title = 'Chessbot: the broadcast of the game';
-    if(note) note.textContent = 'This is the unedited broadcast of the game. The edited film replaces it here once it is uploaded.';
+            '&parent=' + encodeURIComponent(location.hostname || 'localhost') + '&autoplay=false';
+    f.title = 'Chess-bot: the broadcast of the games';
   } else { return; }
   slot.appendChild(f);
 })();
