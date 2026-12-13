@@ -1,0 +1,119 @@
+<style>
+#fig-reach{
+  --rc-ink:var(--ink,#1b1a17); --rc-soft:var(--soft,#55524b); --rc-faint:var(--faint,#8b877d);
+  --rc-rule:var(--rule,#e4dfd3); --rc-wood:var(--wood,#9a5b2e); --rc-wood-soft:var(--wood-soft,#f1e7da);
+  --rc-paper:var(--paper,#faf8f3);
+  --rc-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --rc-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+  --rc-gutter:168px;
+}
+#fig-reach .rc{font-family:var(--rc-sans);font-size:13px;line-height:1.4;color:var(--rc-soft)}
+#fig-reach .rc-boards{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
+#fig-reach .rc-boards .lab{font-size:12.5px;color:var(--rc-faint);margin-right:4px}
+#fig-reach .pill{font:inherit;font-size:12.5px;color:var(--rc-ink);background:transparent;border:1px solid var(--rc-ink);
+  border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.3}
+#fig-reach .pill .n{font-family:var(--rc-mono);font-variant-numeric:tabular-nums}
+#fig-reach .pill[aria-pressed="true"]{background:var(--rc-ink);color:var(--rc-paper)}
+#fig-reach .pill:focus{outline:none}
+#fig-reach .pill:focus-visible{outline:2px solid var(--rc-wood);outline-offset:2px}
+
+#fig-reach .rc-plot{position:relative}
+#fig-reach .rc-area{position:absolute;top:0;bottom:0;left:var(--rc-gutter);right:0;pointer-events:none}
+#fig-reach .rc-area i{position:absolute;top:0;bottom:0;border-left:1px solid var(--rc-rule)}
+#fig-reach .mk{position:absolute;top:-6px;bottom:0;width:0;border-left:1px dashed var(--rc-faint);opacity:.7}
+#fig-reach .mk.on{border-left:1.5px solid var(--rc-ink);opacity:1}
+#fig-reach .mk span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);font-family:var(--rc-mono);font-size:11px;color:var(--rc-faint);white-space:nowrap;padding-bottom:1px}
+#fig-reach .mk.on span{color:var(--rc-ink)}
+#fig-reach .arm{display:grid;grid-template-columns:var(--rc-gutter) 1fr;align-items:center;min-height:44px;transition:opacity .15s}
+#fig-reach .arm .nm{color:var(--rc-ink);font-size:13px;line-height:1.25;padding-right:10px}
+#fig-reach .arm .nm small{display:block;font-size:12px;color:var(--rc-faint)}
+#fig-reach .arm .tr{position:relative;height:14px}
+#fig-reach .arm .bar{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--rc-wood)}
+#fig-reach .arm .bar.sim{background:repeating-linear-gradient(135deg,var(--rc-wood) 0 1.5px,transparent 1.5px 5px) var(--rc-wood-soft);border:1px solid var(--rc-wood);border-left:0}
+#fig-reach .arm.no .bar{opacity:.35}
+#fig-reach .arm.no .nm,#fig-reach .arm.no .nm small{color:var(--rc-faint)}
+#fig-reach .arm.yes .nm{font-weight:600}
+#fig-reach .rc-axis{position:relative;margin-left:var(--rc-gutter);height:34px;border-top:1px solid var(--rc-soft);margin-top:4px}
+#fig-reach .rc-axis span{position:absolute;top:5px;transform:translateX(-50%);font-family:var(--rc-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--rc-faint)}
+#fig-reach .rc-axis em{position:absolute;right:0;bottom:0;font-style:normal;font-size:12px;color:var(--rc-faint)}
+#fig-reach .rc-read{margin:10px 0 0 var(--rc-gutter);min-height:2.9em;font-size:13.5px;color:var(--rc-ink);border-left:2px solid var(--rc-wood);padding:2px 0 2px 12px}
+#fig-reach .rc-read:empty{border-color:transparent}
+@media (max-width:560px){
+  #fig-reach{--rc-gutter:0px}
+  #fig-reach .arm{grid-template-columns:1fr;min-height:0;padding:6px 0 4px}
+  #fig-reach .arm .nm{padding:0 6px 4px 0;justify-self:start;background:var(--rc-paper);position:relative}
+  #fig-reach .arm .nm small{display:inline;margin-left:6px}
+  #fig-reach .rc-read{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){#fig-reach .arm{transition:none}}
+</style>
+<figure class="cv" id="fig-reach">
+  <div class="rc">
+    <div class="rc-boards" role="group" aria-label="Pick a board">
+      <span class="lab">Board</span>
+    </div>
+    <div class="rc-plot">
+      <div class="rc-area"></div>
+      <div class="rc-arms"></div>
+    </div>
+    <div class="rc-axis" aria-hidden="true"><em>largest square, mm</em></div>
+    <p class="rc-read" aria-live="polite"></p>
+  </div>
+  <figcaption>Largest board square each arm can grasp on at a near-vertical wrist, from our reach analysis. The long arm's 57&nbsp;mm is its design case, checked in simulation only; it played real games on 42&nbsp;mm squares.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-reach'); if(!root) return;
+  var X0=20, X1=60;
+  function pct(x){ return (100*(x-X0)/(X1-X0)).toFixed(3)+'%'; }
+  var arms=[
+    {nm:'Stock SO-101', sub:'about 30 mm', max:30, sim:false},
+    {nm:'+50 mm per link', sub:'about 40 mm', max:40, sim:false},
+    {nm:'Our long arm', sub:'+140 / +150 mm; 57 mm design, simulation only', max:57, sim:true}
+  ];
+  var boards=[
+    {mm:27.25, key:'27.25', who:'stock arm, 21 Nov',
+     txt:'27.25 mm squares: the small board the stock arm played on, 21 November. All three arms reach it.'},
+    {mm:42, key:'42', who:'long arm, December',
+     txt:'42 mm squares: the wooden board of the December games. Only the long arm reaches it; the stock arm tops out near 30 mm and the +50 mm arm near 40 mm.'},
+    {mm:57, key:'57', who:'tournament',
+     txt:'57 mm squares: a tournament board. The long arm was designed for it ("all green": every square, pawn and king at 15° tilt or less, carry over the tallest piece), verified in simulation only. We never played on one.'}
+  ];
+  var area=root.querySelector('.rc-area'), armsEl=root.querySelector('.rc-arms'),
+      axis=root.querySelector('.rc-axis'), read=root.querySelector('.rc-read'), pills=root.querySelector('.rc-boards');
+
+  [20,30,40,50,60].forEach(function(v){
+    var g=document.createElement('i'); g.style.left=pct(v); area.appendChild(g);
+    var s=document.createElement('span'); s.textContent=v; s.style.left=pct(v); axis.appendChild(s);
+  });
+  var rows=arms.map(function(a){
+    var r=document.createElement('div'); r.className='arm';
+    r.innerHTML='<div class="nm">'+a.nm+'<small>'+a.sub+'</small></div>'+
+      '<div class="tr"><span class="bar'+(a.sim?' sim':'')+'" style="width:'+pct(a.max)+'"></span></div>';
+    armsEl.appendChild(r); return r;
+  });
+  var marks=boards.map(function(b){
+    var m=document.createElement('div'); m.className='mk'; m.style.left=pct(b.mm);
+    m.innerHTML='<span>'+b.key+'</span>'; area.appendChild(m); return m;
+  });
+  var btns=boards.map(function(b,i){
+    var p=document.createElement('button'); p.type='button'; p.className='pill';
+    p.setAttribute('aria-pressed','false');
+    p.innerHTML='<span class="n">'+b.key+'</span> mm · '+b.who;
+    p.addEventListener('click',function(){ sel(cur===i?-1:i); });
+    pills.appendChild(p); return p;
+  });
+  var cur=-1;
+  function sel(i){
+    cur=i;
+    btns.forEach(function(p,j){ p.setAttribute('aria-pressed', String(j===i)); });
+    marks.forEach(function(m,j){ m.classList.toggle('on', j===i); });
+    rows.forEach(function(r,k){
+      var ok = i>=0 && arms[k].max>=boards[i].mm;
+      r.classList.toggle('yes', i>=0 && ok); r.classList.toggle('no', i>=0 && !ok);
+    });
+    read.textContent = i>=0 ? boards[i].txt : '';
+  }
+  sel(1);
+})();
+</script>

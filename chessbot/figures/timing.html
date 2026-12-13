@@ -1,0 +1,89 @@
+<style>
+#fig-timing{
+  --tm-ink:var(--ink,#1b1a17); --tm-soft:var(--soft,#55524b); --tm-faint:var(--faint,#8b877d);
+  --tm-rule:var(--rule,#e4dfd3); --tm-wood:var(--wood,#9a5b2e); --tm-paper:var(--paper,#faf8f3);
+  --tm-plan:#2b2a26; --tm-move:var(--wood,#9a5b2e); --tm-look:#7591a6;
+  --tm-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --tm-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+}
+#fig-timing .tm{font-family:var(--tm-sans);font-size:13px;line-height:1.4;color:var(--tm-soft)}
+#fig-timing .tm-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--tm-faint)}
+#fig-timing .tm-head b{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--tm-ink);font-size:13px}
+#fig-timing .tm-labels,#fig-timing .tm-bar{display:flex;gap:2px}
+#fig-timing .tm-labels{align-items:flex-end}
+#fig-timing .tm-labels .c{min-width:0;padding:0 4px 6px 0;transition:opacity .15s}
+#fig-timing .tm-labels .k{display:block;color:var(--tm-ink);font-size:13px;line-height:1.25}
+#fig-timing .tm-labels .v{display:block;font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--tm-soft);margin-top:2px;white-space:nowrap}
+#fig-timing .tm-bar .s{height:14px;border:0;padding:0;margin:0;cursor:default;transition:opacity .15s}
+#fig-timing .tm-bar .s:first-child{border-radius:4px 0 0 4px}
+#fig-timing .tm-bar .s:last-child{border-radius:0 4px 4px 0}
+#fig-timing .tm-bar .s:focus{outline:none}
+#fig-timing .tm-bar .s:focus-visible{outline:2px solid var(--tm-ink);outline-offset:2px}
+#fig-timing .plan{background:var(--tm-plan)} #fig-timing .move{background:var(--tm-move)} #fig-timing .look{background:var(--tm-look)}
+#fig-timing .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#fig-timing .tm.hl .c:not(.on),#fig-timing .tm.hl .s:not(.on){opacity:.35}
+#fig-timing .tm-note{margin:8px 0 0;font-size:12px;color:var(--tm-faint)}
+#fig-timing .tm-stats{margin:26px 0 0;border-top:1px solid var(--tm-ink)}
+#fig-timing .tm-stats h4{margin:10px 0 2px;font-family:var(--tm-sans);font-size:12.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--tm-faint)}
+#fig-timing .tm-stats dl{margin:0}
+#fig-timing .tm-stats .r{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--tm-rule)}
+#fig-timing .tm-stats dt{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-size:22px;line-height:1.1;color:var(--tm-ink);white-space:nowrap}
+#fig-timing .tm-stats dd{margin:0;font-size:13.5px;line-height:1.45;color:var(--tm-soft)}
+#fig-timing .tm-stats dd b{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--tm-ink);font-size:13px}
+@media (max-width:520px){
+  #fig-timing .tm-labels{flex-direction:column;gap:4px;order:2;margin-top:10px}
+  #fig-timing .tm-labels .c{flex:none!important;display:flex;justify-content:space-between;padding:0}
+  #fig-timing .tm-labels .v{margin:0}
+  #fig-timing .tm-body{display:flex;flex-direction:column}
+  #fig-timing .tm-stats .r{grid-template-columns:84px 1fr}
+  #fig-timing .tm-stats dt{font-size:19px}
+}
+@media (min-width:521px){#fig-timing .tm-labels .sw{display:none}}
+@media (prefers-reduced-motion:reduce){#fig-timing .tm-labels .c,#fig-timing .tm-bar .s{transition:none}}
+</style>
+<figure class="cv" id="fig-timing">
+  <div class="tm">
+    <div class="tm-head"><span>One closed-loop pawn move, 8 December</span><b>92.8 s</b></div>
+    <div class="tm-body">
+      <div class="tm-labels"></div>
+      <div class="tm-bar" role="group" aria-label="92.8 second pawn move: 28% planning, 57% streaming motion, 16% looking and settling"></div>
+    </div>
+    <p class="tm-note">Shares as measured; they sum to 101% from rounding. Seconds are approximate, computed from the shares.</p>
+    <div class="tm-stats">
+      <h4>Planning speed, in simulation</h4>
+      <dl>
+        <div class="r"><dt>62–87%</dt><dd>of planning time was inverse kinematics, when we profiled the planner.</dd></div>
+        <div class="r"><dt>2.1×</dt><dd>faster from an exact memo of IK paths.</dd></div>
+        <div class="r"><dt>0.41 s</dt><dd>median plan after we precomputed grasp IK for every square, piece type, heading and tilt (<b>221,184</b> entries); plan plus motion <b>5.9 s</b>, over a 39-move dry-run game.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <figcaption>On the real arm, most of a move is the arm moving under a speed cap, not the planner thinking. The planner itself we made fast in simulation.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-timing'); if(!root) return;
+  var T=92.8, parts=[['plan','planning',28],['move','streaming motion',57],['look','looking and settling',16]];
+  var wrap=root.querySelector('.tm'), labels=root.querySelector('.tm-labels'), bar=root.querySelector('.tm-bar');
+  var cells=[], segs=[];
+  parts.forEach(function(p,i){
+    var sec=Math.round(p[2]/100*T);
+    var c=document.createElement('div'); c.className='c'; c.style.flex=p[2]+' 1 0';
+    c.innerHTML='<span class="k"><i class="sw '+p[0]+'"></i>'+p[1]+'</span><span class="v">'+p[2]+'% · ≈'+sec+' s</span>';
+    labels.appendChild(c); cells.push(c);
+    var s=document.createElement('span'); s.className='s '+p[0]; s.style.flex=p[2]+' 1 0'; s.tabIndex=0; s.setAttribute("role","img");
+    s.setAttribute('aria-label',p[1]+', '+p[2]+'%, about '+sec+' seconds');
+    bar.appendChild(s); segs.push(s);
+    function on(){ hl(i); } function off(){ hl(-1); }
+    [c,s].forEach(function(el){
+      el.addEventListener('pointerenter',on); el.addEventListener('pointerleave',off);
+    });
+    s.addEventListener('focus',on); s.addEventListener('blur',off);
+  });
+  function hl(i){
+    wrap.classList.toggle('hl', i>=0);
+    cells.forEach(function(c,j){ c.classList.toggle('on', j===i); });
+    segs.forEach(function(s,j){ s.classList.toggle('on', j===i); });
+  }
+})();
+</script>

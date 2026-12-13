@@ -1,0 +1,151 @@
+<style>
+#fig-timeline{
+  --tl-ink:var(--ink,#1b1a17); --tl-soft:var(--soft,#55524b); --tl-faint:var(--faint,#8b877d);
+  --tl-rule:var(--rule,#e4dfd3); --tl-wood:var(--wood,#9a5b2e); --tl-wood-soft:var(--wood-soft,#f1e7da);
+  --tl-paper:var(--paper,#faf8f3);
+  --tl-real:var(--wood,#9a5b2e); --tl-sim:#2b2a26; --tl-data:#7591a6;
+  --tl-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
+  --tl-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+  --tl-gutter:112px;
+}
+#fig-timeline .tl{max-width:960px;margin:0 auto;font-family:var(--tl-sans);font-size:13px;line-height:1.4;color:var(--tl-soft)}
+#fig-timeline .tl-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 12px;font-size:12.5px}
+#fig-timeline .tl-legend .lab{color:var(--tl-faint)}
+#fig-timeline .sw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;position:relative;top:-1px}
+#fig-timeline .sw.real,#fig-timeline .bar.real{background:var(--tl-real)}
+#fig-timeline .sw.sim,#fig-timeline .bar.sim{background:var(--tl-sim)}
+#fig-timeline .sw.data,#fig-timeline .bar.data{background:var(--tl-data)}
+
+#fig-timeline .tl-plot{position:relative}
+#fig-timeline .tl-grid{position:absolute;top:0;bottom:0;left:var(--tl-gutter);right:0;pointer-events:none}
+#fig-timeline .tl-grid i{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--tl-rule)}
+#fig-timeline ol{list-style:none;margin:0;padding:0;position:relative}
+#fig-timeline li{margin:0;padding:0}
+#fig-timeline .row{display:grid;grid-template-columns:var(--tl-gutter) 1fr;align-items:center;width:100%;
+  margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  height:24px;border-radius:4px;-webkit-tap-highlight-color:transparent}
+#fig-timeline .row:focus{outline:none}
+#fig-timeline .row:focus-visible{outline:2px solid var(--tl-ink);outline-offset:1px}
+#fig-timeline .date{font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--tl-faint);white-space:nowrap;padding-left:2px}
+#fig-timeline .track{position:relative;height:100%}
+#fig-timeline .bar{position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:3px;min-width:6px;opacity:.78;transition:opacity .15s,height .15s,margin .15s}
+#fig-timeline .bar.split{background:none}
+#fig-timeline .bar.split b{position:absolute;left:0;right:0;height:3px;border-radius:2px}
+#fig-timeline .bar.split b.sim{top:0;background:var(--tl-sim)}
+#fig-timeline .bar.split b.data{bottom:0;background:var(--tl-data)}
+#fig-timeline .text{display:none}
+#fig-timeline .row.on .date{color:var(--tl-ink)}
+#fig-timeline .row.on .bar{opacity:1;height:8px;margin-top:-4px}
+#fig-timeline .row.on .bar.split{height:10px;margin-top:-5px}
+#fig-timeline .bar.split{height:8px;margin-top:-4px}
+#fig-timeline .row.on .bar.split b{height:4px}
+#fig-timeline .row:hover .bar{opacity:1}
+#fig-timeline .row.on{background:var(--tl-wood-soft)}
+
+#fig-timeline .tl-axis{position:relative;margin-left:var(--tl-gutter);height:22px;border-top:1px solid var(--tl-soft);margin-top:4px}
+#fig-timeline .tl-axis span{position:absolute;top:5px;transform:translateX(-50%);font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--tl-faint);white-space:nowrap}
+#fig-timeline .tl-detail{margin:12px 0 0 var(--tl-gutter);min-height:2.9em;font-size:13.5px;color:var(--tl-ink);border-left:2px solid var(--tl-wood);padding:2px 0 2px 12px}
+#fig-timeline .tl-detail .d{font-family:var(--tl-mono);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--tl-soft);margin-right:8px}
+#fig-timeline .tl-detail .w{font-size:12px;color:var(--tl-faint);margin-left:6px;white-space:nowrap}
+
+/* phones: a vertical list, each item with a small bar */
+#fig-timeline .tl.narrow .tl-grid,#fig-timeline .tl.narrow .tl-axis,#fig-timeline .tl.narrow .tl-detail{display:none}
+#fig-timeline .tl.narrow li{border-top:1px solid var(--tl-rule)}
+#fig-timeline .tl.narrow li:last-child{border-bottom:1px solid var(--tl-rule)}
+#fig-timeline .tl.narrow .row{height:auto;grid-template-columns:72px 1fr;column-gap:10px;grid-template-rows:auto auto;padding:8px 2px;align-items:start;cursor:default;background:none}
+#fig-timeline .tl.narrow .date{grid-row:1;grid-column:1;padding-top:1px;white-space:normal;line-height:1.35}
+#fig-timeline .tl.narrow .text{display:block;grid-row:1;grid-column:2;color:var(--tl-ink);font-size:13.5px;line-height:1.4}
+#fig-timeline .tl.narrow .text .w{font-size:12px;color:var(--tl-faint);margin-left:4px}
+#fig-timeline .tl.narrow .track{grid-row:2;grid-column:2;height:10px;margin-top:6px;background:linear-gradient(var(--tl-rule),var(--tl-rule)) 0 50%/100% 1px no-repeat}
+#fig-timeline .tl.narrow .bar{opacity:1;height:6px;margin-top:-3px}
+#fig-timeline .tl.narrow .bar.split{height:8px;margin-top:-4px}
+#fig-timeline .tl.narrow .bar.split b{height:3px}
+@media (prefers-reduced-motion:reduce){#fig-timeline .bar{transition:none}}
+</style>
+<figure class="cv wide" id="fig-timeline">
+  <div class="tl">
+    <div class="tl-legend" aria-hidden="true">
+      <span class="lab">Where it ran</span>
+      <span><i class="sw real"></i>real arm</span>
+      <span><i class="sw sim"></i>simulation</span>
+      <span><i class="sw data"></i>data</span>
+    </div>
+    <div class="tl-plot">
+      <div class="tl-grid"></div>
+      <ol></ol>
+    </div>
+    <div class="tl-axis" aria-hidden="true"></div>
+    <p class="tl-detail" aria-live="polite"></p>
+  </div>
+  <figcaption>What we did, in order (2026), from Table 1 of the paper. Most of November was simulation and data; the real arm played its first full closed-loop games in the last week.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-timeline'); if(!root) return;
+  var wrap=root.querySelector('.tl'), ol=root.querySelector('ol'), grid=root.querySelector('.tl-grid'),
+      axis=root.querySelector('.tl-axis'), detail=root.querySelector('.tl-detail');
+  // Day index from 25 Oct 2026 (day 0). Oct has 31 days.
+  function d(m,day){ return m==='Oct' ? day-25 : m==='Nov' ? 7+day-1 : 37+day-1; }
+  var D0=0, D1=d('Dec',11); // axis 25 Oct .. 11 Dec
+  var rows=[
+    ['25 Oct – 9 Nov', d('Oct',25), d('Nov',9), ['real'], 'Assemble the stock leader and follower; wiring, calibration'],
+    ['6 – 9 Nov',      d('Nov',6),  d('Nov',9), ['sim','data'], 'Board detection, piece reader, moved-board test, first π0.5 fine-tune'],
+    ['9 – 18 Nov',     d('Nov',9),  d('Nov',18),['data'], 'Piece recognition: synthetic data, multi-set ViT, stress tests, move reader'],
+    ['17 – 19 Nov',    d('Nov',17), d('Nov',19),['sim'], 'Long-arm design, structural checks; IK-only player; long-arm π0.5 retrain'],
+    ['21 Nov',         d('Nov',21), d('Nov',21),['real'], 'IK player on the stock arm, small board; first (partial) game'],
+    ['2 – 5 Dec',      d('Dec',2),  d('Dec',5), ['real'], 'Long arm printed and brought up; table pick-up; match loop'],
+    ['6 – 7 Dec',      d('Dec',6),  d('Dec',7), ['real'], 'Wrist closed loop: first picks, then 14 of 14 grasps'],
+    ['8 Dec',          d('Dec',8),  d('Dec',8), ['real'], 'Game against a person to move 14, with many interventions'],
+    ['9 Dec',          d('Dec',9),  d('Dec',9), ['real'], 'Standard calibration procedure'],
+    ['10 Dec',         d('Dec',10), d('Dec',10),['real'], 'Two closed-loop games; checkmate in the first']
+  ];
+  var WHERE={real:'real',sim:'sim',data:'data'};
+  function pct(x){ return (100*(x-D0)/(D1-D0)).toFixed(3)+'%'; }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  // ticks: Sundays-ish weekly from 25 Oct, labelled
+  var ticks=[['25 Oct',d('Oct',25)],['1 Nov',d('Nov',1)],['8 Nov',d('Nov',8)],['15 Nov',d('Nov',15)],
+             ['22 Nov',d('Nov',22)],['29 Nov',d('Nov',29)],['6 Dec',d('Dec',6)]];
+  ticks.forEach(function(t){
+    var g=document.createElement('i'); g.style.left=pct(t[1]); grid.appendChild(g);
+    var s=document.createElement('span'); s.textContent=t[0]; s.style.left=pct(t[1]); axis.appendChild(s);
+  });
+
+  var buttons=[];
+  rows.forEach(function(r,i){
+    var li=document.createElement('li'), b=document.createElement('button');
+    b.type='button'; b.className='row';
+    var where=r[3].map(function(w){return WHERE[w];}).join(', ');
+    b.setAttribute('aria-label', r[0]+' 2026, '+where+': '+r[4]);
+    var bar = r[3].length>1
+      ? '<span class="bar split"><b class="sim"></b><b class="data"></b></span>'
+      : '<span class="bar '+r[3][0]+'"></span>';
+    b.innerHTML='<span class="date">'+esc(r[0])+'</span><span class="track">'+bar+'</span>'+
+      '<span class="text">'+esc(r[4])+'<span class="w">'+where+'</span></span>';
+    var el=b.querySelector('.bar');
+    el.style.left=pct(r[1]); el.style.width='calc('+pct(r[2]+1)+' - '+pct(r[1])+')';
+    li.appendChild(b); ol.appendChild(li); buttons.push(b);
+    b.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse') show(i); });
+    b.addEventListener('focus',function(){ show(i); });
+    b.addEventListener('click',function(){ show(i); });
+  });
+  var last=rows.length-1, cur=-1;
+  function show(i){
+    if(i===cur) return; cur=i;
+    buttons.forEach(function(b,j){ b.classList.toggle('on', j===i); });
+    var r=rows[i];
+    detail.innerHTML='<span class="d">'+esc(r[0])+'</span>'+esc(r[4])+
+      '<span class="w">· '+r[3].map(function(w){return WHERE[w];}).join(', ')+'</span>';
+  }
+  // leaving the chart with the mouse returns to the default (checkmate) row
+  ol.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse' && !ol.contains(document.activeElement)) show(last); });
+  show(last);
+
+  function fit(){ wrap.classList.toggle('narrow', root.clientWidth < 560); }
+  fit();
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){ if(!root.isConnected){ ro.disconnect(); return; } fit(); });
+    ro.observe(root);
+  }
+})();
+</script>

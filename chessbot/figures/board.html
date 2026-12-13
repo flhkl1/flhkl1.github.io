@@ -1,0 +1,480 @@
+<style>
+#fig-board{
+  --fb-paper:var(--paper,#faf8f3);--fb-ink:var(--ink,#1b1a17);--fb-soft:var(--soft,#55524b);
+  --fb-faint:var(--faint,#8b877d);--fb-rule:var(--rule,#e4dfd3);--fb-night:var(--night,#0d0c0a);
+  --fb-wood-soft:var(--wood-soft,#f1e7da);
+  --cv-corner:#2ecc71;--cv-reject:#e5534b;--cv-lattice:#f2c230;--cv-base:#e33ad1;--cv-top:#35b6e0;
+  --fb-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --fb-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-board .fb-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:14px 32px;align-items:start}
+#fig-board .fb-sec + .fb-sec{margin-top:30px;padding-top:22px;border-top:1px solid var(--fb-rule)}
+#fig-board .fb-kicker{grid-column:1/-1;font-family:var(--fb-sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fb-faint);margin:0}
+#fig-board .fb-kicker b{font-weight:600;color:var(--fb-soft)}
+#fig-board .fb-stage{position:relative;aspect-ratio:913/514;background:var(--fb-night);border-radius:5px;overflow:hidden}
+#fig-board .fb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s ease;display:block}
+#fig-board .fb-stage img.on{opacity:1}
+#fig-board .fb-side{font-family:var(--fb-sans);font-size:13px;color:var(--fb-soft)}
+#fig-board .fb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#fig-board button.fb-pill{font-family:var(--fb-sans);font-size:13px;line-height:1.2;color:var(--fb-ink);background:transparent;border:1px solid var(--fb-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-board button.fb-pill:hover{background:rgba(27,26,23,.06)}
+#fig-board button.fb-pill[aria-pressed="true"]{background:var(--fb-ink);color:var(--fb-paper)}
+#fig-board button.fb-pill .n{font-family:var(--fb-mono);font-variant-numeric:tabular-nums;margin-right:5px;opacity:.7}
+#fig-board button:focus-visible{outline:2px solid var(--fb-ink);outline-offset:2px}
+#fig-board .fb-desc{font-family:var(--serif,Georgia,serif);font-size:15px;line-height:1.5;color:var(--fb-ink);margin:0 0 10px;min-height:4.5em}
+#fig-board .fb-key{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#fig-board .fb-key li{display:flex;align-items:center;gap:8px}
+#fig-board .sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+#fig-board .sw.g{background:var(--cv-corner)}
+#fig-board .sw.r{border:1.5px solid var(--cv-reject);width:9px;height:9px}
+#fig-board .sw.y{border-radius:1px;height:2px;width:14px;background:var(--cv-lattice)}
+#fig-board .sw.p{background:var(--cv-base)}
+#fig-board .sw.c{border-radius:1px;width:3px;height:12px;background:var(--cv-top)}
+#fig-board .sw.w{background:#fff;border:1.5px solid #222}
+#fig-board .sw.k{background:#222;border:1.5px solid #fff;box-shadow:0 0 0 1px #222}
+#fig-board .fb-key li[hidden]{display:none}
+#fig-board .fb-wrap{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#fig-board .fb-wrap canvas{display:block;width:100%;border-radius:5px}
+#fig-board .fb-h{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;border-radius:50%}
+#fig-board .fb-h:active{cursor:grabbing}
+#fig-board .fb-h::after{content:"";position:absolute;left:12px;top:12px;width:13px;height:13px;border-radius:50%;border:1.5px solid var(--fb-ink);background:rgba(250,248,243,.85)}
+#fig-board .fb-h:focus-visible{outline:none}
+#fig-board .fb-h:focus-visible::after{outline:2px solid var(--fb-ink);outline-offset:3px}
+#fig-board .fb-rect{display:block;width:100%;max-width:300px;aspect-ratio:1;border-radius:4px;background:var(--fb-wood-soft)}
+#fig-board .fb-sub{font-family:var(--fb-sans);font-size:12.5px;color:var(--fb-faint);margin:8px 0 12px}
+#fig-board .fb-read{font-family:var(--fb-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--fb-ink);margin:0 0 4px}
+#fig-board .fb-read .lab{color:var(--fb-faint)}
+#fig-board .fb-fit{font-family:var(--fb-sans);font-size:12.5px;color:var(--fb-soft);margin:0 0 14px;min-height:2.6em}
+#fig-board .fb-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#fig-board .fb-hint{font-family:var(--fb-sans);font-size:12.5px;color:var(--fb-faint);margin:0}
+@media (max-width:720px){
+  #fig-board .fb-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #fig-board .fb-desc{min-height:0}
+  #fig-board .fb-rect{max-width:none;width:min(100%,260px)}
+}
+@media (prefers-reduced-motion:reduce){#fig-board .fb-stage img{transition:none}}
+</style>
+<figure class="cv wide" id="fig-board">
+  <div class="fb-sec fb-grid fb-strip" tabindex="-1">
+    <p class="fb-kicker"><b>Real frame</b> &middot; our overhead camera</p>
+    <div class="fb-stage" aria-live="polite">
+      <img class="on" src="media/overhead_pipeline_a.jpg" alt="Overhead frame of the wooden board with corner candidates: green dots on the board's lattice, red circles rejected." decoding="async">
+      <img src="media/overhead_pipeline_b.jpg" alt="The same frame with the 8 by 8 grid from the homography in yellow, and piece keypoints: pink at each base, cyan to each top." decoding="async" loading="lazy">
+      <img src="media/overhead_pipeline_c.jpg" alt="The board rectified to a top-down square, with each square marked empty, white or black." decoding="async" loading="lazy">
+    </div>
+    <div class="fb-side">
+      <div class="fb-pills" role="group" aria-label="Pipeline step">
+        <button type="button" class="fb-pill" data-step="0" aria-pressed="true"><span class="n">1</span>Corners</button>
+        <button type="button" class="fb-pill" data-step="1" aria-pressed="false"><span class="n">2</span>Homography</button>
+        <button type="button" class="fb-pill" data-step="2" aria-pressed="false"><span class="n">3</span>Rectified</button>
+      </div>
+      <p class="fb-desc"></p>
+      <ul class="fb-key"></ul>
+    </div>
+  </div>
+
+  <div class="fb-sec fb-grid fb-try">
+    <p class="fb-kicker"><b>Try it</b> &middot; a drawn board</p>
+    <div class="fb-wrap">
+      <canvas class="fb-cam" aria-label="A drawn wooden chessboard in perspective, with its fitted lattice and inner corners"></canvas>
+    </div>
+    <div class="fb-side">
+      <canvas class="fb-rect" aria-label="The drawn board rectified top-down by the fitted homography"></canvas>
+      <p class="fb-sub">Rectified by the fitted homography</p>
+      <p class="fb-read"><span class="lab">inliers</span> <span class="fb-n">49</span> <span class="lab">/ candidates</span> <span class="fb-m">49</span></p>
+      <p class="fb-fit"></p>
+      <div class="fb-ctl">
+        <button type="button" class="fb-pill fb-clutter" aria-pressed="false">Add clutter</button>
+        <button type="button" class="fb-pill fb-reset">Reset</button>
+      </div>
+      <p class="fb-hint">Drag the four board corners (or focus one and use the arrow keys).</p>
+    </div>
+  </div>
+  <figcaption>We find the board&rsquo;s inner corners, fit a homography to them with RANSAC, and the same homography rectifies the board so each square can be read. The strip is a real frame from our overhead camera; the board you can drag is a drawing, and its clutter and jitter are simulated.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-board');
+  if(!root) return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. Real-frame stepper ---------- */
+  var strip=root.querySelector('.fb-strip');
+  var imgs=strip.querySelectorAll('.fb-stage img');
+  var pills=strip.querySelectorAll('.fb-pill');
+  var desc=strip.querySelector('.fb-desc');
+  var key=strip.querySelector('.fb-key');
+  var STEPS=[
+    {d:'Checkerboard X-corners (saddle points) are proposed all over the frame. The ones that sit on the board’s lattice are kept; the rest are rejected.',
+     k:[['g','accepted corner'],['r','rejected candidate']]},
+    {d:'A homography fitted to the inner corners places the full 8×8 grid. A keypoint detector marks each piece’s base and top.',
+     k:[['y','grid from the homography'],['p','piece base'],['c','piece top']]},
+    {d:'The same homography warps the board to a top-down square, so each square can be read for occupancy and colour.',
+     k:[['w','white piece'],['k','black piece']]}
+  ];
+  var step=0;
+  function setStep(s,focus){
+    step=(s+3)%3;
+    for(var i=0;i<3;i++){
+      imgs[i].classList.toggle('on',i===step);
+      pills[i].setAttribute('aria-pressed',i===step?'true':'false');
+    }
+    desc.textContent=STEPS[step].d;
+    key.innerHTML='';
+    STEPS[step].k.forEach(function(e){
+      var li=document.createElement('li');
+      var sw=document.createElement('span');sw.className='sw '+e[0];
+      li.appendChild(sw);li.appendChild(document.createTextNode(e[1]));
+      key.appendChild(li);
+    });
+    if(focus) pills[step].focus();
+  }
+  for(var pi=0;pi<pills.length;pi++){
+    pills[pi].addEventListener('click',function(e){setStep(+e.currentTarget.getAttribute('data-step'));});
+  }
+  strip.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){setStep(step+1,true);e.preventDefault();}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){setStep(step-1,true);e.preventDefault();}
+  });
+  strip.querySelector('.fb-stage').addEventListener('click',function(){setStep(step+1);});
+  setStep(0);
+
+  /* ---------- 2. Homography helpers ---------- */
+  function solve(A,b,n){ // Gaussian elimination with partial pivoting, in place
+    for(var c=0;c<n;c++){
+      var p=c,mx=Math.abs(A[c][c]);
+      for(var r=c+1;r<n;r++){var v=Math.abs(A[r][c]);if(v>mx){mx=v;p=r;}}
+      if(mx<1e-12) return null;
+      if(p!==c){var t=A[c];A[c]=A[p];A[p]=t;var tb=b[c];b[c]=b[p];b[p]=tb;}
+      for(var r2=c+1;r2<n;r2++){
+        var f=A[r2][c]/A[c][c];if(!f) continue;
+        for(var k=c;k<n;k++) A[r2][k]-=f*A[c][k];
+        b[r2]-=f*b[c];
+      }
+    }
+    var x=new Array(n);
+    for(var i=n-1;i>=0;i--){var s=b[i];for(var j=i+1;j<n;j++) s-=A[i][j]*x[j];x[i]=s/A[i][i];}
+    return x;
+  }
+  function normT(P){ // Hartley normalisation
+    var n=P.length,mx=0,my=0,d=0,i;
+    for(i=0;i<n;i++){mx+=P[i][0];my+=P[i][1];}
+    mx/=n;my/=n;
+    for(i=0;i<n;i++) d+=Math.hypot(P[i][0]-mx,P[i][1]-my);
+    d/=n;var s=d>1e-12?Math.SQRT2/d:1;
+    return [s,mx,my];
+  }
+  // DLT: H maps src (board units) -> dst (image px); least squares when n>4, exact when n=4
+  function fitH(src,dst){
+    var n=src.length;if(n<4) return null;
+    var ts=normT(src),td=normT(dst);
+    var A=[],b=[0,0,0,0,0,0,0,0],i,j,k;
+    for(i=0;i<8;i++) A.push([0,0,0,0,0,0,0,0]);
+    var r1=new Array(8),r2=new Array(8);
+    for(i=0;i<n;i++){
+      var x=(src[i][0]-ts[1])*ts[0],y=(src[i][1]-ts[2])*ts[0];
+      var u=(dst[i][0]-td[1])*td[0],v=(dst[i][1]-td[2])*td[0];
+      r1[0]=x;r1[1]=y;r1[2]=1;r1[3]=0;r1[4]=0;r1[5]=0;r1[6]=-x*u;r1[7]=-y*u;
+      r2[0]=0;r2[1]=0;r2[2]=0;r2[3]=x;r2[4]=y;r2[5]=1;r2[6]=-x*v;r2[7]=-y*v;
+      for(j=0;j<8;j++){
+        b[j]+=r1[j]*u+r2[j]*v;
+        for(k=0;k<8;k++) A[j][k]+=r1[j]*r1[k]+r2[j]*r2[k];
+      }
+    }
+    var h=solve(A,b,8);if(!h) return null;
+    // H = Td^-1 * Hn * Ts
+    var s=ts[0],sx=ts[1],sy=ts[2],q=1/td[0],dx=td[1],dy=td[2];
+    var N=[h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1];
+    var Ts=[s,0,-s*sx,0,s,-s*sy,0,0,1];
+    var Ti=[q,0,dx,0,q,dy,0,0,1];
+    var M=mul(Ti,mul(N,Ts));
+    for(i=0;i<9;i++) if(!isFinite(M[i])) return null;
+    return M;
+  }
+  function mul(a,b){
+    var o=new Array(9);
+    for(var r=0;r<3;r++)for(var c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];
+    return o;
+  }
+  function ap(H,x,y){var w=H[6]*x+H[7]*y+H[8];return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w];}
+  function wOf(H,x,y){return H[6]*x+H[7]*y+H[8];}
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+  /* ---------- 3. Interactive board ---------- */
+  var tryEl=root.querySelector('.fb-try');
+  var wrap=tryEl.querySelector('.fb-wrap');
+  var cam=tryEl.querySelector('.fb-cam'),cx=cam.getContext('2d');
+  var rc=tryEl.querySelector('.fb-rect'),rx=rc.getContext('2d');
+  var off=document.createElement('canvas'),ox=off.getContext('2d',{willReadFrequently:true});
+  var outN=tryEl.querySelector('.fb-n'),outM=tryEl.querySelector('.fb-m'),outFit=tryEl.querySelector('.fb-fit');
+  var btnClutter=tryEl.querySelector('.fb-clutter'),btnReset=tryEl.querySelector('.fb-reset');
+
+  var ASPECT=0.62;
+  var HOME=[[0.29,0.15],[0.74,0.11],[0.86,0.8],[0.15,0.87]]; // TL,TR,BR,BL as fractions
+  var UNIT=[[0,0],[1,0],[1,1],[0,1]];
+  var NAMES=['top-left','top-right','bottom-right','bottom-left'];
+  var corners=HOME.map(function(p){return p.slice();});
+  var W=0,Hh=0,dpr=1,RS=0;
+  var clutter=false,spur=[],jit=[];
+  var THR=3; // inlier threshold, px
+  var ITERS=300;
+
+  // inner corners in board units, labelled
+  var INNER=[];
+  for(var j0=1;j0<8;j0++)for(var i0=1;i0<8;i0++) INNER.push([i0/8,j0/8]);
+
+  // a few pieces (col,row,colour) drawn as flat discs on their squares
+  var PIECES=[[0,0,1],[2,0,1],[4,0,1],[5,0,1],[7,0,1],[1,1,1],[3,1,1],[5,1,1],[6,1,1],[2,2,1],[4,3,1],
+              [3,4,0],[5,4,0],[1,5,0],[6,5,0],[0,6,0],[2,6,0],[4,6,0],[7,6,0],[1,7,0],[4,7,0],[6,7,0]];
+
+  var handles=[];
+  NAMES.forEach(function(n,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='fb-h';
+    b.setAttribute('aria-label','Board corner, '+n+'. Drag or use arrow keys.');
+    wrap.appendChild(b);handles.push(b);
+    b.addEventListener('pointerdown',function(e){
+      e.preventDefault();b.focus();
+      try{b.setPointerCapture(e.pointerId);}catch(_){}
+      var r=wrap.getBoundingClientRect();
+      var ox0=e.clientX-(r.left+corners[i][0]*W),oy0=e.clientY-(r.top+corners[i][1]*Hh);
+      function mv(ev){
+        var rr=wrap.getBoundingClientRect();
+        moveTo(i,(ev.clientX-ox0-rr.left)/W,(ev.clientY-oy0-rr.top)/Hh);
+      }
+      function up(){b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);}
+      b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+    });
+    b.addEventListener('keydown',function(e){
+      var s=e.shiftKey?10:2,dx=0,dy=0;
+      if(e.key==='ArrowLeft')dx=-s;else if(e.key==='ArrowRight')dx=s;else if(e.key==='ArrowUp')dy=-s;else if(e.key==='ArrowDown')dy=s;else return;
+      e.preventDefault();
+      moveTo(i,corners[i][0]+dx/W,corners[i][1]+dy/Hh);
+    });
+  });
+
+  function convex(P){
+    var sg=0;
+    for(var i=0;i<4;i++){
+      var a=P[i],b=P[(i+1)%4],c=P[(i+2)%4];
+      var cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+      if(Math.abs(cr)<200) return false;
+      var s=cr>0?1:-1;if(sg&&s!==sg) return false;sg=s;
+    }
+    for(var k=0;k<4;k++){var q=P[(k+1)%4];if(Math.hypot(q[0]-P[k][0],q[1]-P[k][1])<40) return false;}
+    return true;
+  }
+  function px(i){return [corners[i][0]*W,corners[i][1]*Hh];}
+  function moveTo(i,fx,fy){
+    var m=14;
+    fx=Math.min(Math.max(fx,m/W),1-m/W);fy=Math.min(Math.max(fy,m/Hh),1-m/Hh);
+    var old=corners[i];corners[i]=[fx,fy];
+    var P=[px(0),px(1),px(2),px(3)];
+    if(!convex(P)){corners[i]=old;return;}
+    schedule();
+  }
+
+  function makeClutter(){
+    var R=rng(7331);spur=[];jit=[];
+    for(var k=0;k<INNER.length;k++){ // small jitter on the true corners, px
+      var a=R()*Math.PI*2,r=Math.min(3,Math.abs(gauss(R))*1.3);
+      jit.push([Math.cos(a)*r,Math.sin(a)*r]);
+    }
+    function lbl(){return [1+Math.floor(R()*7),1+Math.floor(R()*7)];}
+    function farFromLattice(u,v){
+      for(var k=1;k<8;k++)for(var l=1;l<8;l++) if(Math.hypot(u-k/8,v-l/8)<0.035) return false;
+      return true;
+    }
+    var n=0;
+    while(n<14){ // piece outlines (move with the board)
+      var p=PIECES[Math.floor(R()*PIECES.length)],an=R()*Math.PI*2,rr=0.037;
+      var u=(p[0]+0.5)/8+Math.cos(an)*rr,v=(p[1]+0.5)/8+Math.sin(an)*rr;
+      spur.push({b:[u,v],l:lbl()});n++;
+    }
+    n=0;
+    while(n<10){ // frame edge and grain (move with the board)
+      var side=Math.floor(R()*4),t=R()*1.1-0.05,e=-0.03-R()*0.035,uu,vv;
+      if(side===0){uu=t;vv=e;}else if(side===1){uu=1-e;vv=t;}else if(side===2){uu=t;vv=1-e;}else{uu=e;vv=t;}
+      if(!farFromLattice(uu,vv)) continue;
+      spur.push({b:[uu,vv],l:lbl()});n++;
+    }
+    n=0;
+    while(n<12){ // background, fixed in the image
+      spur.push({f:[0.03+R()*0.94,0.04+R()*0.92],l:lbl()});n++;
+    }
+  }
+  function gauss(R){var u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+  function ransac(src,dst){
+    var R=rng(1234),m=src.length,best=-1,bestMask=null;
+    for(var it=0;it<ITERS;it++){
+      var id=[],t=0;
+      while(id.length<4&&t<50){var r=Math.floor(R()*m);if(id.indexOf(r)<0)id.push(r);t++;}
+      var S=id.map(function(q){return src[q];});
+      if(degenerate(S)) continue;
+      var H=fitH(S,id.map(function(q){return dst[q];}));
+      if(!H||!sane(H)) continue;
+      var c=0,mask=new Array(m);
+      for(var k=0;k<m;k++){var p=ap(H,src[k][0],src[k][1]);mask[k]=Math.hypot(p[0]-dst[k][0],p[1]-dst[k][1])<THR;if(mask[k])c++;}
+      if(c>best){best=c;bestMask=mask;}
+    }
+    if(best<4) return null;
+    var Hf=null,mask2=bestMask;
+    for(var rep=0;rep<2;rep++){ // refit on inliers, re-score
+      var s2=[],d2=[];
+      for(var q=0;q<m;q++) if(mask2[q]){s2.push(src[q]);d2.push(dst[q]);}
+      var Hn=fitH(s2,d2);if(!Hn) break;Hf=Hn;
+      mask2=new Array(m);
+      for(var k2=0;k2<m;k2++){var pp=ap(Hf,src[k2][0],src[k2][1]);mask2[k2]=Math.hypot(pp[0]-dst[k2][0],pp[1]-dst[k2][1])<THR;}
+    }
+    return Hf?{H:Hf,mask:mask2}:null;
+  }
+  function degenerate(S){
+    for(var a=0;a<4;a++)for(var b=a+1;b<4;b++)for(var c=b+1;c<4;c++){
+      var cr=(S[b][0]-S[a][0])*(S[c][1]-S[a][1])-(S[b][1]-S[a][1])*(S[c][0]-S[a][0]);
+      if(Math.abs(cr)<1e-6) return true;
+    }
+    return false;
+  }
+  function sane(H){
+    var s=Math.sign(wOf(H,0,0));
+    return s!==0&&Math.sign(wOf(H,1,0))===s&&Math.sign(wOf(H,1,1))===s&&Math.sign(wOf(H,0,1))===s;
+  }
+
+  // ---- drawing ----
+  function quadPath(ctx,H,u0,v0,u1,v1){
+    var a=ap(H,u0,v0),b=ap(H,u1,v0),c=ap(H,u1,v1),d=ap(H,u0,v1);
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();
+  }
+  function drawBoard(ctx,H){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#efe6d6';ctx.fillRect(0,0,W,Hh);
+    // faint table grain
+    ctx.strokeStyle='rgba(154,91,46,0.06)';ctx.lineWidth=1;
+    for(var g=0;g<Hh;g+=9){ctx.beginPath();ctx.moveTo(0,g+0.5);ctx.lineTo(W,g+0.5+Math.sin(g)*2);ctx.stroke();}
+    var M=0.07;
+    ctx.beginPath();quadPath(ctx,H,-M,-M,1+M,1+M);ctx.fillStyle='#8f5a34';ctx.fill();
+    ctx.beginPath();quadPath(ctx,H,-M*0.25,-M*0.25,1+M*0.25,1+M*0.25);ctx.fillStyle='#7a4a29';ctx.fill();
+    ctx.beginPath();quadPath(ctx,H,0,0,1,1);ctx.fillStyle='#ecd9b8';ctx.fill();
+    ctx.beginPath();
+    for(var r=0;r<8;r++)for(var c=0;c<8;c++) if((r+c)&1) quadPath(ctx,H,c/8,r/8,(c+1)/8,(r+1)/8);
+    ctx.fillStyle='#b5835a';ctx.fill();
+    for(var p=0;p<PIECES.length;p++){
+      var P=PIECES[p],cu=(P[0]+0.5)/8,cv=(P[1]+0.5)/8,rad=0.034;
+      ctx.beginPath();
+      for(var k=0;k<=28;k++){var an=k/28*Math.PI*2,q=ap(H,cu+Math.cos(an)*rad,cv+Math.sin(an)*rad);if(k)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);}
+      ctx.closePath();
+      ctx.fillStyle=P[2]?'#2a1f18':'#f6eedf';ctx.fill();
+      ctx.lineWidth=1;ctx.strokeStyle=P[2]?'#120d09':'#6b4a2f';ctx.stroke();
+    }
+  }
+
+  var rImg=null,raf=0;
+  function schedule(){if(!raf) raf=requestAnimationFrame(render);}
+  function render(){
+    raf=0;
+    if(!root.isConnected) return;
+    if(!W) return;
+    var P=[px(0),px(1),px(2),px(3)];
+    var Ht=fitH(UNIT,P);
+    if(!Ht) return;
+    drawBoard(ox,Ht);
+
+    // candidates
+    var src=[],dst=[],isTrue=[],k;
+    for(k=0;k<INNER.length;k++){
+      var q=ap(Ht,INNER[k][0],INNER[k][1]);
+      if(clutter){q[0]+=jit[k][0];q[1]+=jit[k][1];}
+      src.push(INNER[k]);dst.push(q);isTrue.push(true);
+    }
+    if(clutter){
+      for(k=0;k<spur.length;k++){
+        var s=spur[k],pt=s.b?ap(Ht,s.b[0],s.b[1]):[s.f[0]*W,s.f[1]*Hh];
+        src.push([s.l[0]/8,s.l[1]/8]);dst.push(pt);isTrue.push(false);
+      }
+    }
+    var Hf=Ht,mask=isTrue.slice(),res=null;
+    if(clutter){res=ransac(src,dst);if(res){Hf=res.H;mask=res.mask;}}
+    var nIn=0;for(k=0;k<mask.length;k++) if(mask[k]) nIn++;
+
+    // visible camera canvas
+    cx.setTransform(1,0,0,1,0,0);cx.drawImage(off,0,0);
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    cx.lineWidth=1.25;cx.strokeStyle='#f2c230';cx.beginPath();
+    for(k=0;k<=8;k++){
+      var a=ap(Hf,k/8,0),b=ap(Hf,k/8,1);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);
+      a=ap(Hf,0,k/8);b=ap(Hf,1,k/8);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);
+    }
+    cx.stroke();
+    cx.lineWidth=1.5;cx.strokeStyle='#e5534b';
+    for(k=0;k<dst.length;k++) if(!mask[k]){cx.beginPath();cx.arc(dst[k][0],dst[k][1],4,0,Math.PI*2);cx.stroke();}
+    cx.fillStyle='#2ecc71';cx.strokeStyle='rgba(13,12,10,0.55)';cx.lineWidth=0.75;
+    for(k=0;k<dst.length;k++) if(mask[k]){cx.beginPath();cx.arc(dst[k][0],dst[k][1],3.1,0,Math.PI*2);cx.fill();cx.stroke();}
+
+    // handles
+    for(k=0;k<4;k++){handles[k].style.left=P[k][0]+'px';handles[k].style.top=P[k][1]+'px';}
+
+    // rectified view: inverse warp of the drawn image through Hf
+    rectify(Hf);
+
+    outN.textContent=nIn;outM.textContent=dst.length;
+    outFit.textContent=clutter
+      ?'RANSAC: '+ITERS+' four-point samples, inlier threshold '+THR+' px, refit on inliers.'
+      :'Homography from the four corners (direct linear transform).';
+  }
+
+  function rectify(H){
+    var S=rc.width;if(!S) return;
+    var src=ox.getImageData(0,0,off.width,off.height),sd=src.data,sw=off.width,sh=off.height;
+    if(!rImg||rImg.width!==S) rImg=rx.createImageData(S,S);
+    var d=rImg.data,i=0;
+    var h0=H[0]*dpr,h1=H[1]*dpr,h2=H[2]*dpr,h3=H[3]*dpr,h4=H[4]*dpr,h5=H[5]*dpr,h6=H[6],h7=H[7],h8=H[8];
+    for(var y=0;y<S;y++){
+      var v=(y+0.5)/S;
+      var ax=h1*v+h2,ay=h4*v+h5,aw=h7*v+h8;
+      for(var x=0;x<S;x++,i+=4){
+        var u=(x+0.5)/S,w=h6*u+aw;
+        var fx=(h0*u+ax)/w-0.5,fy=(h3*u+ay)/w-0.5;
+        var x0=Math.floor(fx),y0=Math.floor(fy);
+        if(x0<0||y0<0||x0>=sw-1||y0>=sh-1){d[i]=241;d[i+1]=231;d[i+2]=218;d[i+3]=255;continue;}
+        var tx=fx-x0,ty=fy-y0,o=(y0*sw+x0)*4,o2=o+sw*4;
+        var w00=(1-tx)*(1-ty),w10=tx*(1-ty),w01=(1-tx)*ty,w11=tx*ty;
+        d[i]=sd[o]*w00+sd[o+4]*w10+sd[o2]*w01+sd[o2+4]*w11;
+        d[i+1]=sd[o+1]*w00+sd[o+5]*w10+sd[o2+1]*w01+sd[o2+5]*w11;
+        d[i+2]=sd[o+2]*w00+sd[o+6]*w10+sd[o2+2]*w01+sd[o2+6]*w11;
+        d[i+3]=255;
+      }
+    }
+    rx.putImageData(rImg,0,0);
+    rx.save();rx.strokeStyle='rgba(242,194,48,0.9)';rx.lineWidth=Math.max(1,dpr);rx.beginPath();
+    for(var k=1;k<8;k++){var p=Math.round(k*S/8)+0.5;rx.moveTo(p,0);rx.lineTo(p,S);rx.moveTo(0,p);rx.lineTo(S,p);}
+    rx.stroke();rx.restore();
+  }
+
+  function resize(){
+    if(!root.isConnected){ro.disconnect();return;}
+    var w=Math.round(wrap.clientWidth);if(!w) return;
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=w;Hh=Math.round(w*ASPECT);
+    cam.width=off.width=Math.round(W*dpr);cam.height=off.height=Math.round(Hh*dpr);
+    cam.style.height=Hh+'px';
+    var rs=Math.round(rc.clientWidth);
+    if(rs){rc.width=rc.height=Math.round(rs*dpr);}
+    schedule();
+  }
+  var ro=new ResizeObserver(resize);
+  ro.observe(wrap);ro.observe(rc);
+
+  btnClutter.addEventListener('click',function(){
+    clutter=!clutter;
+    btnClutter.setAttribute('aria-pressed',clutter?'true':'false');
+    if(clutter) makeClutter();
+    schedule();
+  });
+  btnReset.addEventListener('click',function(){
+    corners=HOME.map(function(p){return p.slice();});
+    schedule();
+  });
+  resize();
+})();
+</script>

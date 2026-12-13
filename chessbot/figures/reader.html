@@ -1,0 +1,166 @@
+<style>
+#fig-reader{--rd-ink:var(--ink,#1b1a17);--rd-soft:var(--soft,#55524b);--rd-faint:var(--faint,#8b877d);--rd-rule:var(--rule,#e4dfd3);--rd-paper:var(--paper,#faf8f3);--rd-wood:var(--wood,#9a5b2e);--rd-wood-soft:var(--wood-soft,#f1e7da);--rd-reject:var(--cv-reject,#e5534b);--rd-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);--rd-mono:var(--mono,ui-monospace,"SF Mono",Menlo,Consolas,monospace);color:var(--rd-ink)}
+#fig-reader .rd-wrap{border-top:1px solid var(--rd-rule);border-bottom:1px solid var(--rd-rule);padding:18px 0 20px}
+#fig-reader .rd-moves{font-family:var(--rd-mono);font-size:13px;line-height:1.9;color:var(--rd-soft);font-variant-numeric:tabular-nums;margin:0 0 10px}
+#fig-reader .rd-moves .rd-no{color:var(--rd-faint);margin:0 2px 0 6px}
+#fig-reader .rd-pair{white-space:nowrap;margin-right:6px}
+#fig-reader .rd-moves .rd-no{margin-left:0}
+#fig-reader .rd-mv{font:inherit;color:inherit;background:none;border:0;border-radius:4px;padding:1px 4px;cursor:pointer}
+#fig-reader .rd-mv:hover{color:var(--rd-ink);background:var(--rd-wood-soft)}
+#fig-reader .rd-mv.on{background:var(--rd-ink);color:var(--rd-paper)}
+#fig-reader .rd-mv.past{color:var(--rd-ink)}
+#fig-reader .rd-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+#fig-reader .rd-nav input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--rd-ink)}
+#fig-reader .rd-pill{font-family:var(--rd-sans);font-size:13px;color:var(--rd-ink);background:transparent;border:1px solid var(--rd-ink);border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.2}
+#fig-reader .rd-pill:hover{background:var(--rd-wood-soft)}
+#fig-reader .rd-pill[aria-pressed=true]{background:var(--rd-ink);color:var(--rd-paper)}
+#fig-reader .rd-pill:disabled{opacity:.35;cursor:default;background:transparent}
+#fig-reader button:focus-visible,#fig-reader input:focus-visible{outline:2px solid var(--rd-wood);outline-offset:2px}
+#fig-reader .rd-ply{font-family:var(--rd-sans);font-size:13px;color:var(--rd-soft);min-width:13em}
+#fig-reader .rd-ply b{font-family:var(--rd-mono);font-weight:600;color:var(--rd-ink)}
+#fig-reader .rd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+#fig-reader .rd-h{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-soft);margin:0 0 8px;letter-spacing:.02em}
+#fig-reader .rd-h span{color:var(--rd-faint)}
+#fig-reader svg.rd-board{display:block;width:100%;max-width:400px;height:auto;touch-action:manipulation}
+#fig-reader .rd-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--rd-sans);font-size:12px;color:var(--rd-faint);margin-top:8px}
+#fig-reader .rd-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1px solid var(--rd-ink)}
+#fig-reader .rd-legend i.w{background:#fbf7ee}
+#fig-reader .rd-legend i.b{background:#1b1a17}
+#fig-reader .rd-legend i.h{background:#a59f92;border-color:#6d685e}
+#fig-reader .rd-legend i.x{border-radius:2px;border:1.5px solid var(--rd-reject);background:transparent}
+#fig-reader .rd-status{font-family:var(--rd-sans);font-size:14px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#fig-reader .rd-tag{font-family:var(--rd-sans);font-size:12px;letter-spacing:.02em;border-radius:999px;padding:3px 10px;border:1px solid currentColor}
+#fig-reader .rd-tag.ok{color:var(--rd-paper);background:var(--rd-ink);border-color:var(--rd-ink)}
+#fig-reader .rd-tag.wait{color:var(--rd-wood)}
+#fig-reader .rd-status .rd-why{color:var(--rd-soft);font-size:13px}
+#fig-reader ol.rd-list{list-style:none;margin:0;padding:0}
+#fig-reader .rd-row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:4px;padding:3px 4px;cursor:pointer;text-align:left;color:var(--rd-soft)}
+#fig-reader .rd-row:hover,#fig-reader .rd-row.focus{background:var(--rd-wood-soft)}
+#fig-reader .rd-san{font-family:var(--rd-mono);font-size:13px;white-space:nowrap}
+#fig-reader .rd-san.nm{font-family:var(--rd-sans);font-style:italic;font-size:12.5px}
+#fig-reader .rd-track{position:relative;height:14px}
+#fig-reader .rd-bar{position:absolute;left:0;top:6px;height:2px;background:var(--rd-faint);border-radius:1px;min-width:2px}
+#fig-reader .rd-sc{font-family:var(--rd-mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+#fig-reader .rd-row.best{color:var(--rd-ink)}
+#fig-reader .rd-row.best .rd-san{font-weight:600}
+#fig-reader .rd-row.best .rd-bar{background:var(--rd-ink);height:4px;top:5px}
+#fig-reader .rd-row.best.waiting .rd-bar{background:var(--rd-wood)}
+#fig-reader .rd-gap{font-family:var(--rd-sans);font-size:12px;color:var(--rd-faint);padding:4px 4px 2px}
+#fig-reader .rd-margin{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-soft);margin-top:10px;border-top:1px solid var(--rd-rule);padding-top:8px}
+#fig-reader .rd-margin b{font-family:var(--rd-mono);font-variant-numeric:tabular-nums;font-weight:600;color:var(--rd-ink)}
+#fig-reader .rd-note{font-family:var(--rd-sans);font-size:12.5px;color:var(--rd-wood);margin-top:6px;min-height:1.4em}
+#fig-reader .rd-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:20px;padding-top:14px;border-top:1px solid var(--rd-rule);font-family:var(--rd-sans);font-size:13px;color:var(--rd-soft)}
+#fig-reader .rd-ctl label{display:flex;align-items:center;gap:10px;white-space:nowrap;flex-wrap:wrap}
+#fig-reader .rd-ctl input[type=range]{width:140px;max-width:40vw;accent-color:var(--rd-ink)}
+#fig-reader .rd-ctl output{font-family:var(--rd-mono);font-variant-numeric:tabular-nums;color:var(--rd-ink);min-width:1.4em}
+#fig-reader .rd-ctl .rd-fine{color:var(--rd-faint);font-size:12px;flex-basis:100%}
+@media (max-width:640px){#fig-reader .rd-main{grid-template-columns:1fr;gap:22px}#fig-reader svg.rd-board{max-width:none}}
+</style>
+<figure class="cv wide" id="fig-reader">
+<div class="rd-wrap">
+  <div class="rd-moves" aria-label="Moves of the game of 8 December"></div>
+  <div class="rd-nav">
+    <button type="button" class="rd-pill" data-step="-1" aria-label="Previous move">&#8592; Prev</button>
+    <button type="button" class="rd-pill" data-step="1" aria-label="Next move">Next &#8594;</button>
+    <input type="range" class="rd-scrub" min="0" max="26" step="1" value="0" aria-label="Move in the game">
+    <span class="rd-ply" aria-live="polite"></span>
+  </div>
+  <div class="rd-main">
+    <div>
+      <p class="rd-h">What the camera reads <span>&middot; occupancy and colour, no piece types</span></p>
+      <svg class="rd-board" viewBox="0 0 352 352" role="img" aria-label="Camera read of the board"></svg>
+      <div class="rd-legend"><span><i class="w"></i>white piece</span><span><i class="b"></i>black piece</span><span class="rd-lh" hidden><i class="h"></i>hand: occupied, colour unknown</span><span><i class="x"></i>disagrees with the move in focus</span></div>
+    </div>
+    <div>
+      <p class="rd-h">Legal moves, ranked by mismatch <span>&middot; squares that disagree with the read</span></p>
+      <div class="rd-status" aria-live="polite"></div>
+      <ol class="rd-list"></ol>
+      <div class="rd-margin"></div>
+      <div class="rd-note"></div>
+    </div>
+  </div>
+  <div class="rd-ctl">
+    <label>Camera noise <input type="range" class="rd-noise" min="0" max="8" step="1" value="0" aria-label="Number of squares misread"> <output class="rd-nout">0</output> <span>squares misread</span></label>
+    <button type="button" class="rd-pill rd-hand" aria-pressed="false">Hand over board</button>
+    <span class="rd-fine">Illustration: the score is a plain count of disagreeing squares, the noise is simulated, and the margin of 2 is illustrative; the real reader weighs its evidence differently.</span>
+  </div>
+</div>
+<figcaption>The robot doesn't need to recognise pieces. The game loop knows the position, so it only asks which legal move explains what changed on the board, and it waits until one move clearly beats the rest. Castling (11. O-O) changes four squares, and only one legal move explains all four; captures read by colour.</figcaption>
+</figure>
+<script>
+(function(){
+var root=document.getElementById('fig-reader');if(!root)return;
+var D=["wwwwwwwwwwwwwwww................................bbbbbbbbbbbbbbbb|e4|Nh3:G.Xw,Nf3:G.Vw,Nc3:B.Sw,Na3:B.Qw,h3:P.Xw,g3:O.Ww,f3:N.Vw,e3:M.Uw,d3:L.Tw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,e4:M.cw,d4:L.bw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwwww.www............w...................bbbbbbbbbbbbbbbb|e6|Nh6:vb-.,Nf6:tb-.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,e6:sb0.,d6:rbz.,c6:qby.,b6:pbx.,a6:obw.,h5:nb3.,g5:mb2.,f5:lb1.,e5:kb0.,d5:jbz.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwwww.www............w...............b...bbbb.bbbbbbbbbbb|d4|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qe2:D.Mw,Nc3:B.Sw,Na3:B.Qw,e5:c.kw,h3:P.Xw,g3:O.Ww,f3:N.Vw,d3:L.Tw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,d4:L.bw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwww..www...........ww...............b...bbbb.bbbbbbbbbbb|d5|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Qe7:0b7.,Qf6:tb7.,Qg5:mb7.,Qh4:fb7.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,d6:rbz.,c6:qby.,b6:pbx.,a6:obw.,e5:kbs.,h5:nb3.,g5:mb2.,f5:lb1.,d5:jbz.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwww..www...........ww......b........b...bbb..bbbbbbbbbbb|e5|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nd2:B.Lw,exd5:c.jw,e5:c.kw,h3:P.Xw,g3:O.Ww,f3:N.Vw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwwwwwwww..www...........w.......bw.......b...bbb..bbbbbbbbbbb|b6|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Bd7:zb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,b6:pbx.,a6:obw.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,b5:hbx.,a5:gbw.","wwwwwwwwwww..www...........w.......bw....b..b...b.b..bbbbbbbbbbb|Nf3|Nh3:G.Xw,Nf3:G.Vw,Ne2:G.Mw,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qh5:D.nw,Qg4:D.ew,Qf3:D.Vw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nd2:B.Lw,h3:P.Xw,g3:O.Ww,f3:N.Vw,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,f4:N.dw,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwww.wwww..www.....w.....w.......bw....b..b...b.b..bbbbbbbbbbb|Bb7|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Bd7:zb6.,Bb7:xb6.,Ba6:ob6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","wwwwww.wwww..www.....w.....w.......bw....b..b...bbb..bbbbb.bbbbb|c4|Ng5:V.mw,Nh4:V.fw,Nfd2:LwV.,Ng1:GwV.,Rg1:GwH.,Ba6:F.ow,Bb5+:F.hw,Bc4:F.aw,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qd3:D.Tw,Qe2:D.Mw,Qd2:D.Lw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Nc3:B.Sw,Na3:B.Qw,Nbd2:B.Lw,h3:P.Xw,g3:O.Ww,c3:K.Sw,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,c4:K.aw,b4:J.Zw,a4:I.Yw","wwwwww.www...www.....w....ww.......bw....b..b...bbb..bbbbb.bbbbb|Bb4+|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Be7:0b9.,Bd6:rb9.,Bc5:ib9.,Bb4+:Zb9.,Ba3:Qb9.,Ke7:0b8.,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,dxc4:abj.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","wwwwww.www...www.....w...bww.......bw....b..b...bbb..bbbbb.bb.bb|Nc3|Ke2:E.Mw,Nfd2:LwV.,Qd2:D.Lw,Bd2:C.Lw,Nc3:B.Sw,Nbd2:B.Lw","w.wwww.www...www..w..w...bww.......bw....b..b...bbb..bbbbb.bb.bb|c5|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Ke7:0b8.,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qf6:tb7.,Qd6:rb7.,Qg5:mb7.,Qh4:fb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,Bf8:Z.9b,Be7:Z.0b,Bd6:Z.rb,Bc5:Z.ib,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,h6:vb3.,g6:ub2.,f6:tb1.,c6:qby.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,c5:iby.,a5:gbw.","w.wwww.www...www..w..w...bww......bbw....b..b...bb...bbbbb.bb.bb|Bg5|Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Bh6:C.vw,Bg5:C.mw,Bf4:C.dw,Be3:C.Uw,Bd2:C.Lw,Rb1:A.Bw,dxc5:b.iw,cxd5:a.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..www.www...www..w..w...bww......bbw.w..b..b...bb...bbbbb.bb.bb|Qc8|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qc8:6b7.,Qe7:0b7.,Qd7:zb7.,Qc7:yb7.,Qf6:tb7.,Qd6:rb7.,Qxg5:mb7.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc8:x.6b,Bc6:qbx.,Ba6:obx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..www.www...www..w..w...bww......bbw.w..b..b...bb...bbbbbb.b.bb|Bd3|Bd8:m.7w,Be7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Bd3:F.Tw,Be2:F.Mw,Ke2:E.Mw,Kd2:E.Lw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,dxc5:b.iw,cxd5:a.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..ww.w...bww......bbw.w..b..b...bb...bbbbbb.b.bb|dxc4|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,dxc4:abj.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..ww..www...www..ww.w...bbw......b.w.w..b..b...bb...bbbbbb.b.bb|Bxc4|Bd8:m.7w,Be7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Bxh7:T.3w,Bg6:T.uw,Bf5:T.lw,Be4:T.cw,Bxc4:T.aw,Be2:MwT.,Bc2:KwT.,Bf1:FwT.,Bb1:BwT.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4+:D.Yw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..w..w...bww......b.w.w..b..b...bb...bbbbbb.b.bb|Ne7|Ne7:0b-.,Nh6:vb-.,Nf6:tb-.,Kf8:8.9b,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,f5:lb1.,a5:gbw.","w..ww..www...www..w..w...bww......b.w.w..b..b...bb..bbbbbbb.b..b|Bxe7|Bxe7:m.0w,Bh6:m.vw,Bf6:m.tw,Bh4:fwm.,Bf4:dwm.,Be3:Uwm.,Bd2:Lwm.,Bc1:Cwm.,Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5+:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Bf1:Fwa.,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4+:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..ww..www...www..w..w...bww......b.w....b..b...bb..wbbbbbb.b..b|Kxe7|Rg8:-b_.,Rf8:9b_.,Kxe7:0b8.,Kd7:zb8.,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3+:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w..ww..www...www..w..w...bww......b.w....b..b...bb..bbbbbbb....b|O-O|Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Bf1:Fwa.,Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ng1:GwV.,Rg1:GwH.,Rf1:FwH.,Ke2:E.Mw,Kd2:E.Lw,Kf1:E.Fw,Qa4:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,O-O:E.FwGwH.,dxc5:b.iw,d5:b.jw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w..w.ww.ww...www..w..w...bww......b.w....b..b...bb..bbbbbbb....b|cxd4|Rg8:-b_.,Rf8:9b_.,Re8:8b_.,Rd8:7b_.,Qg8:6.-b,Qf8:6.9b,Qe8:6.8b,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Kf8:0.9b,Ke8:0.8b,Kd8:0.7b,Kd7:zb0.,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Ba5:Z.gb,Bxc3:SbZ.,Ba3:QbZ.,cxd4:bbi.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w..w.ww.ww...www..w..w...bwb........w....b..b...bb..bbbbbbb....b|Qxd4|Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nh4:V.fw,Nxd4:V.bw,Nd2:LwV.,Ne1:EwV.,Nd5+:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nb1:BwS.,Kh1:G.Hw,Re1:EwF.,Qxd4:D.bw,Qa4:D.Yw,Qd3:D.Tw,Qb3:D.Rw,Qe2:D.Mw,Qd2:D.Lw,Qc2:D.Kw,Qe1:D.Ew,Qc1:CwD.,Qb1:BwD.,Rc1:A.Cw,Rb1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w....ww.ww...www..w..w...bww........w....b..b...bb..bbbbbbb....b|Rd8|Rg8:-b_.,Rf8:9b_.,Re8:8b_.,Rd8:7b_.,Qg8:6.-b,Qf8:6.9b,Qe8:6.8b,Qd8:6.7b,Qd7:zb6.,Qc7:yb6.,Qc6:qb6.,Qc5:ib6.,Qxc4:ab6.,Nd7:zb5.,Nc6:qb5.,Na6:ob5.,Kf8:0.9b,Ke8:0.8b,Bc6:qbx.,Ba6:obx.,Bd5:jbx.,Be4:cbx.,Bxf3:Vbx.,Bd6:Z.rb,Bc5:Z.ib,Ba5:Z.gb,Bxc3:SbZ.,Ba3:QbZ.,h6:vb3.,g6:ub2.,f6:tb1.,a6:obw.,b5:hbp.,h5:nb3.,g5:mb2.,f5:lb1.,a5:gbw.","w....ww.ww...www..w..w...bww........w....b..b...bb..bbbbbbbb....|Qh4+|Qxd8+:b.7w,Qd7+:b.zw,Qd6+:b.rw,Qxb6:b.pw,Qd5:b.jw,Qc5+:b.iw,Qh4+:b.fw,Qg4:b.ew,Qf4:b.dw,Qe4:b.cw,Qe3:Uwb.,Qd3:Twb.,Qd2:Lwb.,Qd1:Dwb.,Bxe6:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nh4:V.fw,Nd2:LwV.,Ne1:EwV.,Nd5+:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nd1:DwS.,Nb1:BwS.,Kh1:G.Hw,Rfe1:EwF.,Rfd1:DwF.,Rfc1:CwF.,Rfb1:BwF.,Rae1:A.Ew,Rad1:A.Dw,Rac1:A.Cw,Rab1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,h4:P.fw,g4:O.ew,a4:I.Yw","w....ww.ww...www..w..w...bw....w....w....b..b...bb..bbbbbbbb....|Kd7|Kf8:0.9b,Ke8:0.8b,Kd7:zb0.,f6:tb1.,g5:mb2.","w....ww.ww...www..w..w...bw....w....w....b..b...bb.b.bbbbbbb....|Rad1+|Qxd8+:f.7w,Qxh7:f.3w,Qe7+:f.0w,Qh6:f.vw,Qf6:f.tw,Qh5:f.nw,Qg5:f.mw,Qg4:ewf.,Qf4:dwf.,Qe4:cwf.,Qd4+:bwf.,Qh3:Xwf.,Qg3:Wwf.,Bxe6+:a.sw,Ba6:a.ow,Bd5:a.jw,Bb5+:a.hw,Bd3:Twa.,Bb3:Rwa.,Be2:Mwa.,Ng5:V.mw,Nd4:V.bw,Nd2:LwV.,Ne1:EwV.,Nd5:S.jw,Nb5:S.hw,Ne4:S.cw,Na4:S.Yw,Ne2:MwS.,Nd1:DwS.,Nb1:BwS.,Kh1:G.Hw,Rfe1:EwF.,Rfd1+:DwF.,Rfc1:CwF.,Rfb1:BwF.,Rae1:A.Ew,Rad1+:A.Dw,Rac1:A.Cw,Rab1:A.Bw,h3:P.Xw,g3:O.Ww,b3:J.Rw,a3:I.Qw,g4:O.ew,a4:I.Yw"];
+var A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+var MARGIN=2,SHOW=8,NS='http://www.w3.org/2000/svg';
+var plies=D.map(function(s){var p=s.split('|');var mv=p[2].split(',').map(function(t){var k=t.lastIndexOf(':');var c=t.slice(k+1),ch=[];for(var i=0;i<c.length;i+=2)ch.push([A.indexOf(c[i]),c[i+1]]);return{san:t.slice(0,k),ch:ch};});return{before:p[0],played:p[1],moves:mv};});
+var N=plies.length;
+var $=function(s){return root.querySelector(s);};
+var movesEl=$('.rd-moves'),scrub=$('.rd-scrub'),plyEl=$('.rd-ply'),svg=$('.rd-board'),list=$('.rd-list'),status=$('.rd-status'),marginEl=$('.rd-margin'),noteEl=$('.rd-note'),noise=$('.rd-noise'),nout=$('.rd-nout'),handBtn=$('.rd-hand'),legH=$('.rd-lh');
+var st={ply:0,k:0,hand:false,focus:null};
+scrub.max=N-1;
+// move list
+var mvBtns=[];
+var pair=null;plies.forEach(function(p,i){if(i%2===0){pair=document.createElement('span');pair.className='rd-pair';movesEl.appendChild(pair);movesEl.appendChild(document.createTextNode(' '));var n=document.createElement('span');n.className='rd-no';n.textContent=(i/2+1)+'.';pair.appendChild(n);}var b=document.createElement('button');b.type='button';b.className='rd-mv';b.textContent=p.played;b.setAttribute('aria-label',(i%2?'Black ':'White ')+'move '+(Math.floor(i/2)+1)+', '+p.played);b.addEventListener('click',function(){go(i);});if(i%2)pair.appendChild(document.createTextNode(' '));pair.appendChild(b);mvBtns.push(b);});
+// board scaffolding
+function el(n,a,par){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e;}
+var S=40,O=16,cells=[];
+var gSq=el('g',{},svg),gHand=el('g',{},svg),gPc=el('g',{},svg),gMk=el('g',{},svg),gLab=el('g',{},svg);
+for(var sq=0;sq<64;sq++){var f=sq%8,r=sq>>3,x=O+f*S,y=O+(7-r)*S;el('rect',{x:x,y:y,width:S,height:S,fill:((f+r)%2)?'#ecd9b8':'#b5835a'},gSq);cells.push({x:x,y:y});}
+el('rect',{x:O,y:O,width:8*S,height:8*S,fill:'none',stroke:'#1b1a17','stroke-opacity':.35,'stroke-width':1},gSq);
+for(var i=0;i<8;i++){var t=el('text',{x:O+i*S+S/2,y:O+8*S+12,'text-anchor':'middle'},gLab);t.textContent='abcdefgh'[i];t=el('text',{x:O-8,y:O+(7-i)*S+S/2+4,'text-anchor':'middle'},gLab);t.textContent=String(i+1);}
+gLab.setAttribute('style','font:11px var(--rd-sans);fill:var(--rd-faint)');
+function sqName(i){return 'abcdefgh'[i%8]+(1+(i>>3));}
+// seeded noise: a fixed permutation per ply, so increasing k adds flips and scrubbing is stable
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function noisePlan(ply){var R=rng(ply*7919+17),p=[];for(var i=0;i<64;i++)p.push(i);for(i=63;i>0;i--){var j=Math.floor(R()*(i+1)),tm=p[i];p[i]=p[j];p[j]=tm;}return p.map(function(s){return{s:s,u:R()};});}
+var plans=[];for(i=0;i<N;i++)plans.push(noisePlan(i));
+function apply(pos,ch){var a=pos.split('');ch.forEach(function(c){a[c[0]]=c[1];});return a;}
+function handRect(p,white){var mv=p.moves.filter(function(m){return m.san===p.played;})[0],fs=mv.ch.map(function(c){return c[0]%8;}),rs=mv.ch.map(function(c){return c[0]>>3;});var f0=Math.min.apply(null,fs),f1=Math.max.apply(null,fs),r0=Math.min.apply(null,rs),r1=Math.max.apply(null,rs);if(f1===f0){if(f1<7)f1++;else f0--;}if(white)r0=0;else r1=7;return{f0:f0,f1:f1,r0:r0,r1:r1,white:white};}
+function compute(){var p=plies[st.ply],truth=apply(p.before,p.moves.filter(function(m){return m.san===p.played;})[0].ch),read=truth.slice(),flipped={};
+ plans[st.ply].slice(0,st.k).forEach(function(n){var o='.wb'.replace(read[n.s],'');read[n.s]=o[n.u<.5?0:1];flipped[n.s]=1;});
+ var hr=null;if(st.hand){hr=handRect(p,st.ply%2===0);for(var s=0;s<64;s++){var f=s%8,r=s>>3;if(f>=hr.f0&&f<=hr.f1&&r>=hr.r0&&r<=hr.r1)read[s]='h';}}
+ function cost(exp){var c=0,bad=[];for(var s=0;s<64;s++){var e=exp[s],g=read[s];var mis=g==='h'?(e==='.'):(e!==g);if(mis){c++;bad.push(s);}}return{c:c,bad:bad};}
+ var cands=p.moves.map(function(m){var r=cost(apply(p.before,m.ch));return{san:m.san,score:r.c,bad:r.bad,nm:false};});
+ var r0=cost(p.before.split(''));cands.push({san:'no move',score:r0.c,bad:r0.bad,nm:true});
+ cands.sort(function(a,b){return a.score-b.score||(a.nm-b.nm)||(a.san<b.san?-1:1);});
+ return{p:p,read:read,hr:hr,cands:cands};}
+function go(i){st.ply=Math.max(0,Math.min(N-1,i));st.focus=null;render();}
+var cur=null;
+function render(){var R=cur=compute(),p=R.p,c=R.cands,best=c[0],second=c[1],margin=second.score-best.score,ok=!best.nm&&margin>=MARGIN;
+ scrub.value=st.ply;mvBtns.forEach(function(b,i){b.classList.toggle('on',i===st.ply);b.classList.toggle('past',i<st.ply);if(i===st.ply)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+ root.querySelector('[data-step="-1"]').disabled=st.ply===0;root.querySelector('[data-step="1"]').disabled=st.ply===N-1;
+ var white=st.ply%2===0;plyEl.innerHTML='';var b=document.createElement('b');b.textContent=(Math.floor(st.ply/2)+1)+(white?'. ':'... ')+p.played;plyEl.appendChild(b);plyEl.appendChild(document.createTextNode(white?'  the person’s move':'  the robot’s move, read back to verify'));
+ nout.textContent=st.k;handBtn.setAttribute('aria-pressed',st.hand?'true':'false');legH.hidden=!st.hand;
+ // board
+ gPc.textContent='';gMk.textContent='';gHand.textContent='';
+ R.read.forEach(function(v,s){var q=cells[s];if(v==='w'||v==='b'){el('circle',{cx:q.x+S/2,cy:q.y+S/2,r:13,fill:v==='w'?'#fbf7ee':'#1b1a17',stroke:v==='w'?'#1b1a17':'#fbf7ee','stroke-width':v==='w'?1.2:.8,'stroke-opacity':v==='w'?.85:.25},gPc);}});
+ if(R.hr){var h=R.hr,x0=O+h.f0*S,y0=O+(7-h.r1)*S,w=(h.f1-h.f0+1)*S,hh=(h.r1-h.r0+1)*S;el('rect',{x:x0+2,y:y0+2,width:w-4,height:hh-4,rx:6,fill:'#a59f92','fill-opacity':.82,stroke:'#6d685e','stroke-width':1},gHand);var t=el('text',{x:x0+w/2,y:h.white?y0+hh-10:y0+18,'text-anchor':'middle',style:'font:12px var(--rd-sans);fill:#2a2824'},gHand);t.textContent=h.white?'hand':'arm';}
+ // status
+ status.textContent='';var tg=document.createElement('span');tg.className='rd-tag '+(ok?'ok':'wait');tg.textContent=ok?'reads '+best.san:'waiting';status.appendChild(tg);var wy=document.createElement('span');wy.className='rd-why';
+ wy.textContent=ok?(best.san===p.played?'matches the move that was played':'a wrong move cleared the margin'):(best.nm?'the read fits no legal move better than “no move”':'no move beats the runner-up by '+MARGIN);status.appendChild(wy);
+ // list
+ list.textContent='';var shown=c.slice(0,SHOW),nmIn=shown.some(function(x){return x.nm;});var mx=Math.max(6,shown[shown.length-1].score);if(!nmIn)mx=Math.max(mx,c.filter(function(x){return x.nm;})[0].score);
+ function row(x,isBest){var li=document.createElement('li'),bt=document.createElement('button');bt.type='button';bt.dataset.san=x.san;bt.className='rd-row'+(isBest?' best':'')+(isBest&&!ok?' waiting':'');
+  bt.setAttribute('aria-label',x.san+': '+x.score+' squares disagree'+(isBest?', best':''));
+  var a=document.createElement('span');a.className='rd-san'+(x.nm?' nm':'');a.textContent=x.san;var tr=document.createElement('span');tr.className='rd-track';var br=document.createElement('span');br.className='rd-bar';br.style.width=(100*Math.min(x.score,mx)/mx)+'%';tr.appendChild(br);var sc=document.createElement('span');sc.className='rd-sc';sc.textContent=x.score;
+  bt.appendChild(a);bt.appendChild(tr);bt.appendChild(sc);
+  bt.addEventListener('mouseenter',function(){setFocus(x.san);});bt.addEventListener('focus',function(){setFocus(x.san);});bt.addEventListener('mouseleave',function(){if(document.activeElement!==bt)setFocus(null);});bt.addEventListener('blur',function(){setFocus(null);});bt.addEventListener('click',function(){setFocus(x.san);});
+  li.appendChild(bt);list.appendChild(li);}
+ shown.forEach(function(x,i){row(x,i===0);});
+ var rest=c.length-SHOW;if(!nmIn){var g=document.createElement('li');g.className='rd-gap';g.textContent='… '+(rest-1)+' more legal moves';list.appendChild(g);row(c.filter(function(x){return x.nm;})[0],false);}else if(rest>0){g=document.createElement('li');g.className='rd-gap';g.textContent='… '+rest+' more legal moves';list.appendChild(g);}
+ marginEl.innerHTML='';marginEl.appendChild(document.createTextNode('Margin to the runner-up: '));var mb=document.createElement('b');mb.textContent=margin;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' · needed: '));mb=document.createElement('b');mb.textContent=MARGIN;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' (illustrative)'));
+ var note='';if(st.hand)note='A hand over the board doesn’t look like any legal move, so the reader waits for it to leave.';else if(p.played==='O-O'&&st.k===0)note='Castling changes four squares at once (e1, f1, g1, h1), and only one legal move explains all four.';else if(p.played.indexOf('x')>=0&&st.k===0)note='A capture leaves the target square occupied; only its colour changes, and colour is enough.';
+ noteEl.textContent=note;drawFocus();}
+function drawFocus(){var R=cur,c=R.cands,fc=null;if(st.focus!==null)fc=c.filter(function(x){return x.san===st.focus;})[0];if(!fc)fc=c[0];gMk.textContent='';
+ fc.bad.forEach(function(s){var q=cells[s];el('rect',{x:q.x+3,y:q.y+3,width:S-6,height:S-6,rx:3,fill:'none',stroke:'#e5534b','stroke-width':2},gMk);});
+ list.querySelectorAll('.rd-row').forEach(function(b){b.classList.toggle('focus',st.focus!==null&&b.dataset.san===st.focus);});
+ svg.setAttribute('aria-label','Camera read, '+(st.hand?'with a hand over part of the board, ':'')+st.k+' squares misread. Move in focus '+fc.san+' disagrees on '+(fc.bad.length?fc.bad.map(sqName).join(', '):'no squares'));}
+function setFocus(s){if(st.focus===s)return;st.focus=s;drawFocus();}
+root.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(st.ply+(+b.getAttribute('data-step')));});});
+scrub.addEventListener('input',function(){go(+scrub.value);});
+noise.addEventListener('input',function(){st.k=+noise.value;render();});
+handBtn.addEventListener('click',function(){st.hand=!st.hand;render();});
+render();
+})();
+</script>
