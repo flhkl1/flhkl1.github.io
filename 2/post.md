@@ -2,7 +2,6 @@
 title: Fun with Filters and Frequencies
 subtitle: CS 180 Project 2
 date: September 2026
-cover: assets/background.jpg
 ---
 
 <!-- This file is the whole page. Cheat sheet: ../README-posts.md -->
@@ -288,7 +287,7 @@ For this pair I picked the two cutoffs separately. σ = 7 keeps Golik's face sha
 
 #### Race × Golik
 
-![Race original](media/orig/race.jpg "Race (high pass, σ = 13)") ![Golik original](media/orig/golik.jpg "Golik (low pass, σ = 13)") ![Hybrid of Race and Golik](media/part2/race_high_pass_filter_golik_low_pass_filter.jpg "hybrid: two headshots with the same framing, so these lined up without any alignment, just a resize")
+![Race original](media/orig/race.jpg "Race (high pass, σ = 13)") ![Golik original](media/orig/golik.jpg "Golik (low pass, σ = 13)") ![Hybrid of Race and Golik](media/part2/race_high_pass_filter_golik_low_pass_filter.jpg "hybrid: two headshots with the same framing, so these lined up without any alignment, just a resize")c
 
 ### 2.3 Stacks split an image into bands
 
