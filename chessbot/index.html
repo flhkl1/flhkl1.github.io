@@ -368,7 +368,7 @@ footer a{text-decoration-color:var(--rule)}
 @media (max-width:720px){
   #fig-board .fb-grid{grid-template-columns:minmax(0,1fr);gap:12px}
   #fig-board .fb-desc{min-height:0}
-  #fig-board .fb-rect{max-width:none;width:min(100%,340px)}
+  #fig-board .fb-rect{max-width:none;width:min(100%,260px)}
 }
 @media (prefers-reduced-motion:reduce){#fig-board .fb-stage img{transition:none}}
 </style>
@@ -527,8 +527,8 @@ footer a{text-decoration-color:var(--rule)}
   var outN=tryEl.querySelector('.fb-n'),outM=tryEl.querySelector('.fb-m'),outFit=tryEl.querySelector('.fb-fit');
   var btnClutter=tryEl.querySelector('.fb-clutter'),btnReset=tryEl.querySelector('.fb-reset');
 
-  var ASPECT=0.66;
-  var HOME=[[0.285,0.165],[0.745,0.115],[0.875,0.79],[0.135,0.86]]; // TL,TR,BR,BL as fractions
+  var ASPECT=0.62;
+  var HOME=[[0.29,0.15],[0.74,0.11],[0.86,0.8],[0.15,0.87]]; // TL,TR,BR,BL as fractions
   var UNIT=[[0,0],[1,0],[1,1],[0,1]];
   var NAMES=['top-left','top-right','bottom-right','bottom-left'];
   var corners=HOME.map(function(p){return p.slice();});
@@ -909,7 +909,7 @@ footer a{text-decoration-color:var(--rule)}
     <span class="rd-fine">Illustration: the score is a plain count of disagreeing squares, the noise is simulated, and the margin of 2 is illustrative; the real reader weighs its evidence differently.</span>
   </div>
 </div>
-<figcaption>The robot doesn't need to recognise pieces. The game loop knows the position, so it only asks which legal move explains what changed on the board, and it waits until one move clearly beats the rest. Castling (11. O-O) reads cleanly because four squares change at once; captures read by colour.</figcaption>
+<figcaption>The robot doesn't need to recognise pieces. The game loop knows the position, so it only asks which legal move explains what changed on the board, and it waits until one move clearly beats the rest. Castling (11. O-O) changes four squares, and only one legal move explains all four; captures read by colour.</figcaption>
 </figure>
 <script>
 (function(){
@@ -1008,7 +1008,7 @@ render();
   --rc-paper:var(--paper,#faf8f3);
   --rc-sans:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif);
   --rc-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
-  --rc-gutter:150px;
+  --rc-gutter:168px;
 }
 #fig-reach .rc{font-family:var(--rc-sans);font-size:13px;line-height:1.4;color:var(--rc-soft)}
 #fig-reach .rc-boards{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
@@ -1033,9 +1033,8 @@ render();
 #fig-reach .arm .tr{position:relative;height:14px}
 #fig-reach .arm .bar{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--rc-wood)}
 #fig-reach .arm .bar.sim{background:repeating-linear-gradient(135deg,var(--rc-wood) 0 1.5px,transparent 1.5px 5px) var(--rc-wood-soft);border:1px solid var(--rc-wood);border-left:0}
-#fig-reach .arm .end{position:absolute;top:50%;transform:translate(6px,-50%);font-family:var(--rc-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--rc-soft);white-space:nowrap}
-#fig-reach .arm .end.in{transform:translate(calc(-100% - 6px),-50%);color:var(--rc-ink);background:var(--rc-paper);padding:0 4px;border-radius:3px;line-height:1.35}
-#fig-reach .arm.no{opacity:.4}
+#fig-reach .arm.no .bar{opacity:.35}
+#fig-reach .arm.no .nm,#fig-reach .arm.no .nm small{color:var(--rc-faint)}
 #fig-reach .arm.yes .nm{font-weight:600}
 #fig-reach .rc-axis{position:relative;margin-left:var(--rc-gutter);height:34px;border-top:1px solid var(--rc-soft);margin-top:4px}
 #fig-reach .rc-axis span{position:absolute;top:5px;transform:translateX(-50%);font-family:var(--rc-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--rc-faint)}
@@ -1073,7 +1072,7 @@ render();
   var arms=[
     {nm:'Stock SO-101', sub:'about 30 mm', max:30, sim:false},
     {nm:'+50 mm per link', sub:'about 40 mm', max:40, sim:false},
-    {nm:'Our long arm, +140 / +150 mm', sub:'57 mm design, simulation only', max:57, sim:true}
+    {nm:'Our long arm', sub:'+140 / +150 mm; 57 mm design, simulation only', max:57, sim:true}
   ];
   var boards=[
     {mm:27.25, key:'27.25', who:'stock arm, 21 Nov',
@@ -1445,6 +1444,7 @@ render();
 #fig-timing .tm-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--tm-faint)}
 #fig-timing .tm-head b{font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-weight:500;color:var(--tm-ink);font-size:13px}
 #fig-timing .tm-labels,#fig-timing .tm-bar{display:flex;gap:2px}
+#fig-timing .tm-labels{align-items:flex-end}
 #fig-timing .tm-labels .c{min-width:0;padding:0 4px 6px 0;transition:opacity .15s}
 #fig-timing .tm-labels .k{display:block;color:var(--tm-ink);font-size:13px;line-height:1.25}
 #fig-timing .tm-labels .v{display:block;font-family:var(--tm-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--tm-soft);margin-top:2px;white-space:nowrap}
