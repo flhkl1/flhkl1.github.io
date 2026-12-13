@@ -126,19 +126,11 @@ footer a{text-decoration-color:var(--rule)}
 <main>
   <p class="kicker">CS 180 final project · Computer vision</p>
   <h1>Chess-bot: a modified SO-101 that plays chess</h1>
-  <p class="dek">We trained a $165 arm to play chess. It doesn't know where its own gripper is to within a centimetre, so on the way down to every piece it measures itself against the board.</p>
+  <p class="dek">We are a group at Berkeley that came together out of an initial passion for VLAs that set out to make a robot arm play chess. This is an engineering postmortem on our efforts to do so.</p>
   <p class="by"><b>Jack Tianxi Yang</b>, Andrew Boldi, Dianyuan Zou, Nathan Jimenez, Manni Cui</p>
   <p class="by">University of California, Berkeley · December 2026</p>
-
-  <div class="stats">
-    <div><b>Mate in 11</b><span>the robot, playing Black, against a person on 10 Dec</span></div>
-    <div><b>5–20 mm</b><span>how far the arm's own model is off at the gripper</span></div>
-    <div><b>~2 mm</b><span>what a chess grasp tolerates</span></div>
-    <div><b>14 / 14</b><span>pawn grasps held once the wrist camera closed the loop</span></div>
-  </div>
-
   <h2>Introduction</h2>
-  <p>At a high level, making a robot play chess involves reading the position, choosing a move, then picking and placing a piece without disturbing the others. Stockfish handles the middle one. This project is about the other two.</p>
+  <p>Making a robot play chess involves reading the position, choosing a move, then picking and placing a piece without disturbing other pieces. I'll mainly detail how we handled perception and manipulation, since we used Stockfish for chess intelligence.</p>
   <p>Kripner and Straka used the same arm, an SO-101, to play full games against a person. A small network reads the board from an overhead camera, Stockfish picks the move, and a fine-tuned π0.5 vision-language-action model (VLA) does the pick and the place while scripted inverse kinematics (IK) handles everything else. Their board sits at one fixed, measured pose.</p>
   <p>Our vision was a robot that plays simul-chess: one arm sliding along a rail past several boards. Our first idea was to detect each board before every move, aim the IK at the detected squares, and keep the VLA for the close-range pick and place, so that a board placed anywhere would need no new demonstrations. We made three pivots along the way, each from something we observed:</p>
   <ol class="pivots">
