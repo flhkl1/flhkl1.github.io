@@ -1,0 +1,351 @@
+<style>
+#fig-frames{
+  --fr-paper:var(--paper,#faf8f3); --fr-ink:var(--ink,#1b1a17); --fr-soft:var(--soft,#55524b);
+  --fr-faint:var(--faint,#8b877d); --fr-rule:var(--rule,#e4dfd3); --fr-wood:var(--wood,#9a5b2e);
+  --fr-wood-soft:var(--wood-soft,#f1e7da);
+  --fr-belief:var(--c-belief,#8b877d); --fr-meas:var(--c-measured,#2a78b8); --fr-err:var(--c-error,#e5534b);
+  --fr-ok:var(--c-ok,#2e9e5b); --fr-cal:#6f6a60;
+  --fr-ax-x:#d4473f; --fr-ax-y:#2e9e5b; --fr-ax-z:#2f6fd0;
+  --fr-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --fr-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-frames .fr-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+#fig-frames .fr-h{font-family:var(--fr-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fr-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--fr-rule);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#fig-frames .fr-chip{text-transform:none;letter-spacing:0;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--fr-rule);color:var(--fr-soft);white-space:nowrap}
+#fig-frames svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--fr-sans)}
+#fig-frames .fr-modes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+#fig-frames .fr-modes span{font-family:var(--fr-sans);font-size:12.5px;color:var(--fr-faint);margin-right:4px}
+#fig-frames button{font-family:var(--fr-sans);font-size:13px;line-height:1.2;color:var(--fr-ink);background:transparent;border:1px solid var(--fr-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-frames button:hover{background:var(--fr-wood-soft)}
+#fig-frames button[aria-pressed="true"]{background:var(--fr-ink);color:var(--fr-paper)}
+#fig-frames button:focus-visible{outline:2px solid var(--fr-wood);outline-offset:2px}
+#fig-frames .fr-edge{cursor:pointer;outline:none}
+#fig-frames .fr-edge .fr-hit{stroke:transparent;stroke-width:22;fill:none}
+#fig-frames .fr-edge:focus-visible .fr-halo{stroke:var(--fr-wood);stroke-opacity:.35}
+#fig-frames .fr-math{font-family:var(--fr-mono);font-size:12.5px;color:var(--fr-ink);background:rgba(27,26,23,.035);border-radius:4px;padding:8px 10px;margin:10px 0 0;line-height:1.5;overflow-wrap:anywhere}
+#fig-frames .fr-math em{font-style:normal;color:var(--fr-faint)}
+#fig-frames .fr-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--fr-sans);font-size:12px;color:var(--fr-soft);margin:8px 0 0}
+#fig-frames .fr-key i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px}
+@media (max-width:820px){#fig-frames .fr-grid{grid-template-columns:minmax(0,1fr);gap:30px}}
+</style>
+<figure class="cv wide" id="fig-frames">
+  <div class="fr-grid">
+    <section aria-label="The rig, with a coordinate frame on every part">
+      <h3 class="fr-h"><span>The rig and its six frames</span><span class="fr-chip">illustration, not to scale</span></h3>
+      <svg class="fr-rig" role="img" aria-label="Side view of the rig: the arm's base beside the board, an overhead camera above, a side camera to the left, and the gripper over a pawn with the wrist camera on its fixed jaw. Each part carries small red, green and blue axes for x, y and z."></svg>
+      <div class="fr-key" aria-hidden="true">
+        <span><i style="border-top:2px solid var(--fr-ax-x)"></i>x</span>
+        <span><i style="border-top:2px solid var(--fr-ax-y)"></i>y</span>
+        <span><i style="border-top:2px solid var(--fr-ax-z)"></i>z</span>
+      </div>
+    </section>
+    <section aria-label="The transform graph">
+      <h3 class="fr-h"><span>Where each transform comes from</span></h3>
+      <div class="fr-modes" role="group" aria-label="How the gripper's position is computed">
+        <span>Gripper position via</span>
+        <button type="button" data-m="closed" aria-pressed="true">Closed loop: the board</button>
+        <button type="button" data-m="open" aria-pressed="false">Open loop: the arm</button>
+      </div>
+      <svg class="fr-graph" viewBox="0 0 420 330" role="group" aria-label="Transform graph between Base, Board, Overhead camera, Side camera, Wrist camera and Gripper. Tab to an edge to read where that transform comes from."></svg>
+      <p class="fr-math" aria-live="polite"></p>
+    </section>
+  </div>
+  <figcaption>Stop trusting the arm, trust the board: locate the gripper through the wrist camera.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-frames'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag,a,p){var e=document.createElementNS(NS,tag);for(var k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function tx(p,x,y,s,a){var t=el('text',Object.assign({x:x,y:y},a||{}),p);t.textContent=s;return t;}
+  function smoother(t){return t*t*t*(t*(t*6-15)+10);}
+  var rig=root.querySelector('.fr-rig'), graph=root.querySelector('.fr-graph');
+  var mathOut=root.querySelector('.fr-math');
+
+  /* ---------- 3D scene in millimetres, drawn in an oblique view ----------
+     u: along the ranks (towards the arm's base), v: along the files (into the page), w: up */
+  var K=0.72, X0=250, Y0=420;
+  function P(p){return [X0+K*(p[0]+0.36*p[1]), Y0-K*(0.92*p[2]+0.52*p[1])];}
+  function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+  function mul(a,s){return [a[0]*s,a[1]*s,a[2]*s];}
+  function norm(a){var l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l];}
+  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  function pts(arr){return arr.map(function(p){var q=P(p);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');}
+
+  var HALF=168, TH=20;               // 8 x 42 mm squares
+  var PAWN=[-63,-21,0];              // the pawn the gripper is over (illustrative square)
+  var BASE=[222,-21,-TH], SHOULDER=[222,-21,92], L1=200, L2=200, GRIP_LEN=150, HOVER=78;
+  var sideZ=norm([280,100,-130]), sideX=norm(cross(sideZ,[0,0,1])), sideY=cross(sideZ,sideX);
+  var wcZ=norm([-0.6,0,-0.8]), wcX=[0,1,0], wcY=cross(wcZ,wcX);
+  var FR={
+    base:{name:'Base', o:BASE.slice(), ax:[[-1,0,0],[0,-1,0],[0,0,1]], lab:[12,24]},
+    board:{name:'Board', o:[0,0,0], ax:[[0,-1,0],[1,0,0],[0,0,1]], lab:[8,22]},
+    over:{name:'Overhead cam', o:[0,0,470], ax:[[1,0,0],[0,-1,0],[0,0,-1]], lab:[14,-16]},
+    side:{name:'Side cam', o:[-262,-110,130], ax:[sideX,sideY,sideZ], lab:[-30,-22]},
+    wcam:{name:'Wrist cam', o:null, ax:[wcX,wcY,wcZ], lab:[18,-14]},
+    grip:{name:'Gripper', o:null, ax:[[1,0,0],[0,-1,0],[0,0,-1]], lab:[-20,8,'end']}
+  };
+
+  // layers
+  var gScene=el('g',{},rig), gArm=el('g',{},rig), gLinks=el('g',{},rig), gRays=el('g',{},rig), gFrames=el('g',{},rig);
+
+  // table and board (static)
+  el('polygon',{points:pts([[-330,-215,-TH],[290,-215,-TH],[290,215,-TH],[-330,215,-TH]]),fill:'#f1ece2'},gScene);
+  var c=[[-HALF,-HALF],[HALF,-HALF],[HALF,HALF],[-HALF,HALF]];
+  el('polygon',{points:pts([[-HALF,-HALF,0],[HALF,-HALF,0],[HALF,-HALF,-TH],[-HALF,-HALF,-TH]]),fill:'#8a5a34'},gScene);
+  el('polygon',{points:pts([[HALF,-HALF,0],[HALF,HALF,0],[HALF,HALF,-TH],[HALF,-HALF,-TH]]),fill:'#6f4527'},gScene);
+  var S=42;
+  for(var i=0;i<8;i++)for(var j=0;j<8;j++){
+    var u0=-HALF+i*S, v0=-HALF+j*S;
+    el('polygon',{points:pts([[u0,v0,0],[u0+S,v0,0],[u0+S,v0+S,0],[u0,v0+S,0]]),fill:((i+j)&1)?'#ead6b3':'#b3814f'},gScene);
+  }
+  el('polygon',{points:pts(c.map(function(q){return [q[0],q[1],0];})),fill:'none',stroke:'rgba(27,26,23,.4)','stroke-width':1},gScene);
+  // inner corners near the pawn, used for the PnP rays
+  var CORN=[[-84,-42],[-84,0],[-42,-42],[-42,0],[-126,-42],[-126,0],[-84,-84],[-42,-84]].map(function(q){return [q[0],q[1],0];});
+  // pieces: a few silhouettes, the pawn the gripper is over
+  function piece(p,h,col,par){
+    var b=P(p), w=h*0.36*K;
+    var hh=h*K;
+    var d='M'+(b[0]-w)+' '+b[1]+' L'+(b[0]+w)+' '+b[1]+' L'+(b[0]+w*.7)+' '+(b[1]-hh*.18)+' L'+(b[0]+w*.32)+' '+(b[1]-hh*.62)+' A'+(w*.55)+' '+(w*.55)+' 0 1 0 '+(b[0]-w*.32)+' '+(b[1]-hh*.62)+' L'+(b[0]-w*.7)+' '+(b[1]-hh*.18)+' Z';
+    return el('path',{d:d,fill:col,stroke:'rgba(27,26,23,.55)','stroke-width':.8},par);
+  }
+  piece([-147,147,0],44,'#2b211a',gScene); piece([84,105,0],44,'#2b211a',gScene); piece([126,-21,0],44,'#ecdcc0',gScene);
+  piece([-126,-105,0],44,'#ecdcc0',gScene);
+  var pawnEl=piece(PAWN,46,'#2b211a',gScene);
+
+  // overhead camera on a stand
+  var OV=FR.over.o, pole=[-250,190,-TH];
+  el('polyline',{points:pts([pole,[pole[0],pole[1],520],[0,pole[1],520],[0,0,520],[0,0,495]]),fill:'none',stroke:'#7d776c','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},gScene);
+  function camBox(o,z,par,sc){
+    var q=P(o), dz=P(add(o,mul(z,30)));
+    var ang=Math.atan2(dz[1]-q[1],dz[0]-q[0])*180/Math.PI;
+    var g=el('g',{transform:'translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') rotate('+ang.toFixed(1)+') scale('+(sc||1)+')'},par);
+    el('rect',{x:-16,y:-11,width:24,height:22,rx:3,fill:'#2a2824'},g);
+    el('rect',{x:8,y:-6,width:7,height:12,rx:1.5,fill:'#3d3a35'},g);
+    el('circle',{cx:15,cy:0,r:3.2,fill:'#6aa0d8'},g);
+    return g;
+  }
+  // faint view cones for the fixed cameras
+  [[-HALF,-HALF],[HALF,HALF]].forEach(function(q){el('line',{x1:P(OV)[0],y1:P(OV)[1],x2:P([q[0],q[1],0])[0],y2:P([q[0],q[1],0])[1],stroke:'rgba(27,26,23,.12)','stroke-width':1,'stroke-dasharray':'2 4'},gScene);});
+  var SC=FR.side.o;
+  [[-HALF,-HALF],[HALF,-HALF]].forEach(function(q){el('line',{x1:P(SC)[0],y1:P(SC)[1],x2:P([q[0],q[1],0])[0],y2:P([q[0],q[1],0])[1],stroke:'rgba(27,26,23,.12)','stroke-width':1,'stroke-dasharray':'2 4'},gScene);});
+  camBox(OV,[0,0,-1],gScene);
+  // side camera tripod
+  var tf=P([SC[0],SC[1],SC[2]-14]);
+  [[-40,-30],[30,-10],[0,40]].forEach(function(o){var f=P([SC[0]+o[0],SC[1]+o[1],-TH]);el('line',{x1:tf[0],y1:tf[1],x2:f[0],y2:f[1],stroke:'#7d776c','stroke-width':2,'stroke-linecap':'round'},gScene);});
+  camBox(SC,sideZ,gScene);
+
+  // the arm: recomputed by 2-link IK for a given tool point
+  function ik(tip){
+    var wp=[tip[0],tip[1],tip[2]+GRIP_LEN];
+    var du=wp[0]-SHOULDER[0], dw=wp[2]-SHOULDER[2], d=Math.hypot(du,dw);
+    var a=d/2, h=Math.sqrt(Math.max(0,L1*L1-a*a));
+    var mu=SHOULDER[0]+du/2, mw=SHOULDER[2]+dw/2, px=-dw/d, pw=du/d;
+    if(pw<0){px=-px;pw=-pw;}
+    return {wp:wp, el:[mu+h*px,tip[1],mw+h*pw]};
+  }
+  var tipTrue=null, tipBelief=null, armMode='closed';
+  function drawArm(tip, ghost){
+    while(gArm.firstChild) gArm.removeChild(gArm.firstChild);
+    var s=ik(tip), wp=s.wp, elb=s.el;
+    // base
+    var b0=P([BASE[0],BASE[1],-TH]), b1=P([BASE[0],BASE[1],40]);
+    el('rect',{x:b0[0]-26,y:b1[1],width:52,height:b0[1]-b1[1],rx:4,fill:'#e7dfd0',stroke:'#8b877d','stroke-width':1},gArm);
+    el('rect',{x:b0[0]-34,y:b0[1]-6,width:68,height:8,rx:2,fill:'#5c564c'},gArm);
+    var sh=P(SHOULDER);
+    el('line',{x1:b1[0],y1:b1[1],x2:sh[0],y2:sh[1],stroke:'#e7dfd0','stroke-width':30,'stroke-linecap':'round'},gArm);
+    function link(a,b){var p=P(a),q=P(b);
+      el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#8b877d','stroke-width':19,'stroke-linecap':'round'},gArm);
+      el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#efe8db','stroke-width':17,'stroke-linecap':'round'},gArm);}
+    link(SHOULDER,elb); link(elb,wp);
+    [SHOULDER,elb,wp].forEach(function(j){var q=P(j);el('circle',{cx:q[0],cy:q[1],r:6,fill:'#5c564c'},gArm);el('circle',{cx:q[0],cy:q[1],r:2,fill:'#efe8db'},gArm);});
+    // gripper (drawn larger than life): body, a fixed jaw carrying the wrist camera, a moving jaw
+    function gripper(t,par,ghostStyle){
+      var top=P([t[0],t[1],t[2]+GRIP_LEN-10]), bot=P([t[0],t[1],t[2]+58]), jt=P(t);
+      var o=ghostStyle?{fill:'rgba(250,248,243,.6)',stroke:'var(--fr-ink)','stroke-width':1.3,'stroke-dasharray':'3 2.5'}:{fill:'#3a3631'};
+      el('rect',Object.assign({x:top[0]-19,y:top[1],width:38,height:bot[1]-top[1],rx:4},o),par);
+      var jo=ghostStyle?{fill:'rgba(250,248,243,.6)',stroke:'var(--fr-ink)','stroke-width':1.3,'stroke-dasharray':'3 2.5'}:{fill:'#2a2824'};
+      el('path',Object.assign({d:'M'+(bot[0]+6)+' '+bot[1]+' L'+(bot[0]+16)+' '+bot[1]+' L'+(jt[0]+12)+' '+jt[1]+' L'+(jt[0]+5)+' '+jt[1]+' Z'},jo),par);
+      el('path',Object.assign({d:'M'+(bot[0]-6)+' '+bot[1]+' L'+(bot[0]-16)+' '+bot[1]+' L'+(jt[0]-12)+' '+jt[1]+' L'+(jt[0]-5)+' '+jt[1]+' Z'},jo),par);
+      return jt;
+    }
+    var jt=gripper(tip,gArm,false);
+    FR.grip.o=tip.slice();
+    FR.wcam.o=[tip[0]+34,tip[1],tip[2]+70];
+    camBox(FR.wcam.o,wcZ,gArm,1.15);
+    if(ghost){
+      var g=gripper(ghost,gArm,true);
+      // error arrow from belief to truth
+      el('line',{x1:g[0],y1:g[1]+8,x2:jt[0],y2:jt[1]+8,stroke:'var(--fr-err)','stroke-width':2},gArm);
+      el('circle',{cx:jt[0],cy:jt[1]+8,r:2.6,fill:'var(--fr-err)'},gArm);
+      var lx=P([-250,190,0])[0]-12, ly=Math.min(g[1],jt[1])-92;
+      el('line',{x1:lx+6,y1:ly+10,x2:Math.min(g[0],jt[0])-22,y2:ly+10+30,stroke:'var(--fr-faint)','stroke-width':1},gArm);
+      tx(gArm,lx,ly,'dashed: where the arm’s model',{'font-size':11.5,'text-anchor':'end',fill:'var(--fr-soft)'});
+      tx(gArm,lx,ly+14,'thinks the jaws are',{'font-size':11.5,'text-anchor':'end',fill:'var(--fr-soft)'});
+      tx(gArm,lx,ly+28,'5–20 mm off',{'font-size':11.5,'text-anchor':'end',fill:'var(--fr-err)'});
+    }
+  }
+
+  // frame axes
+  var frameG={};
+  function drawFrames(){
+    while(gFrames.firstChild) gFrames.removeChild(gFrames.firstChild);
+    Object.keys(FR).forEach(function(k){
+      var f=FR[k], o=P(f.o), g=el('g',{'data-f':k},gFrames); frameG[k]=g;
+      el('circle',{'class':'fr-ring',cx:o[0],cy:o[1],r:15,fill:'rgba(154,91,46,.0)',stroke:'none'},g);
+      ['--fr-ax-x','--fr-ax-y','--fr-ax-z'].forEach(function(cv,i){
+        var e=P(add(f.o,mul(f.ax[i],38)));
+        var dx=e[0]-o[0], dy=e[1]-o[1], l=Math.hypot(dx,dy);
+        if(l<4){ // axis pointing into the page: draw a dot
+          el('circle',{cx:o[0],cy:o[1],r:3,fill:'none',stroke:'var('+cv+')','stroke-width':1.6},g); return; }
+        el('line',{x1:o[0],y1:o[1],x2:e[0],y2:e[1],stroke:'var('+cv+')','stroke-width':1.8,'stroke-linecap':'round'},g);
+        var ux=dx/l, uy=dy/l;
+        el('path',{d:'M'+e[0]+' '+e[1]+' L'+(e[0]-6*ux-3*uy)+' '+(e[1]-6*uy+3*ux)+' L'+(e[0]-6*ux+3*uy)+' '+(e[1]-6*uy-3*ux)+' Z',fill:'var('+cv+')'},g);
+      });
+      el('circle',{cx:o[0],cy:o[1],r:2.6,fill:'var(--fr-ink)'},g);
+      var t=tx(g,o[0]+f.lab[0],o[1]+f.lab[1],f.name,{'font-size':12,fill:'var(--fr-soft)','class':'fr-flab','text-anchor':f.lab[2]||'start'});
+      t.setAttribute('paint-order','stroke');t.setAttribute('stroke','var(--fr-paper)');t.setAttribute('stroke-width',3.5);t.setAttribute('stroke-linejoin','round');
+    });
+  }
+
+  // connectors in the drawing for a highlighted transform
+  function drawLinks(keys, colour, dashed, through){
+    var o1=P(FR[keys[0]].o), o2=P(FR[keys[1]].o);
+    var d;
+    if(through){ // the arm's kinematic chain
+      var s=ik(FR.grip.o);
+      d='M'+[P(BASE),P(SHOULDER),P(s.el),P(s.wp),o2].map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L');
+    } else d='M'+o1[0]+' '+o1[1]+' L'+o2[0]+' '+o2[1];
+    el('path',{d:d,fill:'none',stroke:'var(--fr-paper)','stroke-width':6,'stroke-linejoin':'round',opacity:.9},gLinks);
+    el('path',{d:d,fill:'none',stroke:colour,'stroke-width':2.6,'stroke-dasharray':dashed?'6 4':null,'stroke-linejoin':'round','stroke-linecap':'round'},gLinks);
+  }
+  function drawRays(on){
+    while(gRays.firstChild) gRays.removeChild(gRays.firstChild);
+    if(!on) return;
+    var w=P(FR.wcam.o);
+    CORN.forEach(function(p){var q=P(p);
+      el('line',{x1:w[0],y1:w[1],x2:q[0],y2:q[1],stroke:'var(--fr-meas)','stroke-width':1,'stroke-opacity':.55},gRays);
+      el('circle',{cx:q[0],cy:q[1],r:2.6,fill:'var(--cv-corner,#2ecc71)',stroke:'#fff','stroke-width':.8},gRays);
+    });
+  }
+
+  /* ---------- the transform graph ---------- */
+  var NODES={
+    over:{x:58,y:50,l:'Overhead cam'}, board:{x:210,y:50,l:'Board'}, side:{x:362,y:50,l:'Side cam'},
+    base:{x:62,y:178,l:'Base'}, wcam:{x:358,y:178,l:'Wrist cam'}, grip:{x:210,y:296,l:'Gripper'}
+  };
+  var EDGES=[
+    {id:'ob', a:'over', b:'board', kind:'cal', lab:'PnP, once', lp:[0,-20]},
+    {id:'sb', a:'side', b:'board', kind:'cal', lab:'PnP, once', lp:[0,-20]},
+    {id:'bb', a:'base', b:'board', kind:'cal', lab:'taught once', lp:[-40,-2]},
+    {id:'fk', a:'base', b:'grip', kind:'fk', lab:'kinematics', lab2:'5–20 mm off', lp:[-44,4]},
+    {id:'pnp', a:'board', b:'wcam', kind:'meas', lab:'PnP, every look', lp:[44,-4]},
+    {id:'he', a:'wcam', b:'grip', kind:'cal', lab:'hand-eye, fixed', lab2:'7.4 px rms', lp:[44,6]}
+  ];
+  var KIND={cal:{c:'var(--fr-cal)',dash:null,w:1.6}, fk:{c:'var(--fr-belief)',dash:'6 5',w:2.2}, meas:{c:'var(--fr-meas)',dash:null,w:2.6}};
+  var PATH={closed:['pnp','he'], open:['bb','fk']};
+  var MODE_TXT={
+    closed:{m:'T(board←gripper) = T(board←wrist&nbsp;cam) · T(wrist&nbsp;cam←gripper)'},
+    open:{m:'T(board←gripper) = T(board←base) · FK(θ)'}
+  };
+  var gE=el('g',{},graph), gN=el('g',{},graph);
+  var edgeEls={};
+  function nodeBox(k){var n=NODES[k];return {x:n.x-50,y:n.y-16,w:100,h:32};}
+  EDGES.forEach(function(e){
+    var A=NODES[e.a], B=NODES[e.b], K2=KIND[e.kind];
+    var dx=B.x-A.x, dy=B.y-A.y, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+    // clip to the node pills
+    function clip(n,dirx,diry){var tx_=Math.abs(dirx)>1e-6?54/Math.abs(dirx):1e9, ty_=Math.abs(diry)>1e-6?20/Math.abs(diry):1e9;return Math.min(tx_,ty_);}
+    var s0=clip(A,ux,uy), s1=clip(B,ux,uy);
+    var x1=A.x+ux*s0, y1=A.y+uy*s0, x2=B.x-ux*s1, y2=B.y-uy*s1;
+    var g=el('g',{'class':'fr-edge',tabindex:0,role:'button','aria-label':NODES[e.a].l+' to '+NODES[e.b].l+': '+e.lab},gE);
+    var halo=el('line',{'class':'fr-halo',x1:x1,y1:y1,x2:x2,y2:y2,stroke:'transparent','stroke-width':12,'stroke-linecap':'round'},g);
+    var ln=el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:K2.c,'stroke-width':K2.w,'stroke-dasharray':K2.dash,'stroke-linecap':'round'},g);
+    el('path',{d:'M'+x2+' '+y2+' L'+(x2-8*ux-4*uy)+' '+(y2-8*uy+4*ux)+' L'+(x2-8*ux+4*uy)+' '+(y2-8*uy-4*ux)+' Z',fill:K2.c},g);
+    el('line',{'class':'fr-hit',x1:x1,y1:y1,x2:x2,y2:y2},g);
+    var mx=(x1+x2)/2+e.lp[0], my=(y1+y2)/2+e.lp[1];
+    var anchor=e.lp[0]<-8?'end':(e.lp[0]>8?'start':'middle');
+    var t1=tx(g,mx,my,e.lab,{'font-size':12,fill:e.kind==='meas'?'var(--fr-meas)':'var(--fr-soft)','text-anchor':anchor});
+    if(e.lab2) tx(g,mx,my+15,e.lab2,{'font-size':12,fill:e.kind==='fk'?'var(--fr-err)':'var(--fr-faint,#8b877d)','text-anchor':anchor});
+    edgeEls[e.id]={g:g,ln:ln,halo:halo,e:e};
+    function on(){hover(e.id);} function off(){hover(null);}
+    g.addEventListener('mouseenter',on); g.addEventListener('focus',on);
+    g.addEventListener('mouseleave',off); g.addEventListener('blur',off);
+    g.addEventListener('click',on);
+    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){on();ev.preventDefault();}});
+  });
+  var nodeEls={};
+  Object.keys(NODES).forEach(function(k){
+    var n=NODES[k], b=nodeBox(k), g=el('g',{},gN);
+    var r=el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:16,fill:'var(--fr-paper)',stroke:'var(--fr-ink)','stroke-width':1},g);
+    tx(g,n.x,n.y+4.5,n.l,{'text-anchor':'middle','font-size':13,fill:'var(--fr-ink)'});
+    nodeEls[k]=r;
+  });
+
+  var hoverId=null;
+  function paint(){
+    var path=PATH[armMode], hl=hoverId?[hoverId]:path;
+    Object.keys(edgeEls).forEach(function(id){
+      var E=edgeEls[id], inPath=path.indexOf(id)>=0, isH=id===hoverId;
+      E.g.style.opacity=(hoverId? (isH?1:.3) : (inPath?1:(id==='fk'?.85:.55)));
+      var base=KIND[E.e.kind].w;
+      E.ln.setAttribute('stroke-width',(isH||(!hoverId&&inPath))?base+1.4:base);
+    });
+    var hot={};
+    if(hoverId){hot[edgeEls[hoverId].e.a]=1;hot[edgeEls[hoverId].e.b]=1;}
+    else {path.forEach(function(id){hot[edgeEls[id].e.a]=1;hot[edgeEls[id].e.b]=1;});}
+    Object.keys(nodeEls).forEach(function(k){nodeEls[k].setAttribute('stroke-width',hot[k]?2:1);nodeEls[k].setAttribute('fill',hot[k]?'var(--fr-wood-soft)':'var(--fr-paper)');});
+    // drawing
+    while(gLinks.firstChild) gLinks.removeChild(gLinks.firstChild);
+    hl.forEach(function(id){var e=edgeEls[id].e, K2=KIND[e.kind];drawLinks([e.a,e.b],K2.c,!!K2.dash,id==='fk');});
+    drawRays(hoverId?hoverId==='pnp':armMode==='closed');
+    Object.keys(frameG).forEach(function(k){
+      var ring=frameG[k].querySelector('.fr-ring'), lab=frameG[k].querySelector('.fr-flab');
+      ring.setAttribute('fill',hot[k]?'rgba(154,91,46,.16)':'rgba(154,91,46,0)');
+      lab.setAttribute('fill',hot[k]?'var(--fr-ink)':'var(--fr-soft)');
+    });
+    mathOut.innerHTML=MODE_TXT[armMode].m;
+  }
+  function hover(id){hoverId=id;paint();}
+
+  // gripper pose: closed loop puts it over the pawn; open loop lands it off, belief dashed over the pawn
+  var OVER=[PAWN[0],PAWN[1],HOVER], OFF=[PAWN[0]+20,PAWN[1],HOVER-10]; // 20 mm sideways, 10 mm low: illustrative, inside the 5-20 mm range
+  var cur=OVER.slice(), anim=0;
+  function setTip(t, ghost){drawArm(t,ghost);drawFrames();paint();}
+  function mode(m){
+    if(m===armMode) return; armMode=m;
+    var bs=root.querySelectorAll('.fr-modes button');
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed',bs[i].dataset.m===m?'true':'false');
+    var from=cur.slice(), to=m==='open'?OFF:OVER, ghost=m==='open'?OVER:null;
+    cancelAnimationFrame(anim);
+    if(reduce){cur=to.slice();setTip(cur,ghost);return;}
+    var t0=performance.now(), D=800;
+    (function f(now){
+      if(!root.isConnected) return;
+      var k=smoother(Math.min(1,(now-t0)/D));
+      cur=[from[0]+(to[0]-from[0])*k,from[1],from[2]+(to[2]-from[2])*k];
+      setTip(cur, m==='open'&&k>0.15?OVER:null);
+      if(k<1) anim=requestAnimationFrame(f);
+    })(t0);
+  }
+  root.querySelector('.fr-modes').addEventListener('click',function(e){var b=e.target.closest('button');if(b)mode(b.dataset.m);});
+  setTip(cur,null);
+
+  // fit the drawing's viewBox to its contents
+  var vbW=500;
+  try{var bb=rig.getBBox();vbW=bb.width+12;rig.setAttribute('viewBox',(bb.x-6)+' '+(bb.y-6)+' '+(bb.width+12)+' '+(bb.height+12));}
+  catch(e){rig.setAttribute('viewBox','0 0 500 460');}
+  // keep the drawing's labels readable when it is drawn small (phones)
+  var labScale=1;
+  function sizeLabels(){
+    var w=rig.getBoundingClientRect().width; if(!w) return;
+    labScale=Math.max(1,Math.min(1.7,(vbW/w)*0.95));
+    var ts=rig.querySelectorAll('text');
+    for(var i=0;i<ts.length;i++){var f=ts[i].getAttribute('data-fs')||ts[i].getAttribute('font-size');ts[i].setAttribute('data-fs',f);ts[i].setAttribute('font-size',(f*labScale).toFixed(1));}
+  }
+  var _paint=paint; paint=function(){_paint();sizeLabels();};
+  sizeLabels();
+  if(window.ResizeObserver) new ResizeObserver(sizeLabels).observe(rig);
+})();
+</script>

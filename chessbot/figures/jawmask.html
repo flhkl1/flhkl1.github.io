@@ -1,0 +1,216 @@
+<style>
+#fig-jawmask{
+  --jm-paper:var(--paper,#faf8f3); --jm-ink:var(--ink,#1b1a17); --jm-soft:var(--soft,#55524b);
+  --jm-faint:var(--faint,#8b877d); --jm-rule:var(--rule,#e4dfd3); --jm-wood:var(--wood,#9a5b2e);
+  --jm-wood-soft:var(--wood-soft,#f1e7da); --jm-sim:var(--c-sim,#6b5ca5); --jm-ok:var(--c-ok,#2e9e5b);
+  --jm-meas:var(--c-measured,#2a78b8);
+  --jm-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --jm-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-jawmask .jm-h{font-family:var(--jm-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--jm-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--jm-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#fig-jawmask .jm-chip{font:11px/1.6 var(--jm-sans);letter-spacing:.02em;text-transform:none;color:var(--jm-sim);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+#fig-jawmask .jm-chip.jm-real{color:var(--jm-ok)}
+#fig-jawmask .jm-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#fig-jawmask .jm-strip img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:3px;background:#222}
+#fig-jawmask .jm-lead{font-family:var(--jm-sans);font-size:14px;line-height:1.55;color:var(--jm-soft);margin:12px 0 0;max-width:820px}
+#fig-jawmask .jm-lead b{font-weight:600;color:var(--jm-ink)}
+#fig-jawmask .jm-math{font-family:var(--jm-mono);font-size:12.5px;color:var(--jm-ink);white-space:nowrap}
+#fig-jawmask .jm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 22px;margin-top:30px;align-items:start}
+#fig-jawmask .jm-panel h4{font-family:var(--jm-sans);font-weight:400;font-size:13.5px;color:var(--jm-ink);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+#fig-jawmask .jm-panel h4 .jm-k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--jm-ink);font-size:11.5px;flex:none}
+#fig-jawmask .jm-cv{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#1b1a17}
+#fig-jawmask .jm-cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fig-jawmask .jm-cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fig-jawmask .jm-mad{cursor:crosshair;outline:none}
+#fig-jawmask .jm-mad:focus-visible{box-shadow:0 0 0 2px var(--jm-paper),0 0 0 4px var(--jm-wood)}
+#fig-jawmask .jm-note{font-family:var(--jm-sans);font-size:12.5px;line-height:1.5;color:var(--jm-soft);margin:8px 0 0}
+#fig-jawmask .jm-bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-family:var(--jm-sans);font-size:11.5px;color:var(--jm-faint);margin-top:8px}
+#fig-jawmask .jm-bar canvas{width:100%;height:10px;border-radius:2px;display:block}
+#fig-jawmask .jm-barw{position:relative}
+#fig-jawmask .jm-tick{position:absolute;top:-4px;width:2px;height:18px;background:var(--jm-wood);transform:translateX(-1px);transition:left .15s}
+#fig-jawmask .jm-slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-family:var(--jm-sans);font-size:12.5px;color:var(--jm-soft);margin-top:10px}
+#fig-jawmask .jm-slider label{grid-column:1/-1;color:var(--jm-ink);font-size:13px}
+#fig-jawmask .jm-slider output{font-family:var(--jm-mono);font-size:13px;color:var(--jm-ink);min-width:3.2em;text-align:right}
+#fig-jawmask input[type=range]{width:100%;accent-color:var(--jm-wood);margin:0}
+#fig-jawmask input:focus-visible{outline:2px solid var(--jm-wood);outline-offset:2px}
+#fig-jawmask .jm-probe{margin-top:30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px}
+#fig-jawmask .jm-probe svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-jawmask .jm-pl{font-family:var(--jm-sans);font-size:13px;color:var(--jm-ink);margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+#fig-jawmask .jm-pl span:last-child{font-family:var(--jm-mono);font-size:12.5px;color:var(--jm-soft)}
+#fig-jawmask .jm-sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+#fig-jawmask .jm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:860px){#fig-jawmask .jm-row{grid-template-columns:minmax(0,1fr)}#fig-jawmask .jm-strip{grid-template-columns:repeat(4,minmax(0,1fr))}#fig-jawmask .jm-probe{grid-template-columns:minmax(0,1fr)}}
+</style>
+<figure class="cv wide" id="fig-jawmask">
+  <section aria-label="Frames of one wrist-camera run">
+    <h3 class="jm-h"><span>One wrist run: 53 frames, 8 shown</span><span class="jm-chip jm-real">real frames, 21 Nov</span></h3>
+    <div class="jm-strip"></div>
+    <p class="jm-lead"><span class="jm-math">MAD(x) = median<sub>t</sub> | I<sub>t</sub>(x) &minus; median<sub>t</sub> I<sub>t</sub>(x) |</span></p>
+  </section>
+
+  <div class="jm-probe" aria-label="Two pixels over time">
+    <div><p class="jm-pl"><span><i class="jm-sw" style="background:var(--jm-wood)"></i>a jaw pixel</span><span class="jm-va"></span></p><svg class="jm-sa" viewBox="0 0 460 120" role="img" aria-label="Brightness of a jaw pixel over 53 frames"></svg></div>
+    <div><p class="jm-pl"><span><i class="jm-sw" style="background:var(--jm-meas)"></i>a scene pixel <small style="color:var(--jm-faint)">(click map)</small></span><span class="jm-vb"></span></p><svg class="jm-sb" viewBox="0 0 460 120" role="img" aria-label="Brightness of a scene pixel over 53 frames"></svg></div>
+  </div>
+
+  <div class="jm-row">
+    <div class="jm-panel">
+      <h4><span class="jm-k">1</span>MAD of every pixel</h4>
+      <div class="jm-cv jm-mad" tabindex="0" role="img" aria-label="Heatmap of per-pixel median absolute deviation; the jaws are the dark wedge at the bottom. Click to probe a pixel."><canvas class="jm-c1" width="640" height="360"></canvas><svg class="jm-o1" viewBox="0 0 640 360" aria-hidden="true"></svg></div>
+      <div class="jm-bar" aria-hidden="true"><span>still</span><div class="jm-barw"><canvas class="jm-leg" width="240" height="10"></canvas><i class="jm-tick"></i></div><span>changing</span></div>
+    </div>
+    <div class="jm-panel">
+      <h4><span class="jm-k">2</span>Threshold, then clean up</h4>
+      <div class="jm-cv"><canvas class="jm-c2" width="640" height="360" role="img" aria-label="Mask: pixels under the threshold, and the cleaned jaw mask"></canvas><svg class="jm-o2" viewBox="0 0 640 360" aria-hidden="true"></svg></div>
+      <div class="jm-slider">
+        <label for="jm-thr">Jaw if MAD below</label>
+        <span>4</span><input id="jm-thr" type="range" min="4" max="40" step="1" value="18"><output for="jm-thr" class="jm-out">18</output>
+      </div>
+    </div>
+    <div class="jm-panel">
+      <h4><span class="jm-k">3</span>Pasted on a render <span class="jm-chip" style="font-size:10.5px;margin-left:auto">render: illustration</span></h4>
+      <div class="jm-cv"><canvas class="jm-c3" width="640" height="360" role="img" aria-label="The cut-out real jaws pasted over a synthetic render of the board"></canvas></div>
+    </div>
+  </div>
+  <p class="jm-sr" aria-live="polite"></p>
+  <figcaption>Only the jaws never change: low MAD over 53 frames finds them. Corner F1: 0.95.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-jawmask'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  var W=640,H=360, GW=48, GH=27, NF=53;
+  var FR=[0,7,14,22,29,37,44,52];
+
+  // filmstrip
+  var strip=q('.jm-strip');
+  FR.forEach(function(f,k){var im=document.createElement('img');im.src='media/jawmask_f'+k+'.jpg';im.alt='Wrist frame '+(f+1)+' of 53: the board and desk move, the grey jaws at the bottom stay put';im.width=320;im.height=180;im.loading='lazy';strip.appendChild(im);});
+
+  // colour ramp for MAD: still = ink, changing = paper
+  var STOPS=[[0,[27,26,23]],[0.18,[74,52,36]],[0.4,[154,91,46]],[0.7,[214,176,130]],[1,[246,241,230]]];
+  function ramp(t){t=Math.max(0,Math.min(1,t));for(var i=1;i<STOPS.length;i++){if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],u=(t-a[0])/(b[0]-a[0]);return [a[1][0]+(b[1][0]-a[1][0])*u,a[1][1]+(b[1][1]-a[1][1])*u,a[1][2]+(b[1][2]-a[1][2])*u];}}return STOPS[STOPS.length-1][1];}
+  var VMAX=60;
+  (function(){var c=q('.jm-leg'),x=c.getContext('2d'),d=x.createImageData(240,10);for(var i=0;i<240;i++){var col=ramp(i/239);for(var j=0;j<10;j++){var o=(j*240+i)*4;d.data[o]=col[0];d.data[o+1]=col[1];d.data[o+2]=col[2];d.data[o+3]=255;}}x.putImageData(d,0,0);})();
+
+  function load(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=rej;i.src=src;});}
+  function pixels(img,w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(img,0,0,w,h);return x.getImageData(0,0,w,h).data;}
+
+  var mad=null, frame=null, render=null, series=null, thr=18;
+  var c1=q('.jm-c1').getContext('2d'), c2=q('.jm-c2').getContext('2d'), c3=q('.jm-c3').getContext('2d');
+  var inp=q('#jm-thr'), out=q('.jm-out'), tick=q('.jm-tick'), sr=q('.jm-sr');
+
+  // separable box min / max (erode / dilate) on a 0/1 Uint8Array
+  function box(src,r,isMax){
+    var tmp=new Uint8Array(W*H), dst=new Uint8Array(W*H), x,y,k,v;
+    for(y=0;y<H;y++)for(x=0;x<W;x++){v=isMax?0:1;for(k=-r;k<=r;k++){var xx=x+k;var s=(xx<0||xx>=W)?(isMax?0:1):src[y*W+xx];if(isMax){if(s){v=1;break;}}else if(!s){v=0;break;}}tmp[y*W+x]=v;}
+    for(y=0;y<H;y++)for(x=0;x<W;x++){v=isMax?0:1;for(k=-r;k<=r;k++){var yy=y+k;var s2=(yy<0||yy>=H)?(isMax?0:1):tmp[yy*W+x];if(isMax){if(s2){v=1;break;}}else if(!s2){v=0;break;}}dst[y*W+x]=v;}
+    return dst;
+  }
+  function clean(raw){
+    var m=new Uint8Array(raw), top=Math.floor(0.35*H), i;
+    for(i=0;i<top*W;i++) m[i]=0;
+    m=box(box(m,3,false),3,true);   // open 7 x 7
+    m=box(box(m,4,true),4,false);   // close 9 x 9
+    var lab=new Int32Array(W*H), keep=new Uint8Array(W*H), stack=new Int32Array(W*H), n=0;
+    for(i=0;i<W*H;i++){
+      if(!m[i]||lab[i]) continue;
+      n++; var sp=0, area=0, maxy=0, members=[]; stack[sp++]=i; lab[i]=n;
+      while(sp){var p=stack[--sp];members.push(p);area++;var y=(p/W)|0,x=p-y*W;if(y>maxy)maxy=y;
+        if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=n;stack[sp++]=p-1;}
+        if(x<W-1&&m[p+1]&&!lab[p+1]){lab[p+1]=n;stack[sp++]=p+1;}
+        if(y>0&&m[p-W]&&!lab[p-W]){lab[p-W]=n;stack[sp++]=p-W;}
+        if(y<H-1&&m[p+W]&&!lab[p+W]){lab[p+W]=n;stack[sp++]=p+W;}}
+      if(maxy>=H-2&&area>0.004*W*H) for(var k=0;k<members.length;k++) keep[members[k]]=1;
+    }
+    return keep;
+  }
+  function drawMad(){
+    var d=c1.createImageData(W,H);
+    for(var i=0;i<W*H;i++){var col=ramp(mad[i]/VMAX);d.data[4*i]=col[0];d.data[4*i+1]=col[1];d.data[4*i+2]=col[2];d.data[4*i+3]=255;}
+    c1.putImageData(d,0,0);
+  }
+  var pending=false;
+  function update(){
+    if(pending) return; pending=true;
+    requestAnimationFrame(function(){
+      pending=false; if(!mad) return;
+      thr=+inp.value; out.value=thr; out.textContent=thr; tick.style.left=(Math.min(1,thr/VMAX)*100)+'%';
+      inp.setAttribute('aria-valuetext','MAD below '+thr+' grey levels');
+      var raw=new Uint8Array(W*H), i;
+      for(i=0;i<W*H;i++) raw[i]=mad[i]<thr?1:0;
+      var keep=clean(raw), nk=0;
+      // panel 2: dark ground, raw in light tan, kept in wood
+      var d=c2.createImageData(W,H);
+      for(i=0;i<W*H;i++){var o=4*i;
+        if(keep[i]){d.data[o]=154;d.data[o+1]=91;d.data[o+2]=46;nk++;}
+        else if(raw[i]){d.data[o]=201;d.data[o+1]=162;d.data[o+2]=122;}
+        else{d.data[o]=36;d.data[o+1]=34;d.data[o+2]=31;}
+        d.data[o+3]=255;}
+      c2.putImageData(d,0,0);
+      // panel 3: render, then real frame where kept (soft edge: 3x3 average of the mask)
+      var e=c3.createImageData(W,H);
+      for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+        var p=y*W+x, a=0, c=0;
+        for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W){a+=keep[yy*W+xx];c++;}}
+        a/=c; var o4=4*p;
+        for(var ch=0;ch<3;ch++) e.data[o4+ch]=render[o4+ch]*(1-a)+frame[o4+ch]*a;
+        e.data[o4+3]=255;}
+      c3.putImageData(e,0,0);
+      sr.textContent='Threshold '+thr+': '+(100*nk/(W*H)).toFixed(1)+' percent of the frame kept as jaw.';
+    });
+  }
+  inp.addEventListener('input',update);
+
+  // per-pixel time series
+  var probes=[{i:24,j:19,col:'#9a5b2e',svg:q('.jm-sa'),val:q('.jm-va')},{i:12,j:10,col:'#2a78b8',svg:q('.jm-sb'),val:q('.jm-vb')}];
+  (function(){
+    var T={'font-family':'-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif','font-size':24,'paint-order':'stroke','stroke-linejoin':'round','stroke-width':5};
+    function t(svg,x,y,s,a){var e=el('text',Object.assign({x:x,y:y},T,a),svg);e.textContent=s;}
+    t(q('.jm-o1'),500,300,'jaws: still',{fill:'#1b1a17',stroke:'rgba(246,241,230,.85)'});
+    t(q('.jm-o1'),24,40,'scene: changing',{fill:'#55524b',stroke:'rgba(246,241,230,.85)'});
+    t(q('.jm-o2'),490,300,'kept: jaws',{fill:'#e9c9a3',stroke:'rgba(36,34,31,.9)'});
+    t(q('.jm-o2'),24,40,'still, but dropped',{fill:'#c9a27a',stroke:'rgba(36,34,31,.9)'});
+  })();
+  var o1=q('.jm-o1'), marks=probes.map(function(p){var g=el('g',{},o1);el('circle',{r:12,fill:'none',stroke:'#1b1a17','stroke-width':5,'stroke-opacity':.55},g);el('circle',{r:12,fill:'none',stroke:p.col,'stroke-width':3},g);el('circle',{r:2.5,fill:p.col},g);return g;});
+  function cell(i,j){ // returns 53 x [r,g,b]
+    var out=[];for(var k=0;k<NF;k++){var r=Math.floor(k/8),c=k%8;var x=c*GW+j,y=r*GH+i,o=4*(y*GW*8+x);out.push([series[o],series[o+1],series[o+2]]);}return out;}
+  function median(a){var b=a.slice().sort(function(x,y){return x-y;});var n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2;}
+  function drawProbe(p){
+    var v=cell(p.i,p.j), best=null;
+    for(var ch=0;ch<3;ch++){var s=v.map(function(c){return c[ch];}),m=median(s),dev=median(s.map(function(x){return Math.abs(x-m);}));if(!best||dev>best.dev)best={s:s,m:m,dev:dev};}
+    var sv=p.svg; while(sv.firstChild) sv.removeChild(sv.firstChild);
+    var L=34,R=452,T=8,B=100, X=function(k){return L+(R-L)*k/(NF-1);}, Y=function(v){return B-(B-T)*v/255;};
+    el('rect',{x:L,y:Y(Math.min(255,best.m+best.dev)),width:R-L,height:Math.max(1,Y(Math.max(0,best.m-best.dev))-Y(Math.min(255,best.m+best.dev))),fill:p.col,'fill-opacity':.13},sv);
+    el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#e4dfd3','stroke-width':1},sv);
+    el('line',{x1:L,x2:L,y1:T,y2:B,stroke:'#e4dfd3','stroke-width':1},sv);
+    [0,128,255].forEach(function(t){var tx=el('text',{x:L-6,y:Y(t)+4,'text-anchor':'end','font-size':11,fill:'#8b877d','font-family':'-apple-system,Helvetica,Arial,sans-serif'},sv);tx.textContent=t;});
+    var tx=el('text',{x:R,y:B+16,'text-anchor':'end','font-size':11,fill:'#8b877d','font-family':'-apple-system,Helvetica,Arial,sans-serif'},sv);tx.textContent='frame 1 → 53';
+    el('line',{x1:L,x2:R,y1:Y(best.m),y2:Y(best.m),stroke:p.col,'stroke-width':1.2,'stroke-dasharray':'4 3'},sv);
+    var d='';best.s.forEach(function(v,k){d+=(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1);});
+    el('path',{d:d,fill:'none',stroke:p.col,'stroke-width':1,'stroke-opacity':.45},sv);
+    best.s.forEach(function(v,k){el('circle',{cx:X(k),cy:Y(v),r:2.4,fill:p.col},sv);});
+    p.val.textContent='MAD '+best.dev.toFixed(0)+' grey levels';
+    var g=marks[probes.indexOf(p)], cx=(p.j+0.5)*W/GW, cy=(p.i+0.5)*H/GH; g.setAttribute('transform','translate('+cx.toFixed(1)+' '+cy.toFixed(1)+')');
+  }
+  var madBox=q('.jm-mad');
+  function pick(clientX,clientY){
+    var r=madBox.getBoundingClientRect(), j=Math.floor((clientX-r.left)/r.width*GW), i=Math.floor((clientY-r.top)/r.height*GH);
+    if(i<0||j<0||i>=GH||j>=GW) return; probes[1].i=i; probes[1].j=j; drawProbe(probes[1]);
+  }
+  madBox.addEventListener('click',function(e){if(series)pick(e.clientX,e.clientY);});
+  madBox.addEventListener('keydown',function(e){
+    if(!series) return; var p=probes[1], k=e.key;
+    if(k==='ArrowLeft')p.j=Math.max(0,p.j-1);else if(k==='ArrowRight')p.j=Math.min(GW-1,p.j+1);else if(k==='ArrowUp')p.i=Math.max(0,p.i-1);else if(k==='ArrowDown')p.i=Math.min(GH-1,p.i+1);else return;
+    e.preventDefault(); drawProbe(p);
+  });
+
+  Promise.all([load('media/jawmask_mad.png'),load('media/jawmask_frame.jpg'),load('media/synth_render.jpg'),load('media/jawmask_series.png')]).then(function(im){
+    var m=pixels(im[0],W,H); mad=new Float32Array(W*H); for(var i=0;i<W*H;i++) mad[i]=m[4*i];
+    frame=pixels(im[1],W,H); render=pixels(im[2],W,H);
+    series=pixels(im[3],GW*8,GH*7);
+    drawMad(); update(); probes.forEach(drawProbe);
+  }).catch(function(){sr.textContent='The images for this figure did not load.';});
+})();
+</script>

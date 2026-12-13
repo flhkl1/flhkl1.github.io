@@ -16,7 +16,7 @@
 #fig-wrist .fw-stage img.on{opacity:1}
 #fig-wrist .fw-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 #fig-wrist .fw-steps .fw-sep{color:var(--w-faint);font-family:var(--w-sans);font-size:12px}
-#fig-wrist .fw-note{font-family:var(--w-sans);font-size:13px;line-height:1.5;color:var(--w-soft);margin:10px 0 0;min-height:3em}
+#fig-wrist .fw-note{font-family:var(--w-sans);font-size:13px;line-height:1.5;color:var(--w-soft);margin:10px 0 0;min-height:1.5em}
 #fig-wrist .fw-note b{font-weight:600;color:var(--w-ink)}
 #fig-wrist .fw-sw{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;margin:0 2px}
 #fig-wrist button{font-family:var(--w-sans);font-size:13px;line-height:1.2;color:var(--w-ink);background:transparent;border:1px solid var(--w-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -46,6 +46,8 @@
 #fig-wrist .fw-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--w-sans);font-size:12px;color:var(--w-soft);margin-top:10px}
 #fig-wrist .fw-legend i{display:inline-block;vertical-align:middle;margin-right:5px}
 #fig-wrist .fw-nw{white-space:nowrap}
+#fig-wrist .fw-chip{font:11px/1.6 var(--w-sans);color:var(--c-sim,#6b5ca5);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+#fig-wrist .fw-chip.fw-real{color:var(--c-ok,#2e9e5b)}
 #fig-wrist .fw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:820px){#fig-wrist .fw-grid{grid-template-columns:minmax(0,1fr);gap:36px}}
 @media (max-width:420px){#fig-wrist .fw-sim{grid-template-columns:minmax(0,1fr)}#fig-wrist .fw-read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start}#fig-wrist .fw-prof{margin-top:0;max-width:200px;grid-row:1/3;grid-column:2}}
@@ -54,7 +56,7 @@
 <figure class="cv wide" id="fig-wrist">
   <div class="fw-grid">
     <section class="fw-a" aria-label="One look of the wrist camera">
-      <h3 class="fw-h"><span>One look</span><span class="fw-count">1 / 4</span></h3>
+      <h3 class="fw-h"><span>One look <span class="fw-count" style="margin-left:6px">1 / 4</span></span><span class="fw-chip fw-real">real frame</span></h3>
       <div class="fw-stage" tabindex="0" role="group" aria-roledescription="stepper" aria-label="Wrist camera frame, use left and right arrow keys to step">
         <img class="on" src="media/wrist_pipeline_a.jpg" alt="Undistorted frame from the wrist camera, looking down at the wooden board and pieces" width="589" height="331">
         <img src="media/wrist_pipeline_b.jpg" alt="Corner heatmap over the frame; each peak is an inner corner of the board" width="589" height="331" loading="lazy">
@@ -73,15 +75,10 @@
     </section>
 
     <section class="fw-b" aria-label="Open loop versus closed loop, illustration">
-      <h3 class="fw-h"><span>Open loop vs. closed loop</span><span>one 42&nbsp;mm square, top view</span></h3>
+      <h3 class="fw-h"><span>Open vs. closed loop</span><span class="fw-chip">illustration</span></h3>
       <div class="fw-sim">
         <div>
           <svg class="fw-plan" viewBox="-30 -30 60 60" role="img" aria-label="Top view of one square: piece base at the centre, dashed 2 millimetre tolerance circle, and the gripper's path"></svg>
-          <div class="fw-legend" aria-hidden="true">
-            <span><i class="fw-sw" style="background:var(--cv-base)"></i>piece base</span>
-            <span><i style="width:12px;height:12px;border:1px dashed var(--w-ink);border-radius:50%"></i>2&nbsp;mm</span>
-            <span><i style="width:12px;height:0;border-top:1.5px solid var(--w-wood)"></i>gripper path</span>
-          </div>
         </div>
         <div class="fw-read">
           <dl>
@@ -91,16 +88,15 @@
           </dl>
           <span class="fw-state">open loop</span>
           <div class="fw-prof">
-            <p class="fw-prof-l">side view, descent per look</p>
+            <p class="fw-prof-l">side view</p>
             <svg class="fw-side" viewBox="-30 -12 60 38" aria-hidden="true"></svg>
           </div>
         </div>
       </div>
       <div class="fw-ctl">
         <div class="fw-slider">
-          <label for="fw-ext">Elbow extension</label>
-          <small>illustrative: error grows with extension, 5&ndash;20&nbsp;mm</small>
-          <span>short</span><input id="fw-ext" type="range" min="0" max="100" value="70" aria-valuetext=""><span>long reach</span>
+          <label for="fw-ext">Elbow extension &rarr; open-loop error</label>
+                    <span>5&nbsp;mm</span><input id="fw-ext" type="range" min="0" max="100" value="70" aria-valuetext=""><span>20&nbsp;mm</span>
         </div>
         <div class="fw-btns">
           <button type="button" class="fw-look fill">Look</button>
@@ -111,7 +107,7 @@
       <p class="fw-sr" aria-live="polite"></p>
     </section>
   </div>
-  <figcaption>The arm doesn&rsquo;t know where its gripper is to within a centimetre; the board does. &ldquo;One look&rdquo; is a real frame from our wrist camera: corners, then the camera&rsquo;s pose against the board, then the piece in the same frame. The second panel is an illustration, with simulated noise, of what a few looks do to the open-loop error.</figcaption>
+  <figcaption>Blind, the arm misses by 5&ndash;20&nbsp;mm; each look at the board corrects it.</figcaption>
 </figure>
 <script>
 (function(){
@@ -126,10 +122,10 @@
   var stepBtns=root.querySelectorAll('.fw-steps button[data-s]');
   var note=q('.fw-note'), count=q('.fw-count'), stage=q('.fw-stage');
   var notes=[
-    '<b>Frame.</b> Undistorted frame from the wrist camera, held over a square.',
-    '<b>Corners.</b> The corner network&rsquo;s heatmap; each peak is one of the board&rsquo;s inner corners.',
-    '<b>Pose.</b> Accepted <span class="fw-nw">corners <i class="fw-sw" style="background:var(--cv-corner)"></i></span> fit to the board <span class="fw-nw">lattice <i class="fw-sw" style="background:var(--cv-lattice)"></i>;</span> PnP gives the camera&rsquo;s pose against the board, so where the gripper really is.',
-    '<b>Piece.</b> PiecePose finds each piece&rsquo;s <span class="fw-nw">base <i class="fw-sw" style="background:var(--cv-base)"></i></span> and <span class="fw-nw">top <i class="fw-sw" style="background:var(--cv-top)"></i>,</span> in the same board frame.'
+    'Wrist camera, over a square.',
+    'Heatmap peaks = inner board corners.',
+    '<span class="fw-nw">Corners <i class="fw-sw" style="background:var(--cv-corner)"></i></span> + <span class="fw-nw">lattice <i class="fw-sw" style="background:var(--cv-lattice)"></i></span> &rarr; PnP &rarr; camera pose.',
+    'Piece <span class="fw-nw">base <i class="fw-sw" style="background:var(--cv-base)"></i></span> and <span class="fw-nw">top <i class="fw-sw" style="background:var(--cv-top)"></i>,</span> same frame.'
   ];
   var cur=0;
   function show(i){
@@ -171,6 +167,8 @@
   var gV=el('line',{x1:0,y1:-4,x2:0,y2:4,stroke:'#1b1a17','stroke-width':1,'vector-effect':'non-scaling-stroke'},grip);
   var openLbl=el('text',{x:0,y:0,'text-anchor':'middle','font-size':2.6,fill:'#55524b','font-family':'system-ui,sans-serif'},plan);
   openLbl.textContent='open-loop landing';
+  var tolLbl=el('text',{x:2.4,y:-2.6,'font-size':2.6,fill:'#1b1a17','font-family':'system-ui,sans-serif'},plan); tolLbl.textContent='2 mm';
+  var pcLbl=el('text',{x:0,y:12.6,'text-anchor':'middle','font-size':2.6,fill:'#9a5b2e','font-family':'system-ui,sans-serif'},plan); pcLbl.textContent='pawn base';
 
   // side view
   var BOARD_Y=24;
@@ -287,5 +285,7 @@
   bReset.addEventListener('click',function(){stopRun();cancelAnimationFrame(anim);seed++;newRun(false);});
   ext.addEventListener('input',function(){stopRun();cancelAnimationFrame(anim);newRun(true);});
   newRun(false);
+  // default state: the loop already closed, so the trail from the open-loop landing shows
+  (function(){var r=reduce;reduce=true;while(!st.grasp&&st.looks<8) look();reduce=r;})();
 })();
 </script>

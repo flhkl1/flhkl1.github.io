@@ -1,0 +1,254 @@
+<style>
+#fig-synth{
+  --sy-paper:var(--paper,#faf8f3); --sy-ink:var(--ink,#1b1a17); --sy-soft:var(--soft,#55524b);
+  --sy-faint:var(--faint,#8b877d); --sy-rule:var(--rule,#e4dfd3); --sy-wood:var(--wood,#9a5b2e);
+  --sy-wood-soft:var(--wood-soft,#f1e7da); --sy-sim:var(--c-sim,#6b5ca5); --sy-ok:var(--c-ok,#2e9e5b);
+  --sy-corner:var(--cv-corner,#2ecc71); --sy-reject:var(--cv-reject,#e5534b); --sy-base:var(--cv-base,#e33ad1); --sy-top:var(--cv-top,#35b6e0);
+  --sy-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --sy-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-synth .sy-h{font-family:var(--sy-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sy-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--sy-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#fig-synth .sy-chips{display:flex;gap:6px;flex-wrap:wrap}
+#fig-synth .sy-chip{font:11px/1.6 var(--sy-sans);letter-spacing:.02em;text-transform:none;color:var(--sy-sim);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+#fig-synth .sy-chip.sy-real{color:var(--sy-ok)}
+#fig-synth .sy-top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+#fig-synth .sy-stage{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a);outline:none}
+#fig-synth .sy-stage:focus-visible{box-shadow:0 0 0 2px var(--sy-paper),0 0 0 4px var(--sy-wood)}
+#fig-synth .sy-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:0;background:none;opacity:0;transition:opacity .7s cubic-bezier(.45,0,.2,1)}
+#fig-synth .sy-stage img.on{opacity:1}
+#fig-synth .sy-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .7s cubic-bezier(.45,0,.2,1)}
+#fig-synth .sy-lathe{background:var(--sy-paper)}
+#fig-synth .sy-stage.sy-s0{background:var(--sy-paper)}
+#fig-synth .sy-off{opacity:0;pointer-events:none}
+#fig-synth .sy-tag{position:absolute;left:10px;top:10px;font:11.5px/1.5 var(--sy-sans);color:#f3eee3;background:rgba(13,12,10,.55);padding:2px 8px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+#fig-synth ol.sy-steps{list-style:none;margin:0;padding:0;counter-reset:sy}
+#fig-synth ol.sy-steps li{margin:0}
+#fig-synth ol.sy-steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:26px 1fr;gap:2px 10px;width:100%;padding:9px 10px 10px 6px;border-radius:6px;cursor:pointer;font-family:var(--sy-sans);color:var(--sy-soft);font-size:13px;line-height:1.48}
+#fig-synth ol.sy-steps button:hover{background:rgba(154,91,46,.06)}
+#fig-synth ol.sy-steps button:focus-visible{outline:2px solid var(--sy-wood);outline-offset:1px}
+#fig-synth ol.sy-steps .sy-n{grid-row:1/3;width:22px;height:22px;border-radius:50%;border:1px solid var(--sy-faint);display:grid;place-items:center;font-size:12px;color:var(--sy-faint);margin-top:1px;transition:background .3s,color .3s,border-color .3s}
+#fig-synth ol.sy-steps .sy-t{color:var(--sy-ink);font-size:14px}
+#fig-synth ol.sy-steps .sy-d{display:block}
+#fig-synth ol.sy-steps button[aria-current="step"]{background:var(--sy-wood-soft)}
+#fig-synth ol.sy-steps button[aria-current="step"] .sy-n{background:var(--sy-ink);border-color:var(--sy-ink);color:var(--sy-paper)}
+#fig-synth ol.sy-steps button.sy-past .sy-n{border-color:var(--sy-ink);color:var(--sy-ink)}
+#fig-synth .sy-math{font-family:var(--sy-mono);font-size:12.5px;color:var(--sy-ink);white-space:nowrap;text-transform:none;letter-spacing:0}
+#fig-synth .sy-sw{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:0;margin:0 3px 0 1px}
+#fig-synth .sy-ring{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sy-reject);vertical-align:0;margin:0 3px 0 1px}
+#fig-synth .sy-nw{white-space:nowrap}
+#fig-synth .sy-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+#fig-synth button.sy-pill{font-family:var(--sy-sans);font-size:13px;line-height:1.2;color:var(--sy-ink);background:transparent;border:1px solid var(--sy-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-synth button.sy-pill:hover{background:var(--sy-wood-soft)}
+#fig-synth button.sy-pill[aria-pressed="true"]{background:var(--sy-ink);color:var(--sy-paper)}
+#fig-synth button.sy-pill:focus-visible{outline:2px solid var(--sy-wood);outline-offset:2px}
+#fig-synth .sy-aug{margin-top:40px}
+#fig-synth .sy-dr{font-family:var(--sy-sans);font-size:14px;line-height:1.55;color:var(--sy-soft);margin:0 0 16px;max-width:760px}
+#fig-synth .sy-dr b{font-weight:600;color:var(--sy-ink)}
+#fig-synth .sy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+#fig-synth .sy-tile{margin:0}
+#fig-synth .sy-tile .sy-ti{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#141311}
+#fig-synth .sy-tile img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;background:none}
+#fig-synth .sy-tile svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .35s}
+#fig-synth .sy-tile figcaption{font-family:var(--sy-sans);font-size:12px;line-height:1.4;color:var(--sy-soft);margin:6px 0 0;max-width:none}
+#fig-synth .sy-tile figcaption span{color:var(--sy-faint)}
+#fig-synth .sy-tile.sy-first .sy-ti{box-shadow:0 0 0 1.5px var(--sy-ink)}
+#fig-synth .sy-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--sy-sans);font-size:12px;color:var(--sy-soft);margin:12px 0 0;align-items:center}
+#fig-synth .sy-legend .sy-sp{flex:1}
+#fig-synth .sy-hideL svg.sy-lab{opacity:0}
+@media (max-width:860px){#fig-synth .sy-top{grid-template-columns:minmax(0,1fr)}#fig-synth .sy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){#fig-synth .sy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#fig-synth ol.sy-steps button{padding:7px 6px 8px 2px}}
+@media (prefers-reduced-motion:reduce){#fig-synth .sy-stage img,#fig-synth .sy-stage svg,#fig-synth .sy-tile svg{transition:none}}
+</style>
+<figure class="cv wide" id="fig-synth">
+  <div class="sy-top">
+    <section aria-label="How one synthetic training image is built, in five layers">
+      <h3 class="sy-h"><span>One synthetic image, layer by layer</span><span class="sy-chips"><span class="sy-chip">illustration</span><span class="sy-chip sy-real">real jaws</span></span></h3>
+      <div class="sy-stage" tabindex="0" role="group" aria-roledescription="stepper" aria-label="Synthetic training image. Use the left and right arrow keys to step through the five layers.">
+        <img class="sy-i1" src="media/synth_render.jpg" alt="Rendered wrist-camera view of the wooden board and lathed pieces, warm light; standing pieces point heads down" width="960" height="540">
+        <img class="sy-i2" src="media/synth_jaws.jpg" alt="The same render with the real gripper jaws, cut out of wrist video, pasted at the bottom" width="960" height="540" loading="lazy">
+        <img class="sy-i3" src="media/synth_final.jpg" alt="The same image blurred as a close look would be, with noise and JPEG compression" width="960" height="540" loading="lazy">
+        <svg class="sy-lab" viewBox="0 0 960 540" aria-hidden="true"></svg>
+        <svg class="sy-lathe" viewBox="0 0 960 540" role="img" aria-label="Silhouettes of the six pieces traced from one product photo; the pawn's half outline is spun about its axis into a mesh"></svg>
+        <span class="sy-tag" aria-hidden="true"></span>
+      </div>
+      <div class="sy-ctl">
+        <button type="button" class="sy-pill sy-prev" aria-label="Previous layer">&larr;</button>
+        <button type="button" class="sy-pill sy-next" aria-label="Next layer">&rarr;</button>
+        <button type="button" class="sy-pill sy-play">Play the layers</button>
+      </div>
+    </section>
+    <section aria-label="The five layers">
+      <h3 class="sy-h"><span>Layers</span><span class="sy-count" aria-live="polite">5 / 5</span></h3>
+      <ol class="sy-steps">
+        <li><button type="button" data-s="0"><span class="sy-n">1</span><span class="sy-t">Our set, lathed</span></button></li>
+        <li><button type="button" data-s="1"><span class="sy-n">2</span><span class="sy-t">Rendered at a real pose</span></button></li>
+        <li><button type="button" data-s="2"><span class="sy-n">3</span><span class="sy-t">Real jaws on top</span></button></li>
+        <li><button type="button" data-s="3"><span class="sy-n">4</span><span class="sy-t">Blur for close looks</span></button></li>
+        <li><button type="button" data-s="4"><span class="sy-n">5</span><span class="sy-t">Exact labels, free</span></button></li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="sy-aug" aria-label="Augmentation of one image for the corner network">
+    <h3 class="sy-h"><span>Domain randomisation: <span class="sy-math">x&prime; ~ M x</span></span><span class="sy-chips"><span class="sy-chip">illustration</span></span></h3>
+    <div class="sy-grid"></div>
+    <div class="sy-legend"><span class="sy-sp"></span>
+      <button type="button" class="sy-pill sy-lbl" aria-pressed="true">Labels shown</button>
+    </div>
+  </section>
+  <figcaption>We placed every object, so labels are exact; randomising everything else leaves only the corners to learn.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-synth'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  function txt(parent,x,y,s,attrs){var t=el('text',Object.assign({x:x,y:y,'font-family':'-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif','font-size':13,fill:'#55524b'},attrs||{}),parent);t.textContent=s;return t;}
+  function smoother(t){return t*t*t*(t*(t*6-15)+10);}
+
+  var S1={"sil":{"K":[[68,20],[62,23],[60,26],[58,29],[57,32],[57,35],[57,38],[53,41],[50,44],[49,47],[49,50],[49,53],[49,56],[49,59],[50,62],[52,65],[53,68],[53,71],[54,74],[54,77],[54,80],[54,83],[51,86],[46,89],[43,92],[38,95],[34,98],[34,101],[35,104],[37,107],[38,110],[39,113],[40,116],[41,119],[42,122],[44,125],[45,128],[46,131],[47,134],[47,137],[47,140],[45,143],[44,146],[37,149],[37,152],[37,155],[39,158],[44,161],[47,164],[49,167],[53,170],[53,173],[54,176],[54,179],[54,182],[54,185],[54,188],[54,191],[54,194],[54,197],[54,200],[54,203],[54,206],[54,209],[53,212],[53,215],[53,218],[53,221],[52,224],[52,227],[51,230],[50,233],[50,236],[49,239],[49,242],[48,245],[48,248],[47,251],[46,254],[45,257],[45,260],[44,263],[43,266],[42,269],[41,272],[40,275],[39,278],[38,281],[36,284],[32,287],[32,290],[32,293],[32,296],[31,299],[29,302],[26,305],[23,308],[20,311],[18,314],[16,317],[15,320],[15,323],[15,326],[15,329],[15,332],[15,335],[15,338],[15,341],[15,344],[18,347],[18,347],[133,347],[133,347],[142,344],[142,341],[142,338],[142,335],[142,332],[141,329],[141,326],[141,323],[141,320],[140,317],[139,314],[136,311],[132,308],[129,305],[126,302],[124,299],[123,296],[122,293],[122,290],[122,287],[120,284],[116,281],[114,278],[114,275],[113,272],[112,269],[110,266],[110,263],[109,260],[108,257],[107,254],[106,251],[105,248],[105,245],[104,242],[103,239],[102,236],[101,233],[101,230],[101,227],[100,224],[100,221],[99,218],[97,215],[97,212],[97,209],[97,206],[98,203],[97,200],[95,197],[97,194],[97,191],[97,188],[97,185],[97,182],[97,179],[97,176],[97,173],[98,170],[100,167],[103,164],[105,161],[110,158],[113,155],[113,152],[113,149],[106,146],[105,143],[102,140],[102,137],[102,134],[103,131],[104,128],[105,125],[106,122],[107,119],[108,116],[109,113],[110,110],[111,107],[112,104],[114,101],[114,98],[112,95],[106,92],[102,89],[97,86],[93,83],[92,80],[92,77],[92,74],[94,71],[94,68],[94,65],[96,62],[97,59],[97,56],[97,53],[97,50],[96,47],[96,44],[94,41],[87,38],[87,35],[87,32],[88,29],[86,26],[83,23],[78,20]],"Q":[[231,62],[227,65],[225,68],[224,71],[224,74],[219,77],[212,80],[207,83],[204,86],[201,89],[195,92],[195,95],[195,98],[199,101],[202,104],[204,107],[205,110],[206,113],[207,116],[208,119],[208,122],[209,125],[209,128],[209,131],[210,134],[210,137],[210,140],[209,143],[208,146],[205,149],[204,152],[197,155],[197,158],[197,161],[199,164],[205,167],[207,170],[209,173],[212,176],[213,179],[213,182],[213,185],[213,188],[214,191],[214,194],[214,197],[214,200],[214,203],[214,206],[214,209],[213,212],[213,215],[213,218],[213,221],[212,224],[212,227],[211,230],[211,233],[211,236],[210,239],[209,242],[209,245],[208,248],[207,251],[206,254],[205,257],[205,260],[204,263],[203,266],[202,269],[201,272],[200,275],[198,278],[196,281],[193,284],[191,287],[191,290],[191,293],[190,296],[188,299],[186,302],[183,305],[179,308],[176,311],[173,314],[172,317],[171,320],[171,323],[171,326],[171,329],[170,332],[170,335],[170,338],[170,341],[172,344],[175,345],[290,345],[295,344],[296,341],[296,338],[296,335],[296,332],[295,329],[295,326],[295,323],[295,320],[294,317],[293,314],[291,311],[287,308],[284,305],[280,302],[278,299],[276,296],[275,293],[275,290],[275,287],[274,284],[270,281],[268,278],[267,275],[265,272],[264,269],[261,266],[260,263],[259,260],[258,257],[258,254],[257,251],[257,248],[256,245],[255,242],[255,239],[254,236],[254,233],[253,230],[253,227],[253,224],[253,221],[253,218],[253,215],[253,212],[253,209],[253,206],[253,203],[253,200],[253,197],[254,194],[254,191],[254,188],[254,185],[254,182],[255,179],[256,176],[258,173],[261,170],[264,167],[269,164],[272,161],[271,158],[271,155],[264,152],[263,149],[260,146],[258,143],[258,140],[258,137],[258,134],[259,131],[259,128],[260,125],[260,122],[261,119],[262,116],[263,113],[264,110],[265,107],[267,104],[271,101],[275,98],[274,95],[274,92],[268,89],[265,86],[262,83],[257,80],[250,77],[245,74],[244,71],[244,68],[243,65],[237,62]],"B":[[379,103],[373,106],[371,109],[371,112],[370,115],[371,118],[372,121],[372,124],[370,127],[368,130],[366,133],[364,136],[364,139],[364,142],[359,145],[357,148],[355,151],[354,154],[353,157],[351,160],[350,163],[349,166],[348,169],[348,172],[348,175],[348,178],[349,181],[350,184],[351,187],[349,190],[347,193],[347,196],[350,199],[354,202],[357,205],[359,208],[364,211],[365,214],[365,217],[366,220],[366,223],[366,226],[366,229],[366,232],[366,235],[366,238],[365,241],[365,244],[364,247],[364,250],[363,253],[363,256],[362,259],[362,262],[361,265],[360,268],[359,271],[358,274],[357,277],[356,280],[355,283],[349,286],[347,289],[347,292],[347,295],[347,298],[345,301],[343,304],[340,307],[337,310],[333,313],[331,316],[329,319],[329,322],[328,325],[328,328],[328,331],[327,334],[327,337],[327,340],[327,343],[327,346],[327,346],[441,346],[441,346],[443,343],[443,340],[443,337],[443,334],[442,331],[441,328],[441,325],[441,322],[441,319],[440,316],[437,313],[434,310],[431,307],[428,304],[425,301],[423,298],[422,295],[422,292],[422,289],[421,286],[415,283],[413,280],[412,277],[411,274],[410,271],[410,268],[409,265],[408,262],[407,259],[407,256],[406,253],[405,250],[405,247],[404,244],[404,241],[402,238],[402,235],[402,232],[404,229],[404,226],[404,223],[404,220],[404,217],[404,214],[405,211],[410,208],[412,205],[415,202],[419,199],[422,196],[423,193],[422,190],[419,187],[419,184],[420,181],[421,178],[422,175],[422,172],[421,169],[421,166],[420,163],[419,160],[417,157],[416,154],[414,151],[413,148],[411,145],[409,142],[407,139],[405,136],[403,133],[401,130],[399,127],[397,124],[397,121],[398,118],[399,115],[399,112],[399,109],[397,106],[391,103]],"N":[[535,120],[533,123],[533,126],[532,129],[532,132],[531,135],[517,138],[511,141],[507,144],[505,147],[502,150],[499,153],[496,156],[493,159],[489,162],[485,165],[482,168],[478,171],[476,174],[474,177],[474,180],[474,183],[474,186],[476,189],[477,192],[480,195],[484,198],[485,201],[488,204],[493,207],[532,210],[529,213],[526,216],[523,219],[520,222],[517,225],[514,228],[511,231],[508,234],[504,237],[502,240],[498,243],[495,246],[492,249],[489,252],[486,255],[483,258],[480,261],[480,264],[481,267],[483,270],[485,273],[488,276],[491,279],[494,282],[496,285],[497,288],[497,291],[497,294],[497,297],[495,300],[494,303],[490,306],[486,309],[483,312],[480,315],[478,318],[477,321],[477,324],[477,327],[477,330],[476,333],[476,336],[476,339],[476,342],[476,345],[480,347],[579,347],[586,345],[586,342],[586,339],[586,336],[586,333],[585,330],[586,327],[586,324],[585,321],[584,318],[582,315],[579,312],[576,309],[572,306],[569,303],[567,300],[566,297],[566,294],[566,291],[566,288],[568,285],[570,282],[573,279],[576,276],[579,273],[581,270],[583,267],[585,264],[586,261],[587,258],[587,255],[588,252],[589,249],[589,246],[589,243],[590,240],[590,237],[590,234],[591,231],[591,228],[591,225],[591,222],[591,219],[591,216],[591,213],[591,210],[591,207],[591,204],[592,201],[592,198],[592,195],[591,192],[591,189],[591,186],[590,183],[590,180],[589,177],[588,174],[587,171],[586,168],[584,165],[582,162],[580,159],[578,156],[576,153],[573,150],[570,147],[567,144],[563,141],[559,138],[556,135],[555,132],[553,129],[550,126],[546,123],[538,120]],"R":[[655,171],[644,174],[644,177],[644,180],[644,183],[644,186],[644,189],[643,192],[643,195],[643,198],[642,201],[641,204],[640,207],[641,210],[645,213],[649,216],[652,219],[656,222],[657,225],[658,228],[658,231],[658,234],[658,237],[658,240],[658,243],[658,246],[658,249],[658,252],[658,255],[657,258],[657,261],[657,264],[656,267],[656,270],[655,273],[654,276],[653,279],[652,282],[649,285],[647,288],[647,291],[647,294],[646,297],[645,300],[643,303],[640,306],[636,309],[633,312],[630,315],[629,318],[628,321],[628,324],[628,327],[628,330],[627,333],[627,336],[627,339],[627,342],[628,345],[631,346],[734,346],[735,345],[738,342],[738,339],[738,336],[738,333],[737,330],[737,327],[736,324],[736,321],[736,318],[735,315],[732,312],[729,309],[726,306],[722,303],[720,300],[718,297],[717,294],[717,291],[717,288],[716,285],[712,282],[711,279],[710,276],[709,273],[708,270],[707,267],[707,264],[706,261],[706,258],[705,255],[705,252],[705,249],[704,246],[704,243],[704,240],[704,237],[704,234],[704,231],[704,228],[705,225],[705,222],[709,219],[711,216],[714,213],[719,210],[720,207],[720,204],[717,201],[717,198],[716,195],[716,192],[716,189],[715,186],[715,183],[715,180],[715,177],[715,174],[713,171]],"P":[[805,186],[799,189],[795,192],[792,195],[789,198],[788,201],[787,204],[786,207],[785,210],[785,213],[784,216],[785,219],[785,222],[786,225],[787,228],[788,231],[789,234],[792,237],[794,240],[796,243],[796,246],[790,249],[785,252],[784,255],[785,258],[792,261],[799,264],[801,267],[800,270],[800,273],[799,276],[798,279],[797,282],[795,285],[794,288],[792,291],[788,294],[786,297],[785,300],[784,303],[782,306],[780,309],[777,312],[774,315],[771,318],[769,321],[769,324],[769,327],[768,330],[768,333],[768,336],[767,339],[768,342],[773,345],[773,345],[857,345],[857,345],[860,342],[860,339],[860,336],[860,333],[859,330],[859,327],[859,324],[859,321],[857,318],[854,315],[851,312],[848,309],[846,306],[845,303],[844,300],[843,297],[839,294],[836,291],[835,288],[833,285],[832,282],[831,279],[830,276],[829,273],[829,270],[829,267],[832,264],[840,261],[846,258],[847,255],[844,252],[838,249],[834,246],[834,243],[836,240],[839,237],[841,234],[843,231],[844,228],[845,225],[846,222],[846,219],[846,216],[846,213],[846,210],[845,207],[844,204],[843,201],[841,198],[839,195],[836,192],[832,189],[825,186]]},"pawn":[[10.2,0.0],[10.65,0.93],[10.74,1.86],[10.67,2.79],[10.53,3.72],[10.46,4.65],[10.32,5.58],[9.75,6.51],[8.84,7.44],[7.95,8.37],[7.31,9.3],[6.93,10.23],[6.51,11.16],[5.42,12.32],[4.75,13.25],[4.3,14.18],[3.91,15.11],[3.57,16.04],[3.38,16.97],[3.33,17.9],[4.12,18.83],[6.04,19.76],[7.11,20.69],[6.7,21.61],[5.28,22.54],[4.53,23.47],[5.1,24.64],[5.84,25.57],[6.35,26.5],[6.73,27.43],[7.01,28.35],[7.13,29.28],[7.17,30.21],[7.09,31.14],[6.92,32.07],[6.6,33.0],[6.14,33.93],[5.44,34.86],[4.44,35.79],[2.78,36.95]],"mmpx":0.2324159021406728,"H":{"K":76.0,"Q":65.8,"B":56.5,"N":52.8,"R":40.7,"P":37.0}};
+  var LAB={"corners":[[860.2,54.5,"vis"],[717.9,49.2,"vis"],[573.8,43.9,"vis"],[427.7,38.5,"vis"],[279.6,33.0,"vis"],[129.5,27.4,"vis"],[899.9,206.7,"vis"],[785.4,203.3,"vis"],[669.6,199.8,"vis"],[552.6,196.3,"vis"],[434.3,192.8,"vis"],[314.7,189.2,"vis"],[193.8,185.5,"vis"],[830.9,307.4,"vis"],[734.2,305.0,"vis"],[636.6,302.5,"vis"],[538.2,300.0,"vis"],[438.8,297.5,"vis"],[338.5,295.0,"vis"],[237.3,292.5,"vis"],[780.7,380.7,"vis"],[697.1,378.9,"vis"],[612.7,377.0,"vis"],[527.7,375.2,"vis"],[442.0,373.3,"jaw"],[355.7,371.5,"vis"],[268.6,369.6,"vis"],[742.6,436.4,"vis"],[668.8,435.0,"hidden"],[594.6,433.6,"vis"],[519.8,432.1,"jaw"],[444.5,430.7,"jaw"],[368.7,429.3,"vis"],[292.3,427.8,"vis"]],"pieces":[["p",490.9,251.2,494.4,318.1],["p",578.3,341.5,604.0,419.2],["p",394.2,337.2,371.5,414.6],["b",642.6,407.9,704.5,546.1],["q",551.8,456.4,580.5,620.8],["k",481.1,455.1,481.6,658.1],["r",266.0,451.2,219.3,539.8],["P",496.9,125.9,504.0,160.1],["P",755.3,134.5,869.4,171.6],["B",232.3,117.2,22.3,178.4],["Q",991.7,-45.8,1957.9,-217.0]]};
+  var AUG=[{"n":"as rendered","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"any rotation","p":[[59.3,18.9],[92.5,87.2],[126.0,156.4],[160.1,226.6],[148.1,16.9],[175.5,72.3],[203.1,128.3],[231.1,184.9],[259.3,242.1],[208.8,15.5],[232.1,62.1],[255.6,109.1],[279.3,156.5],[303.2,204.4],[327.3,252.7],[252.9,14.5],[273.2,54.7],[293.6,95.2],[334.9,177.1],[355.8,218.6],[304.3,49.1],[358.9,156.6],[377.3,192.9]],"i":[[314.2,136.0],[286.4,13.8],[322.4,84.7],[340.6,120.5]]},{"n":"square 14 px","p":[[305.1,122.0],[286.7,121.3],[268.1,120.6],[249.2,119.9],[230.1,119.2],[210.8,118.5],[310.2,141.6],[295.4,141.2],[280.5,140.7],[265.4,140.3],[250.1,139.8],[234.7,139.4],[219.1,138.9],[301.3,154.6],[288.8,154.3],[276.2,154.0],[263.5,153.7],[250.7,153.4],[237.7,153.0],[224.7,152.7],[294.8,164.1],[284.0,163.9],[273.1,163.6],[262.2,163.4],[240.0,162.9],[228.7,162.7],[289.9,171.3],[270.8,170.9],[241.6,170.4],[231.8,170.2]],"i":[[251.1,163.1],[280.4,171.1],[261.1,170.7],[251.4,170.6]]},{"n":"square 140 px","p":[[442.6,111.5],[291.6,107.0],[138.9,102.4],[400.1,244.0],[273.0,240.8],[144.7,237.6],[15.3,234.3]],"i":[]},{"n":"perspective jitter","p":[[465.3,15.8],[363.1,18.8],[268.5,21.5],[180.8,24.1],[99.2,26.4],[23.0,28.6],[498.2,105.5],[412.6,105.1],[332.4,104.7],[257.0,104.3],[186.1,103.9],[119.2,103.6],[56.0,103.3],[447.5,165.9],[377.9,163.9],[311.9,162.0],[249.3,160.3],[189.7,158.6],[133.0,157.0],[79.0,155.4],[412.0,208.2],[353.3,205.6],[297.3,203.0],[243.7,200.6],[143.2,196.1],[96.1,193.9],[385.7,239.6],[286.3,233.8],[151.0,226.0],[109.1,223.6]],"i":[[192.4,198.3],[335.0,236.7],[239.5,231.1],[194.4,228.5]]},{"n":"glare","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"shadow","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"motion blur","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"noise","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"JPEG, quality 30","p":[[458.8,29.1],[382.9,26.3],[306.0,23.4],[228.1,20.5],[149.1,17.6],[69.1,14.6],[479.9,110.2],[418.9,108.4],[357.1,106.6],[294.7,104.7],[231.6,102.8],[167.8,100.9],[103.4,99.0],[443.2,163.9],[391.6,162.6],[339.5,161.3],[287.0,160.0],[234.0,158.7],[180.5,157.3],[126.5,156.0],[416.4,203.0],[371.8,202.1],[326.8,201.1],[281.4,200.1],[189.7,198.1],[143.3,197.1],[396.0,232.7],[317.1,231.2],[196.6,228.9],[155.9,228.2]],"i":[[235.8,199.1],[356.7,232.0],[277.2,230.5],[237.1,229.7]]},{"n":"random draw 1","p":[[469.4,110.6],[383.1,96.3],[297.4,82.2],[212.4,68.1],[128.1,54.2],[44.4,40.4],[419.7,176.3],[348.4,164.3],[207.1,140.5],[137.2,128.7],[67.6,117.0],[384.7,222.7],[323.9,212.3],[263.5,202.0],[203.4,191.7],[84.1,171.3],[25.0,161.2],[358.6,257.2],[253.0,239.0],[96.4,211.9],[44.7,203.0]],"i":[]},{"n":"random draw 2","p":[[335.0,1.6],[4.6,71.8],[77.6,78.0],[151.5,84.4],[226.1,90.8],[377.9,103.8],[29.3,139.5],[153.0,150.7],[215.6,156.3],[278.9,162.1],[342.7,167.8],[47.3,188.6],[100.5,193.6],[154.1,198.7],[262.5,208.9],[317.4,214.0],[14.5,221.5],[107.8,230.5],[298.3,248.9]],"i":[]}];
+
+  /* ---------- step 1: silhouettes from the product photo, and the pawn lathed ---------- */
+  var lathe=q('.sy-lathe');
+  (function(){
+    // silhouettes, in product-photo pixels; place them on the left
+    var g=el('g',{transform:'translate(34 118) scale(0.58)'},lathe);
+    el('rect',{x:-10,y:0,width:960,height:372,fill:'#fff',stroke:'#e4dfd3','stroke-width':1.6,rx:6},g);
+    var order='KQBNRP', names={K:'king',Q:'queen',B:'bishop',N:'knight',R:'rook',P:'pawn'};
+    order.split('').forEach(function(t){
+      var pts=S1.sil[t];
+      el('polygon',{points:pts.map(function(p){return p[0]+','+p[1];}).join(' '),fill:t==='P'?'#9a5b2e':'#2a2723'},g);
+      var xs=pts.map(function(p){return p[0];}), cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2;
+      txt(g,cx,412,names[t],{'text-anchor':'middle','font-size':31,fill:'#55524b'});txt(g,cx,450,S1.H[t].toFixed(0)+' mm',{'text-anchor':'middle','font-size':29,fill:'#8b877d'});
+    });
+    txt(lathe,34,100,'traced from a photo',{'font-size':19,fill:'#1b1a17'});
+    txt(lathe,34,410,'king scaled to 76 mm',{'font-size':17,fill:'#8b877d'});
+    // the pawn, lathed: right part of the panel
+    var ox=780, oy=440, s=7.4; // mm -> px, base centre
+    var G=el('g',{},lathe);
+    txt(lathe,ox,100,'pawn: spin r(z)',{'text-anchor':'middle','font-size':19,fill:'#1b1a17'});
+    el('line',{x1:ox,y1:oy+24,x2:ox,y2:oy-37*s-30,stroke:'#8b877d','stroke-width':1,'stroke-dasharray':'4 4'},G);
+    var tilt=0.26; // ellipse minor/major for a slightly-from-above view
+    var prof=S1.pawn; // [r mm, z mm], increasing z
+    var rings=el('g',{},G), mer=el('g',{},G);
+    var ringsN=[];
+    for(var i=0;i<prof.length;i+=2){
+      var r=prof[i][0]*s, y=oy-prof[i][1]*s;
+      ringsN.push(el('ellipse',{cx:ox,cy:y,rx:Math.max(r,0.1),ry:Math.max(r*tilt,0.1),fill:'none',stroke:'#9a5b2e','stroke-opacity':.55,'stroke-width':1},rings));
+    }
+    // meridians, drawn at a few angles (x = r cos a, y = z - r sin a * tilt)
+    var mers=[];
+    for(var a=0;a<12;a++){
+      var ang=a*Math.PI/6, d='';
+      prof.forEach(function(p,j){var x=ox+p[0]*s*Math.cos(ang), y=oy-p[1]*s+p[0]*s*Math.sin(ang)*tilt; d+=(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);});
+      mers.push(el('path',{d:d,fill:'none',stroke:'#9a5b2e','stroke-opacity':Math.sin(ang)>=0?.6:.18,'stroke-width':1},mer));
+    }
+    // the half outline itself, bold
+    var d0='';prof.forEach(function(p,j){d0+=(j?'L':'M')+(ox+p[0]*s).toFixed(1)+' '+(oy-p[1]*s).toFixed(1);});
+    el('path',{d:d0,fill:'none',stroke:'#1b1a17','stroke-width':2.4,'stroke-linejoin':'round'},G);
+    txt(lathe,ox+68,oy-140,'r(z)',{'font-size':20,fill:'#1b1a17','font-family':'ui-monospace,Menlo,monospace'});
+    txt(lathe,ox-8,oy+40,'axis',{'text-anchor':'end','font-size':17,fill:'#8b877d'});
+    var sweep=el('path',{d:'',fill:'none',stroke:'#1b1a17','stroke-width':1.2,'marker-end':''},G);
+    lathe._mers=mers; lathe._rings=ringsN;
+  })();
+  function playLathe(){
+    var m=lathe._mers, rr=lathe._rings;
+    if(reduce){m.forEach(function(p){p.style.opacity=1;});rr.forEach(function(p){p.style.opacity=1;});return;}
+    m.forEach(function(p){p.style.opacity=0;}); rr.forEach(function(p){p.style.opacity=0;});
+    var t0=performance.now(), D=1100;
+    (function fr(now){
+      var t=Math.min(1,(now-t0)/D), k=smoother(t);
+      m.forEach(function(p,i){p.style.opacity=Math.max(0,Math.min(1,k*m.length-i));});
+      rr.forEach(function(p,i){p.style.opacity=k;});
+      if(t<1) requestAnimationFrame(fr);
+    })(t0);
+  }
+
+  /* ---------- step 5: labels ---------- */
+  var lab=q('.sy-lab');
+  (function(){
+    LAB.pieces.forEach(function(p){
+      if(p[2]<-20||p[2]>560||p[1]<-20||p[1]>980) return;
+      el('line',{x1:p[1],y1:p[2],x2:p[3],y2:p[4],stroke:'#fff','stroke-opacity':.75,'stroke-width':1.3},lab);
+      el('circle',{cx:p[1],cy:p[2],r:5.2,fill:'#e33ad1',stroke:'#fff','stroke-width':1.3},lab);
+      if(p[4]>0&&p[4]<540&&p[3]>0&&p[3]<960) el('circle',{cx:p[3],cy:p[4],r:5.2,fill:'#35b6e0',stroke:'#fff','stroke-width':1.3},lab);
+    });
+    LAB.corners.forEach(function(c){
+      if(c[2]==='vis') el('circle',{cx:c[0],cy:c[1],r:5,fill:'#2ecc71',stroke:'#0d0c0a','stroke-width':1.2},lab);
+      else el('circle',{cx:c[0],cy:c[1],r:6.5,fill:'none',stroke:'#e5534b','stroke-width':2.4},lab);
+    });
+    var H={'font-size':22,fill:'#fff',stroke:'rgba(13,12,10,.85)','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'};
+    [['corner',846,46,'end','#2ecc71'],['hidden',684,442,'start','#ff9b93'],['base',478,248,'end','#f7a8ee'],['top',508,330,'start','#9fe3f7']].forEach(function(a){
+      txt(lab,a[1],a[2],a[0],Object.assign({},H,{'text-anchor':a[3],fill:a[4]}));
+    });
+  })();
+
+  /* ---------- stepper ---------- */
+  var imgs=[q('.sy-i1'),q('.sy-i2'),q('.sy-i3')];
+  var btns=root.querySelectorAll('.sy-steps button'), count=q('.sy-count'), tag=q('.sy-tag'), stage=q('.sy-stage');
+  var tags=['mesh, from the photo','render','+ real jaws','+ close-range blur, noise, JPEG','+ exact labels'];
+  var cur=4;
+  function show(i,fromPlay){
+    cur=Math.max(0,Math.min(4,i));
+    var im=cur===1?0:cur===2?1:cur>=3?2:-1;
+    imgs.forEach(function(e,k){e.classList.toggle('on',k===im||(cur>=1&&k<im));});
+    lathe.classList.toggle('sy-off',cur!==0); stage.classList.toggle('sy-s0',cur===0);
+    lab.classList.toggle('sy-off',cur!==4);
+    for(var k=0;k<btns.length;k++){btns[k].setAttribute('aria-current',k===cur?'step':'false');btns[k].classList.toggle('sy-past',k<cur);}
+    count.textContent=(cur+1)+' / 5'; tag.textContent=tags[cur]; tag.style.opacity=cur===0?0:1;
+    if(cur===0) playLathe();
+  }
+  var timer=0, playing=false, bPlay=q('.sy-play');
+  function stop(){playing=false;clearTimeout(timer);bPlay.textContent='Play the layers';bPlay.setAttribute('aria-pressed','false');}
+  function play(){
+    if(playing){stop();return;}
+    playing=true; bPlay.textContent='Pause'; bPlay.setAttribute('aria-pressed','true');
+    var i=0; show(0,true);
+    (function nxt(){timer=setTimeout(function(){if(!playing)return; i++; show(i,true); if(i<4) nxt(); else stop();}, i===0?1900:1500);})();
+  }
+  root.querySelector('.sy-steps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;stop();show(+b.dataset.s);});
+  q('.sy-prev').addEventListener('click',function(){stop();show(cur-1);});
+  q('.sy-next').addEventListener('click',function(){stop();show(cur+1);});
+  bPlay.addEventListener('click',play);
+  stage.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){stop();show(cur+1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'){stop();show(cur-1);e.preventDefault();}
+  });
+  var hs=/[?&#]synth-step=(\d)/.exec(location.href);
+  show(hs?+hs[1]-1:4);
+  // play once, the first time the figure is on screen (never with reduced motion); pause when it leaves
+  if('IntersectionObserver' in window&&!reduce){
+    var played=false;
+    new IntersectionObserver(function(es){es.forEach(function(en){
+      if(en.isIntersecting&&en.intersectionRatio>0.45&&!played&&!hs){played=true;play();}
+      else if(!en.isIntersecting&&playing){stop();show(4);}
+    });},{threshold:[0,0.45]}).observe(stage);
+  }
+
+  /* ---------- augmentation grid ---------- */
+  var grid=q('.sy-grid');
+  var notes=['as built','any roll','square 14 px','square 140 px','perspective jitter','glare','a shadow','motion blur','sensor noise','JPEG, quality 30','all at once','all at once'], KEEP=[0,1,2,11];
+  var sub=[];
+  AUG.forEach(function(a,k){
+    if(KEEP.indexOf(k)<0) return;
+    var f=document.createElement('figure'); f.className='sy-tile'+(k===0?' sy-first':'');
+    var box=document.createElement('div'); box.className='sy-ti'; f.appendChild(box);
+    var im=document.createElement('img'); im.src='media/synth_aug_'+(k<10?'0':'')+k+'.jpg'; im.alt='Training sample, '+notes[k]; im.width=512; im.height=288; im.loading='lazy'; box.appendChild(im);
+    var sv=el('svg',{viewBox:'0 0 512 288','aria-hidden':'true','class':'sy-lab2'},null); box.appendChild(sv);
+    a.p.forEach(function(p){el('circle',{cx:p[0],cy:p[1],r:k===2?2.2:4.2,fill:'#2ecc71',stroke:'#0d0c0a','stroke-width':1},sv);});
+    a.i.forEach(function(p){el('circle',{cx:p[0],cy:p[1],r:k===2?2.6:5.2,fill:'none',stroke:'#e5534b','stroke-width':2},sv);});
+    var c=document.createElement('figcaption'); c.innerHTML=notes[k]+(sub[k]?' <span>&middot; '+sub[k]+'</span>':'');
+    f.appendChild(c); grid.appendChild(f);
+  });
+  var bL=q('.sy-lbl');
+  bL.addEventListener('click',function(){
+    var on=bL.getAttribute('aria-pressed')!=='true';
+    bL.setAttribute('aria-pressed',on?'true':'false'); bL.textContent=on?'Labels shown':'Labels hidden';
+    root.querySelectorAll('.sy-lab2').forEach(function(s){s.style.opacity=on?1:0;});
+  });
+})();
+</script>

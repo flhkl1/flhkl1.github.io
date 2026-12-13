@@ -1,0 +1,188 @@
+<style>
+#fig-scale{
+  --sc-paper:var(--paper,#faf8f3); --sc-ink:var(--ink,#1b1a17); --sc-soft:var(--soft,#55524b);
+  --sc-faint:var(--faint,#8b877d); --sc-rule:var(--rule,#e4dfd3); --sc-wood:var(--wood,#9a5b2e);
+  --sc-wood-soft:var(--wood-soft,#f1e7da); --sc-sim:var(--c-sim,#6b5ca5); --sc-ok:var(--c-ok,#2e9e5b);
+  --sc-err:var(--c-error,#e5534b); --sc-base:var(--cv-base,#e33ad1); --sc-top:var(--cv-top,#35b6e0); --sc-lat:var(--cv-lattice,#f2c230);
+  --sc-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --sc-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-scale .sc-h{font-family:var(--sc-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sc-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--sc-rule);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#fig-scale .sc-chips{display:flex;gap:6px;flex-wrap:wrap}
+#fig-scale .sc-chip{font:11px/1.6 var(--sc-sans);letter-spacing:.02em;text-transform:none;color:var(--sc-sim);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+#fig-scale .sc-chip.sc-real{color:var(--sc-ok)}
+#fig-scale .sc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 44px;align-items:start}
+#fig-scale .sc-lead{font-family:var(--sc-sans);font-size:13.5px;line-height:1.52;color:var(--sc-soft);margin:0 0 14px}
+#fig-scale .sc-lead b{font-weight:600;color:var(--sc-ink)}
+#fig-scale .sc-math{font-family:var(--sc-mono);font-size:12.5px;color:var(--sc-ink);white-space:nowrap}
+#fig-scale svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-scale .sc-in{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px 12px;align-items:center;margin-bottom:12px}
+#fig-scale .sc-in .sc-lab{font-family:var(--sc-sans);font-size:12.5px;color:var(--sc-soft);line-height:1.35}
+#fig-scale .sc-in .sc-lab b{display:block;font-family:var(--sc-mono);font-weight:400;font-size:14px;color:var(--sc-ink)}
+#fig-scale .sc-dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#fig-scale .sc-dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--sc-ink);box-sizing:border-box;display:block}
+#fig-scale .sc-dots i.f{background:var(--sc-ink)}
+#fig-scale .sc-dots i.ok{border-color:var(--sc-ok)}
+#fig-scale .sc-dots i.ok.f{background:var(--sc-ok)}
+#fig-scale .sc-dots em{font-style:normal;font-family:var(--sc-mono);font-size:13px;color:var(--sc-ink);margin-left:8px;white-space:nowrap}
+#fig-scale .sc-dl{font-family:var(--sc-sans);font-size:12px;color:var(--sc-faint);margin:2px 0 0}
+#fig-scale .sc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+#fig-scale button{font-family:var(--sc-sans);font-size:13px;line-height:1.2;color:var(--sc-ink);background:transparent;border:1px solid var(--sc-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-scale button:hover{background:var(--sc-wood-soft)}
+#fig-scale button[aria-pressed="true"]{background:var(--sc-ink);color:var(--sc-paper)}
+#fig-scale button:focus-visible{outline:2px solid var(--sc-wood);outline-offset:2px}
+#fig-scale .sc-rot{transition:transform .9s cubic-bezier(.65,0,.35,1)}
+#fig-scale .sc-res{margin-top:42px}
+#fig-scale .sc-rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:24px 36px}
+#fig-scale .sc-row h4{font-family:var(--sc-sans);font-weight:400;font-size:13.5px;color:var(--sc-ink);margin:0 0 10px;line-height:1.4}
+#fig-scale .sc-row h4 small{display:block;color:var(--sc-faint);font-size:12px}
+#fig-scale .sc-pair{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 10px;align-items:center;font-family:var(--sc-sans);font-size:12px;color:var(--sc-faint)}
+#fig-scale .sc-bar{position:relative;height:14px;background:var(--sc-rule);border-radius:2px}
+#fig-scale .sc-bar span{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+#fig-scale .sc-bar em{position:absolute;top:-1px;font-style:normal;font-family:var(--sc-mono);font-size:12.5px;color:var(--sc-ink);padding-left:6px}
+#fig-scale .sc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:860px){#fig-scale .sc-grid{grid-template-columns:minmax(0,1fr)}#fig-scale .sc-rows{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){#fig-scale .sc-in{grid-template-columns:minmax(0,1fr)}#fig-scale .sc-in .sc-lab b{display:inline;margin-right:6px}#fig-scale .sc-in>div:empty{display:none}}
+@media (prefers-reduced-motion:reduce){#fig-scale .sc-rot{transition:none}}
+</style>
+<figure class="cv wide" id="fig-scale">
+  <div class="sc-grid">
+    <section aria-label="Failure one: the pawn is too big">
+      <h3 class="sc-h"><span>(a) Too close: shrink the input</span><span class="sc-chips"><span class="sc-chip">frame: illustration</span><span class="sc-chip sc-real">counts: measured</span></span></h3>
+      <div class="sc-in">
+        <div class="sc-lab"><b>1280</b>input width</div>
+        <svg class="sc-a1" viewBox="0 0 480 270" role="img" aria-label="A close look at input width 1280: the pawn is 352 pixels tall"></svg>
+        <div></div>
+        <div><div class="sc-dots sc-d1" role="img" aria-label="Pawn found in 3 of 12 close frames"></div><p class="sc-dl">pawn found</p></div>
+      </div>
+      <div class="sc-in">
+        <div class="sc-lab"><b>800</b>input width</div>
+        <svg class="sc-a2" viewBox="0 0 480 169" role="img" aria-label="The same look at input width 800: the pawn is 220 pixels tall"></svg>
+        <div></div>
+        <div><div class="sc-dots sc-d2" role="img" aria-label="Pawn found in 12 of 12 close frames"></div><p class="sc-dl">pawn found, same weights</p></div>
+      </div>
+      <svg class="sc-ruler" viewBox="0 0 480 64" role="img" aria-label="Ruler of piece height in the network's input. 300 pixels and taller is beyond anything in training. The pawn is 352 pixels at 1280 and 220 at 800."></svg>
+    </section>
+
+    <section aria-label="Failure two: the pieces stand on their heads">
+      <h3 class="sc-h"><span>(b) Upside down: turn 180&deg;</span><span class="sc-chips"><span class="sc-chip sc-real">real frame, 8 Dec</span></span></h3>
+      <svg class="sc-b" viewBox="0 -76 960 690" role="img" aria-label="Real wrist frame. Each piece's axis, from base to top, is extended upwards; the lines meet near a point just above the top edge of the frame."></svg>
+      <div class="sc-ctl">
+        <button type="button" class="sc-t0" aria-pressed="true">As the camera sees it</button>
+        <button type="button" class="sc-t1" aria-pressed="false">Turned 180&deg; for the network</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="sc-res" aria-label="What the wrist-view fine-tune gave">
+    <h3 class="sc-h"><span>(c) Fine-tune: &asymp;3,000 wrist renders, 10 epochs</span><span class="sc-chips"><span class="sc-chip sc-real">measured</span></span></h3>
+    <div class="sc-rows">
+      <div class="sc-row">
+        <h4>Input 800, no fine-tune<small>class right</small></h4>
+        <div class="sc-dots sc-d3" role="img" aria-label="Class right in 1 of 12 close looks"></div>
+      </div>
+      <div class="sc-row">
+        <h4>Held-out real looks<small>class right</small></h4>
+        <div class="sc-pair"><span>before</span><div class="sc-dots sc-d4" role="img" aria-label="Before: 7 of 25"></div><span>after</span><div class="sc-dots sc-d5" role="img" aria-label="After: 25 of 25"></div></div>
+      </div>
+      <div class="sc-row">
+        <h4>Held-out renders, &ge;300&nbsp;px<small>found, all 12 types</small></h4>
+        <div class="sc-pair"><span>before</span><div class="sc-bar"><span style="width:76%;background:var(--sc-ink)"></span><em style="left:76%">76%</em></div><span>after</span><div class="sc-bar"><span style="width:98%;background:var(--sc-ok)"></span><em style="left:98%;transform:translateX(-100%);padding:0 6px 0 0;color:#fff">98%</em></div></div>
+      </div>
+    </div>
+  </section>
+  <p class="sc-sr" aria-live="polite"></p>
+  <figcaption>Shrink the frame, turn it 180&deg;, then fine-tune on wrist renders. Real looks: one dark pawn only.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-scale'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  var FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+  function txt(p,x,y,s,a){var t=el('text',Object.assign({x:x,y:y,'font-family':FONT,'font-size':12,fill:'#55524b'},a||{}),p);t.textContent=s;return t;}
+  function dots(sel,n,k,cls){var d=q(sel);for(var i=0;i<n;i++){var e=document.createElement('i');e.className=(cls||'')+(i<k?' f':'');d.appendChild(e);}var m=document.createElement('em');m.textContent=k+' / '+n;d.appendChild(m);}
+
+  /* (a) the same look at two input sizes: drawn to one pixel scale (480 svg units = 1280 input px) */
+  var BASE=[666,195], TOP=[730,547]; // pawn keypoints at 1280 (our re-created look)
+  function frame(svg,w){
+    var s=w/1280, W=1280*s*0.375, H=720*s*0.375;  // 0.375 svg units per input px
+    var cid='sc-clip'+w;
+    var defs=el('defs',{},svg), cp=el('clipPath',{id:cid},defs); el('rect',{x:0,y:0,width:W,height:H,rx:3},cp);
+    el('image',{href:'media/scale_close.jpg',x:0,y:0,width:W,height:H,'clip-path':'url(#'+cid+')',preserveAspectRatio:'none'},svg);
+    el('rect',{x:0,y:0,width:W,height:H,rx:3,fill:'none',stroke:'#1b1a17','stroke-opacity':.25},svg);
+    var k=0.375*s, x=Math.max(BASE[0],TOP[0])*k+16, y0=BASE[1]*k, y1=TOP[1]*k, h=Math.round((TOP[1]-BASE[1])*s);
+    el('path',{d:'M'+(x-5)+' '+y0+'H'+x+'V'+y1+'H'+(x-5),fill:'none',stroke:'#fff','stroke-width':3.5,'stroke-opacity':.8},svg);
+    el('path',{d:'M'+(x-5)+' '+y0+'H'+x+'V'+y1+'H'+(x-5),fill:'none',stroke:h>=300?'#e5534b':'#2e9e5b','stroke-width':1.8},svg);
+    var lx=W+10, big=h>=300;
+    if(lx>400){ lx=x+8; }
+    var inside=lx<W, ym=(y0+y1)/2;
+    if(inside) el('rect',{x:lx-6,y:ym-22,width:104,height:42,rx:4,fill:'rgba(13,12,10,.62)'},svg);
+    txt(svg,lx,ym-4,h+' px',{'font-size':15,fill:inside?'#ff9b93':'#24804a','font-family':'ui-monospace,Menlo,monospace'});
+    txt(svg,lx,ym+13,big?'pawn: too tall':'pawn: in range',{'font-size':12,fill:inside?'#f3eee3':'#55524b'});
+    return h;
+  }
+  frame(q('.sc-a1'),1280); frame(q('.sc-a2'),800);
+  dots('.sc-d1',12,3); dots('.sc-d2',12,12,'ok');
+
+  // ruler: piece height in the network's input, px
+  (function(){
+    var r=q('.sc-ruler'), L=8, R=470, X=function(v){return L+(R-L)*v/420;};
+    var pat=el('pattern',{id:'sc-hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},el('defs',{},r));
+    el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'#e5534b','stroke-width':2,'stroke-opacity':.35},pat);
+    el('rect',{x:X(300),y:14,width:X(420)-X(300),height:12,fill:'url(#sc-hatch)'},r);
+    el('line',{x1:L,x2:R,y1:26,y2:26,stroke:'#8b877d','stroke-width':1},r);
+    [0,100,200,300,400].forEach(function(v){el('line',{x1:X(v),x2:X(v),y1:26,y2:31,stroke:'#8b877d'},r);txt(r,X(v),45,v,{'text-anchor':'middle','font-size':12.5,fill:'#8b877d'});});
+    txt(r,X(300)+4,10,'never seen in training',{'font-size':12.5,fill:'#c2413a'});
+    txt(r,L,10,'pawn height in network input, px',{'font-size':11.5,fill:'#8b877d'});
+    [[352,'#e5534b','1280'],[220,'#2e9e5b','800']].forEach(function(m){
+      el('path',{d:'M'+X(m[0])+' 26 l-5 -9 h10 z',fill:m[1]},r);
+      txt(r,X(m[0]),62,'at '+m[2],{'text-anchor':'middle','font-size':12.5,fill:m[1]==='#e5534b'?'#c2413a':'#24804a'});
+    });
+  })();
+
+  /* (b) real wrist frame: piece axes and the vertical vanishing point (coordinates in 960 x 540) */
+  var KP={"vp":[541.1,-44.5],"p":[["P",870.4,307.3,934.5,372.3],["P",814.5,372.7,860.0,440.5],["P",811.4,63.3,902.9,89.2],["R",889.3,381.7,949.9,460.6],["P",738.3,195.7,791.4,249.1],["N",863.7,204.3,959.2,291.0],["p",413.8,322.0,389.5,389.9],["n",291.0,219.2,218.9,308.0],["b",385.3,245.5,327.3,342.5],["b",679.5,298.0,733.1,419.0],["R",312.0,301.9,266.3,364.1]]};
+  var sb=q('.sc-b');
+  var g=el('g',{'class':'sc-rot',style:'transform-origin:480px 270px;transform-box:view-box'},sb);
+  var defs=el('defs',{},sb), cp=el('clipPath',{id:'sc-bclip'},defs); el('rect',{x:0,y:0,width:960,height:540,rx:6},cp);
+  el('image',{href:'media/scale_wrist.jpg',x:0,y:0,width:960,height:540,'clip-path':'url(#sc-bclip)'},g);
+  var lines=el('g',{},g), keys=el('g',{},g);
+  var vp=KP.vp;
+  KP.p.forEach(function(p){
+    var bx=p[1],by=p[2],tx=p[3],ty=p[4], dx=bx-tx, dy=by-ty;     // from the top back through the base, towards the vanishing point
+    var t=(vp[1]-by)/dy; var ex=bx+dx*t, ey=vp[1];
+    el('line',{x1:tx,y1:ty,x2:ex,y2:ey,stroke:'#fff','stroke-width':3,'stroke-opacity':.35},lines);
+    el('line',{x1:bx,y1:by,x2:ex,y2:ey,stroke:'#f2c230','stroke-width':1.6,'stroke-dasharray':'6 5'},lines);
+    el('line',{x1:tx,y1:ty,x2:bx,y2:by,stroke:'#f2c230','stroke-width':2.4},lines);
+    el('circle',{cx:bx,cy:by,r:6,fill:'#e33ad1',stroke:'#fff','stroke-width':1.5},keys);
+    el('circle',{cx:tx,cy:ty,r:6,fill:'#35b6e0',stroke:'#fff','stroke-width':1.5},keys);
+  });
+  el('circle',{cx:vp[0],cy:vp[1],r:16,fill:'rgba(242,194,48,.18)',stroke:'#1b1a17','stroke-width':1.6},g);
+  el('circle',{cx:vp[0],cy:vp[1],r:3,fill:'#1b1a17'},g);
+  var vpl=txt(sb,vp[0]+26,vp[1]-6,'vertical vanishing point',{'font-size':23,fill:'#1b1a17'});
+  var vpl2=txt(sb,vp[0]+26,vp[1]+17,'just above the frame',{'font-size':20,fill:'#8b877d'});
+  var headl=txt(sb,8,570,'heads point down',{'font-size':21,fill:'#55524b'});
+  var kl=el('g',{style:'transition:opacity .4s'},sb), kn=KP.p[7];
+  [['base',kn[1]+12,kn[2]-8,'#e33ad1'],['top',kn[3]-12,kn[4]+24,'#35b6e0']].forEach(function(a){
+    txt(kl,a[1],a[2],a[0],{'font-size':22,fill:'#fff',stroke:'rgba(13,12,10,.75)','stroke-width':5,'paint-order':'stroke','text-anchor':a[0]==='top'?'end':'start'});
+  });
+  var b0=q('.sc-t0'), b1=q('.sc-t1'), sr=q('.sc-sr'), turned=false;
+  function setTurn(on){
+    turned=on; g.style.transform=on?'rotate(180deg)':'rotate(0deg)';
+    b0.setAttribute('aria-pressed',on?'false':'true'); b1.setAttribute('aria-pressed',on?'true':'false');
+    var vx=960-vp[0], vy=540-vp[1];
+    if(on){vpl.setAttribute('x',vx+26);vpl.setAttribute('y',vy+2);vpl2.setAttribute('x',vx+26);vpl2.setAttribute('y',vy+27);vpl2.textContent='now below the frame';headl.setAttribute('y',-30);headl.textContent='heads point up, as trained';kl.style.opacity=0;}
+    else{vpl.setAttribute('x',vp[0]+26);vpl.setAttribute('y',vp[1]-6);vpl2.setAttribute('x',vp[0]+26);vpl2.setAttribute('y',vp[1]+20);vpl2.textContent='just above the frame';headl.setAttribute('y',570);headl.textContent='heads point down';kl.style.opacity=1;}
+    sr.textContent=on?'Frame turned 180 degrees: pieces now stand heads up.':'Frame as the camera sees it: pieces stand heads down.';
+  }
+  b0.addEventListener('click',function(){setTurn(false);});
+  b1.addEventListener('click',function(){setTurn(true);});
+  if(/[#&?]scale-turn/.test(location.href)) setTurn(true);
+
+  /* (c) results */
+  dots('.sc-d3',12,1); dots('.sc-d4',25,7); dots('.sc-d5',25,25,'ok');
+})();
+</script>

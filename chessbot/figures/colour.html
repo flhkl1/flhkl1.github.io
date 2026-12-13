@@ -1,0 +1,118 @@
+<style>
+#fig-colour{
+  --o-paper:var(--paper,#faf8f3); --o-ink:var(--ink,#1b1a17); --o-soft:var(--soft,#55524b);
+  --o-faint:var(--faint,#8b877d); --o-rule:var(--rule,#e4dfd3); --o-wood:var(--wood,#9a5b2e);
+  --o-wood-soft:var(--wood-soft,#f1e7da); --o-err:var(--c-error,#e5534b); --o-ok:var(--c-ok,#2e9e5b);
+  --o-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --o-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-colour .co-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+#fig-colour .co-h{font-family:var(--o-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--o-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--o-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:400}
+#fig-colour .co-chip{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--o-soft);border:1px solid var(--o-rule);border-radius:999px;padding:1px 9px;white-space:nowrap}
+#fig-colour .co-stage{position:relative;aspect-ratio:720/405;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a);touch-action:none;cursor:ew-resize}
+#fig-colour .co-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;background:none}
+#fig-colour .co-stage .co-after{clip-path:inset(0 0 0 50%)}
+#fig-colour .co-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fig-colour .co-tag{position:absolute;top:10px;font-family:var(--o-sans);font-size:12px;color:#fff;background:rgba(13,12,10,.62);border-radius:999px;padding:3px 10px;pointer-events:none;white-space:nowrap}
+#fig-colour .co-tag.l{left:10px} #fig-colour .co-tag.r{right:10px}
+#fig-colour .co-wipe{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-family:var(--o-sans);font-size:12.5px;color:var(--o-soft);margin-top:10px}
+#fig-colour input[type=range]{width:100%;margin:0;accent-color:var(--o-wood)}
+#fig-colour .co-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#fig-colour button{font-family:var(--o-sans);font-size:13px;line-height:1.2;color:var(--o-ink);background:transparent;border:1px solid var(--o-ink);border-radius:999px;padding:6px 13px;cursor:pointer}
+#fig-colour button:hover{background:var(--o-wood-soft)}
+#fig-colour button[aria-pressed="true"]{background:var(--o-ink);color:var(--o-paper)}
+#fig-colour button:focus-visible,#fig-colour input:focus-visible{outline:2px solid var(--o-wood);outline-offset:2px}
+#fig-colour .co-hist{display:block;width:100%;height:auto;overflow:visible}
+#fig-colour .co-hl{font-family:var(--o-sans);font-size:12.5px;color:var(--o-ink);margin:0 0 2px;display:flex;justify-content:space-between;gap:10px}
+#fig-colour .co-hl span:last-child{font-family:var(--o-mono);font-size:12px;color:var(--o-soft);font-variant-numeric:tabular-nums}
+#fig-colour .co-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){#fig-colour .co-hist text{font-size:14px}}
+@media (max-width:820px){#fig-colour .co-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<figure class="cv wide" id="fig-colour">
+  <div class="co-grid">
+    <section aria-label="Overhead camera frame before and after colour calibration">
+      <h3 class="co-h"><span>The overhead camera, before and after</span><span class="co-chip">real frames, 21&nbsp;Nov</span></h3>
+      <div class="co-stage">
+        <img class="co-before" src="media/colour_before.jpg" alt="Overhead frame as the camera locked itself: strong blue-cyan cast, light squares blown out to white" width="720" height="405">
+        <img class="co-after" src="media/colour_after.jpg" alt="The same view after calibration: neutral colour, light squares grey-white with texture" width="720" height="405">
+        <svg viewBox="0 0 720 405" aria-hidden="true"></svg>
+        <span class="co-tag l">before</span><span class="co-tag r co-tagr">after</span>
+      </div>
+      <div class="co-wipe"><label for="co-w">before</label><input id="co-w" type="range" min="0" max="100" value="50" aria-label="Wipe between before and after"><span>after</span></div>
+      <div class="co-steps" role="group" aria-label="Calibration step shown on the right of the wipe">
+        <button type="button" data-s="0" aria-pressed="false">1&ndash;2 &middot; gain 255&rarr;127, 4300&nbsp;K</button>
+        <button type="button" data-s="1" aria-pressed="true">3 &middot; R&times;1.056 G&times;0.970 B&times;0.979</button>
+      </div>
+    </section>
+    <section aria-label="Histograms of the light squares' red, green and blue values">
+      <h3 class="co-h"><span>The light squares&rsquo; R, G, B</span><span class="co-chip">29 squares, from the lattice</span></h3>
+      <p class="co-hl"><span>before</span><span class="co-m0"></span></p>
+      <svg class="co-hist co-h0" viewBox="0 0 400 132" role="img" aria-label="Histogram of the light squares before calibration: green and blue pile up at 255"></svg>
+      <p class="co-hl" style="margin-top:14px"><span class="co-lab1">after</span><span class="co-m1"></span></p>
+      <svg class="co-hist co-h1" viewBox="0 0 400 132" role="img" aria-label="Histogram of the light squares after calibration"></svg>
+    </section>
+  </div>
+  <p class="co-sr" aria-live="polite"></p>
+  <figcaption>The board&rsquo;s light squares are the white reference: lower gain until nothing clips, then neutralise.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-colour'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  var D={"st":{"before":{"med":[211.0,255.0,255.0],"hist":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,336,263,426,609,1106,583,1873,3204,2174,3956,1848,1980,3277,1694,476,536,11,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,24471],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,341,24133]],"clip":[0.0,0.97,0.874]},"temp":{"med":[178.0,194.0,192.0],"hist":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,524,786,1719,4227,5873,4448,3289,2684,745,184,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,179,713,941,1776,3435,7060,3899,3539,1992,564,353,28,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,168,679,486,1085,2907,3341,8091,4676,2107,693,232,11,0,0,0,0,0,0,0,0,0,0]],"clip":[0.0,0.0,0.0]},"after":{"med":[189.0,189.0,188.0],"hist":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,149,720,1173,2492,5127,4699,4053,3848,1365,761,92,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,447,614,1118,1932,4022,8374,3490,3245,424,678,130,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,617,564,896,2037,4518,8091,4676,2107,693,232,11,0,0,0,0,0,0,0,0,0,0,0]],"clip":[0.0,0.0,0.0]}},"sq":[[[178.9,82.0],[201.9,79.0],[205.8,98.6],[182.6,101.8]],[[254.6,72.1],[276.8,69.2],[281.5,88.3],[259.1,91.4]],[[327.7,62.6],[349.2,59.7],[354.6,78.4],[333.0,81.4]],[[398.4,53.3],[419.1,50.6],[425.3,68.9],[404.3,71.7]],[[224.0,109.8],[247.0,106.6],[251.5,126.7],[228.2,130.0]],[[299.7,99.3],[321.9,96.2],[327.2,115.8],[304.8,119.1]],[[372.8,89.1],[394.2,86.2],[400.3,105.3],[378.6,108.5]],[[443.4,79.3],[464.1,76.5],[470.9,95.2],[450.0,98.2]],[[191.5,149.7],[215.3,146.2],[219.6,167.4],[195.5,171.0]],[[270.0,138.1],[293.0,134.7],[298.1,155.4],[274.9,159.0]],[[345.7,127.0],[367.9,123.7],[373.9,143.9],[351.4,147.3]],[[418.8,116.3],[440.3,113.1],[446.9,132.8],[425.3,136.1]],[[238.5,179.3],[262.4,175.6],[267.3,197.4],[243.2,201.3]],[[317.1,167.1],[340.1,163.5],[345.9,184.8],[322.6,188.6]],[[465.9,144.0],[487.3,140.7],[494.6,160.9],[473.0,164.4]],[[205.1,223.1],[229.9,219.0],[234.6,242.1],[209.5,246.3]],[[286.7,209.7],[310.6,205.8],[316.1,228.2],[292.0,232.3]],[[441.0,184.3],[463.1,180.7],[470.4,202.0],[448.0,205.8]],[[254.4,254.9],[279.2,250.6],[284.5,274.4],[259.4,278.9]],[[336.0,240.7],[359.9,236.6],[366.1,259.7],[342.0,264.1]],[[414.5,227.1],[437.5,223.1],[444.6,245.7],[421.4,249.8]],[[490.2,214.0],[512.4,210.1],[520.3,232.1],[497.9,236.1]],[[220.0,303.1],[245.8,298.3],[250.9,323.5],[224.7,328.5]],[[304.9,287.5],[329.7,283.0],[335.7,307.5],[310.6,312.2]],[[386.5,272.6],[410.3,268.2],[417.3,292.0],[393.2,296.6]],[[465.0,258.2],[487.9,253.9],[495.8,277.1],[472.6,281.5]],[[271.7,337.3],[297.5,332.3],[303.3,358.3],[277.2,363.5]],[[438.1,305.1],[462.0,300.5],[469.7,325.1],[445.6,329.9]],[[516.6,289.9],[539.5,285.5],[548.1,309.4],[524.9,314.0]]],"g":[1.0559,0.9696,0.9788],"raw":[179.8,195.8,194.0]};
+  var STAGES=[{k:'temp',img:'media/colour_temp.jpg',name:'gain + 4300 K (reconstructed)'},
+    {k:'after',img:'media/colour_after.jpg',name:'after'}];
+  var cur=1;
+  var stage=q('.co-stage'), aft=q('.co-after'), wipe=q('#co-w'), tagr=q('.co-tagr'), sr=q('.co-sr');
+  // light-square patch outlines
+  var ov=q('.co-stage svg');
+  D.sq.forEach(function(s){el('polygon',{points:s.map(function(p){return p.join(',');}).join(' '),fill:'none',stroke:'#f2c230','stroke-width':1.3,'stroke-opacity':.9},ov);});
+  var divider=el('line',{x1:360,y1:0,x2:360,y2:405,stroke:'#fff','stroke-width':2},ov);
+  var knob=el('g',{},ov); el('circle',{cx:0,cy:202,r:13,fill:'#fff','fill-opacity':.92},knob);
+  el('path',{d:'M-5 196 L-10 202 L-5 208 M5 196 L10 202 L5 208',fill:'none',stroke:'#1b1a17','stroke-width':1.6},knob);
+  function setWipe(v){wipe.value=v;aft.style.clipPath='inset(0 0 0 '+v+'%)';var x=7.2*v;divider.setAttribute('x1',x);divider.setAttribute('x2',x);knob.setAttribute('transform','translate('+x+' 0)');
+    wipe.setAttribute('aria-valuetext',Math.round(100-v)+' percent after');}
+  wipe.addEventListener('input',function(){setWipe(+wipe.value);});
+  var dragging=false;
+  function fromPtr(e){var r=stage.getBoundingClientRect();setWipe(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)));}
+  stage.addEventListener('pointerdown',function(e){dragging=true;stage.setPointerCapture(e.pointerId);fromPtr(e);});
+  stage.addEventListener('pointermove',function(e){if(dragging)fromPtr(e);});
+  stage.addEventListener('pointerup',function(){dragging=false;});
+  // histograms
+  var COL=['#d1453b','#2e9e5b','#2a78b8'];
+  function hist(svg,st,label){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var x0=8,x1=392,y0=24,y1=108, H=st.hist, tot=0; H[0].forEach(function(v){tot+=v;});
+    function X(v){return x0+(x1-x0)*v/256;}
+    var mx=0;H.forEach(function(h){h.forEach(function(v,i){if(i<63)mx=Math.max(mx,v);});});
+    mx=Math.max(mx,tot*0.04);
+    el('line',{x1:x0,y1:y1,x2:x1,y2:y1,stroke:'#1b1a17','stroke-width':1},svg);
+    [0,64,128,192,255].forEach(function(v){var t=el('text',{x:X(v),y:y1+14,'text-anchor':v===0?'start':(v===255?'end':'middle'),'font-size':10.5,fill:'#8b877d','font-family':'var(--o-sans)'},svg);t.textContent=v;});
+    // target and clip lines
+    el('line',{x1:X(200),y1:2,x2:X(200),y2:y1,stroke:'#1b1a17','stroke-width':1,'stroke-dasharray':'3 3'},svg);
+    var tt=el('text',{x:X(200)+4,y:12,'text-anchor':'start','font-size':10.5,fill:'#1b1a17','font-family':'var(--o-sans)'},svg);tt.textContent='target 200';
+    el('rect',{x:X(252),y:2,width:X(256)-X(252),height:y1-2,fill:'rgba(229,83,75,.12)'},svg);
+    H.forEach(function(h,c){
+      var d='M'+X(0)+' '+y1;
+      h.forEach(function(v,i){var y=y1-(y1-y0)*Math.min(1,v/mx);d+=' L'+X(i*4)+' '+y.toFixed(1)+' L'+X(i*4+4)+' '+y.toFixed(1);});
+      d+=' L'+X(256)+' '+y1+' Z';
+      el('path',{d:d,fill:COL[c],'fill-opacity':.13,stroke:COL[c],'stroke-width':1.4,'stroke-linejoin':'round'},svg);
+    });
+    // clipped channels: label the pile at 255
+    var cl=st.clip.map(function(v,i){return v>0.02?['R','G','B'][i]+' '+Math.round(v*100)+'%':null;}).filter(Boolean);
+    if(cl.length){var t=el('text',{x:X(0),y:12,'text-anchor':'start','font-size':11,fill:'#e5534b','font-family':'var(--o-sans)'},svg);t.textContent='clipped at 255: '+cl.join(', ');}
+  }
+  function med(st){return 'R '+st.med[0].toFixed(0)+' · G '+st.med[1].toFixed(0)+' · B '+st.med[2].toFixed(0);}
+  hist(q('.co-h0'),D.st.before); q('.co-m0').textContent=med(D.st.before);
+  var btns=root.querySelectorAll('.co-steps button');
+  function show(i){cur=i;var S=STAGES[i];aft.src=S.img;tagr.textContent=S.name;
+    for(var k=0;k<btns.length;k++)btns[k].setAttribute('aria-pressed',k===i?'true':'false');
+    q('.co-lab1').textContent=S.name; q('.co-m1').textContent=med(D.st[S.k]); hist(q('.co-h1'),D.st[S.k]);
+    sr.textContent='Showing '+S.name+'. Light squares median '+med(D.st[S.k])+'.';}
+  root.querySelector('.co-steps').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(+b.dataset.s);});
+  setWipe(50); show(1);
+})();
+</script>

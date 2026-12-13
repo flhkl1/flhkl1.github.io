@@ -1,0 +1,203 @@
+<style>
+#fig-pnp{
+  --p-paper:var(--paper,#faf8f3); --p-ink:var(--ink,#1b1a17); --p-soft:var(--soft,#55524b);
+  --p-faint:var(--faint,#8b877d); --p-rule:var(--rule,#e4dfd3); --p-wood:var(--wood,#9a5b2e);
+  --p-wood-soft:var(--wood-soft,#f1e7da); --p-meas:var(--c-measured,#2a78b8); --p-belief:var(--c-belief,#8b877d);
+  --p-err:var(--c-error,#e5534b); --p-ok:var(--c-ok,#2e9e5b);
+  --p-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --p-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-pnp .pn-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+#fig-pnp .pn-h{font-family:var(--p-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--p-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:400}
+#fig-pnp .pn-chip{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--p-soft);border:1px solid var(--p-rule);border-radius:999px;padding:1px 9px;white-space:nowrap}
+#fig-pnp .pn-stage{position:relative;aspect-ratio:589/331;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a)}
+#fig-pnp .pn-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:0;background:none;filter:saturate(.8) brightness(.92)}
+#fig-pnp .pn-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fig-pnp .pn-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--p-sans);font-size:12px;color:var(--p-soft);margin-top:10px}
+#fig-pnp .pn-key svg{display:inline-block;vertical-align:-3px;margin-right:5px}
+#fig-pnp .pn-math{font-family:var(--p-mono);font-size:13px;color:var(--p-ink);background:var(--p-wood-soft);border-radius:4px;padding:9px 12px;margin:14px 0 6px;line-height:1.65}
+#fig-pnp .pn-math span{color:var(--p-soft)}
+#fig-pnp .pn-read{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end;font-family:var(--p-sans)}
+#fig-pnp .pn-big{font-family:var(--p-mono);font-size:30px;line-height:1;color:var(--p-err);font-variant-numeric:tabular-nums}
+#fig-pnp .pn-big.ok{color:var(--p-ok)}
+#fig-pnp .pn-unit{font-size:12.5px;color:var(--p-soft);line-height:1.35;padding-bottom:2px}
+#fig-pnp .pn-plot{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+#fig-pnp .pn-btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+#fig-pnp button{font-family:var(--p-sans);font-size:13px;line-height:1.2;color:var(--p-ink);background:transparent;border:1px solid var(--p-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-pnp button:hover{background:var(--p-wood-soft)}
+#fig-pnp button.fill{background:var(--p-ink);color:var(--p-paper)}
+#fig-pnp button:disabled{opacity:.38;cursor:default}
+#fig-pnp button:focus-visible,#fig-pnp input:focus-visible{outline:2px solid var(--p-wood);outline-offset:2px}
+#fig-pnp .pn-sl{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px}
+#fig-pnp .pn-s{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-family:var(--p-sans);font-size:12px;color:var(--p-soft)}
+#fig-pnp .pn-s output{font-family:var(--p-mono);font-size:12px;color:var(--p-ink);font-variant-numeric:tabular-nums}
+#fig-pnp .pn-s input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--p-wood)}
+#fig-pnp .pn-sub{font-family:var(--p-sans);font-size:12px;color:var(--p-faint);margin:16px 0 0}
+#fig-pnp .pn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:820px){#fig-pnp .pn-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<figure class="cv wide" id="fig-pnp">
+  <div class="pn-grid">
+    <section aria-label="Corners measured in a wrist frame, and the corners a guessed pose predicts">
+      <h3 class="pn-h"><span>Where must the camera be?</span><span class="pn-chip">real wrist frame, 8&nbsp;Dec</span></h3>
+      <div class="pn-stage">
+        <img src="media/wrist_pipeline_a.jpg" alt="Wrist-camera frame looking down at the wooden board and pieces" width="589" height="331">
+        <svg viewBox="0 0 589 331" aria-hidden="true"></svg>
+      </div>
+      <div class="pn-key" aria-hidden="true">
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="3.6" fill="#2a78b8" stroke="#fff" stroke-width="1"/></svg>found corners (19)</span>
+        <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#c9c4b8" stroke-width="1.5" stroke-dasharray="3 2.4"/></svg>guess predicts (49)</span>
+        <span><svg width="18" height="10"><line x1="1" y1="5" x2="17" y2="5" stroke="#e5534b" stroke-width="2"/></svg>reprojection error</span>
+      </div>
+      <div class="pn-math">X<sub>k</sub> = (s&middot;i, s&middot;j, 0), s = 42 mm<br>
+        R, t = argmin &Sigma;<sub>k</sub> &rho;( &#8214; u<sub>k</sub> &minus; &pi;(K [R|t] X<sub>k</sub>) &#8214; )</div>
+    </section>
+
+    <section aria-label="Pose guess and solver">
+      <h3 class="pn-h"><span>Guess, then solve</span><span class="pn-chip">solved live; guess is ours</span></h3>
+      <div class="pn-read">
+        <span class="pn-big" aria-live="off">0.0</span><span class="pn-unit">px rms reprojection error<br><span class="pn-hread">camera 131&nbsp;mm above the board</span></span>
+      </div>
+      <svg class="pn-plot" viewBox="0 0 400 96" role="img" aria-label="Reprojection error after each solver iteration"></svg>
+      <div class="pn-btns">
+        <button type="button" class="pn-solve fill">Solve</button>
+        <button type="button" class="pn-step">One step</button>
+        <button type="button" class="pn-reset">New guess</button>
+      </div>
+      <p class="pn-sub">guessed pose</p>
+      <div class="pn-sl"></div>
+      <p class="pn-sr" aria-live="polite"></p>
+    </section>
+  </div>
+  <figcaption>Known board corners pin down the camera: solve for the pose that predicts the detections.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-pnp'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  // camera intrinsics of this 589x331 undistorted half-size frame (wrist K scaled by 589/1280)
+  var W=589,H=331,FX=226.894,FY=225.519,CX=297.205,CY=167.453,S=42,PXS=1280/589;
+  // detected corners: [i, j, u, v]  (board corner (i,j) at (S*i, S*j, 0))
+  var PTS=[[3,2,480.8,9.0],[1,3,242.5,14.1],[4,2,557.5,61.4],[0,4,139.1,61.5],[2,3,329.2,62.3],[1,4,220.1,100.5],[3,3,402.7,103.9],[2,4,290.1,134.9],[4,3,466.6,140.6],[1,5,204.4,158.2],[3,4,352.2,164.7],[5,3,525.0,173.9],[2,5,264.8,183.9],[6,3,579.9,203.3],[3,5,318.1,208.0],[5,4,460.0,216.5],[4,5,369.0,228.2],[3,6,292.4,240.5],[5,5,413.3,248.6]];
+  var D2R=Math.PI/180;
+  // pose p = [x, y, h, yaw, roll, tilt]; camera centre (x, y, -h); R_cw = Rz(yaw) Ry(roll) Rx(tilt)
+  var SPEC=[{n:'x',lab:'across',u:'mm',min:23,max:123,st:1},{n:'y',lab:'along',u:'mm',min:57,max:157,st:1},{n:'h',lab:'height',u:'mm',min:70,max:170,st:1},
+            {n:'yaw',lab:'yaw',u:'°',min:-55,max:5,st:.5},{n:'roll',lab:'roll',u:'°',min:-36,max:24,st:.5},{n:'tilt',lab:'tilt',u:'°',min:-66,max:-6,st:.5}];
+  var GUESSES=[[89,95,131,-17,-10,-30],[58,121,98,-33,-1,-43],[86,118,128,-31,-12,-29],[62,96,104,-19,-2,-42]];
+  var gi=0, p=GUESSES[0].slice();
+  function rot(p){var a=p[3]*D2R,b=p[4]*D2R,c=p[5]*D2R,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
+    // Rz(a) Ry(b) Rx(c)
+    return [[ca*cb, ca*sb*sc-sa*cc, ca*sb*cc+sa*sc],[sa*cb, sa*sb*sc+ca*cc, sa*sb*cc-ca*sc],[-sb, cb*sc, cb*cc]];}
+  function proj(p,X,Y){var R=rot(p),dx=X-p[0],dy=Y-p[1],dz=0+p[2];
+    var xc=R[0][0]*dx+R[1][0]*dy+R[2][0]*dz, yc=R[0][1]*dx+R[1][1]*dy+R[2][1]*dz, zc=R[0][2]*dx+R[1][2]*dy+R[2][2]*dz;
+    if(zc<5) return null; return [FX*xc/zc+CX, FY*yc/zc+CY];}
+  function resid(p){var r=[];PTS.forEach(function(k){var u=proj(p,k[0]*S,k[1]*S);if(!u){r.push(200,200);}else{r.push(u[0]-k[2],u[1]-k[3]);}});return r;}
+  function rms(p){var r=resid(p),s=0;for(var i=0;i<r.length;i+=2)s+=r[i]*r[i]+r[i+1]*r[i+1];return Math.sqrt(s/(r.length/2))*PXS;}
+  // one Gauss-Newton step with Huber weights (delta = 2 px) and a little Levenberg damping
+  function gnStep(p){
+    var r=resid(p), n=r.length, J=[], eps=[.05,.05,.05,.02,.02,.02];
+    for(var j=0;j<6;j++){var a=p.slice(),b=p.slice();a[j]+=eps[j];b[j]-=eps[j];var ra=resid(a),rb=resid(b),col=[];for(var i=0;i<n;i++)col.push((ra[i]-rb[i])/(2*eps[j]));J.push(col);}
+    var w=[];for(i=0;i<n;i+=2){var e=Math.hypot(r[i],r[i+1]),wi=e<=2?1:2/e;w.push(wi,wi);}
+    var A=[],g=[];for(var a1=0;a1<6;a1++){A.push([]);var s=0;for(i=0;i<n;i++)s+=J[a1][i]*w[i]*r[i];g.push(-s);
+      for(var b1=0;b1<6;b1++){var t=0;for(i=0;i<n;i++)t+=J[a1][i]*w[i]*J[b1][i];A[a1].push(t);}}
+    for(a1=0;a1<6;a1++)A[a1][a1]*=1.001;
+    var d=solve6(A,g); return p.map(function(v,k){return v+d[k];});
+  }
+  function solve6(A,b){var n=6,M=A.map(function(r,i){return r.concat([b[i]]);});
+    for(var c=0;c<n;c++){var piv=c;for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;var t=M[c];M[c]=M[piv];M[piv]=t;
+      for(r=0;r<n;r++){if(r===c)continue;var f=M[r][c]/M[c][c];for(var k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+    return M.map(function(r,i){return r[n]/r[i];});}
+
+  /* ---------- drawing ---------- */
+  var sv=q('.pn-stage svg'), gGrid=el('g',{},sv), gErr=el('g',{},sv), gPred=el('g',{},sv), gMeas=el('g',{},sv);
+  var big=q('.pn-big'), hread=q('.pn-hread'), sr=q('.pn-sr');
+  PTS.forEach(function(k){el('circle',{cx:k[2],cy:k[3],r:3.8,fill:'#2a78b8',stroke:'#fff','stroke-width':1.1},gMeas);});
+  function draw(){
+    [gGrid,gErr,gPred].forEach(function(g){while(g.firstChild)g.removeChild(g.firstChild);});
+    // board lines as the guess sees them (dashed belief), squares -1..7
+    for(var L=-1;L<=7;L++){
+      var a=[],b=[];for(var t=-1;t<=7.001;t+=.25){var u=proj(p,t*S,L*S),v=proj(p,L*S,t*S);if(u)a.push(u);if(v)b.push(v);}
+      [a,b].forEach(function(pts){if(pts.length>1)el('polyline',{points:pts.map(function(z){return z[0].toFixed(1)+','+z[1].toFixed(1);}).join(' '),fill:'none',stroke:'#e9e4d8','stroke-opacity':.45,'stroke-width':1,'stroke-dasharray':'4 4'},gGrid);});
+    }
+    for(var j=0;j<7;j++)for(var i=0;i<7;i++){var u=proj(p,i*S,j*S);if(!u||u[0]<-20||u[0]>W+20||u[1]<-20||u[1]>H+20)continue;
+      el('circle',{cx:u[0],cy:u[1],r:6.5,fill:'none',stroke:'rgba(13,12,10,.55)','stroke-width':3},gPred);
+      el('circle',{cx:u[0],cy:u[1],r:6.5,fill:'none',stroke:'#d8d3c7','stroke-width':1.5,'stroke-dasharray':'3.2 2.6'},gPred);}
+    PTS.forEach(function(k){var u=proj(p,k[0]*S,k[1]*S);if(!u)return;
+      el('line',{x1:k[2],y1:k[3],x2:u[0],y2:u[1],stroke:'#e5534b','stroke-width':2,'stroke-linecap':'round'},gErr);});
+    var e=rms(p); big.textContent=e<10?e.toFixed(1):e.toFixed(0); big.classList.toggle('ok',e<6);
+    hread.textContent='camera '+Math.round(p[2])+' mm above the board';
+    syncSliders();
+  }
+  /* ---------- sliders ---------- */
+  var slWrap=q('.pn-sl'), inputs=[], outs=[];
+  SPEC.forEach(function(s,k){var d=document.createElement('label');d.className='pn-s';
+    d.innerHTML='<span>'+s.lab+'</span><output></output><input type="range" min="'+s.min+'" max="'+s.max+'" step="'+s.st+'">';
+    slWrap.appendChild(d);var inp=d.querySelector('input');inputs.push(inp);outs.push(d.querySelector('output'));
+    inp.addEventListener('input',function(){stop();p[k]=+inp.value;hist=[];draw();plot();});});
+  function syncSliders(){SPEC.forEach(function(s,k){inputs[k].value=p[k];var v=s.u==='°'?p[k].toFixed(1)+'°':Math.round(p[k])+' mm';outs[k].textContent=v;
+    inputs[k].setAttribute('aria-valuetext',s.lab+' '+v);});}
+  /* ---------- the error plot ---------- */
+  var pl=q('.pn-plot'), hist=[];
+  function plot(){
+    while(pl.firstChild)pl.removeChild(pl.firstChild);
+    var x0=30,x1=392,y0=8,y1=74, N=8, ymax=Math.max(10,hist.length?hist[0]:rms(p));
+    function X(i){return x0+(x1-x0)*i/N;} function Y(v){return y1-(y1-y0)*Math.min(v,ymax)/ymax;}
+    el('line',{x1:x0,y1:y1,x2:x1,y2:y1,stroke:'#e4dfd3'},pl);
+    el('line',{x1:x0,y1:y0,x2:x0,y2:y1,stroke:'#e4dfd3'},pl);
+    var t=el('text',{x:x0-5,y:y0+4,'text-anchor':'end','font-size':10,fill:'#8b877d','font-family':'var(--p-sans)'},pl);t.textContent=Math.round(ymax);
+    t=el('text',{x:x0-5,y:y1+3,'text-anchor':'end','font-size':10,fill:'#8b877d','font-family':'var(--p-sans)'},pl);t.textContent='0';
+    t=el('text',{x:x0,y:y1+16,'font-size':10.5,fill:'#8b877d','font-family':'var(--p-sans)'},pl);t.textContent='start';
+    t=el('text',{x:x1,y:y1+16,'text-anchor':'end','font-size':10.5,fill:'#8b877d','font-family':'var(--p-sans)'},pl);t.textContent='iteration '+N;
+    if(!hist.length){var tt=el('text',{x:(x0+x1)/2,y:(y0+y1)/2+4,'text-anchor':'middle','font-size':11.5,fill:'#8b877d','font-family':'var(--p-sans)'},pl);tt.textContent='press Solve';return;}
+    el('polyline',{points:hist.map(function(v,i){return X(i)+','+Y(v);}).join(' '),fill:'none',stroke:'#e5534b','stroke-width':1.6},pl);
+    hist.forEach(function(v,i){el('circle',{cx:X(i),cy:Y(v),r:3,fill:i===hist.length-1&&v<6?'#2e9e5b':'#e5534b'},pl);});
+    var last=hist[hist.length-1], lx=X(hist.length-1);
+    t=el('text',{x:Math.min(lx+6,x1),y:Y(last)-7,'text-anchor':lx+6>x1-40?'end':'start','font-size':11,fill:'#1b1a17','font-family':'var(--p-sans)'},pl);t.textContent=last.toFixed(1)+' px';
+  }
+  /* ---------- solving, animated ---------- */
+  var anim=0, timer=0, running=false, visible=true;
+  var bSolve=q('.pn-solve'), bStep=q('.pn-step'), bReset=q('.pn-reset');
+  function smoother(t){return t*t*t*(t*(t*6-15)+10);}
+  function tweenTo(np,done){
+    cancelAnimationFrame(anim);var from=p.slice();
+    if(reduce){p=np;draw();done&&done();return;}
+    var t0=performance.now(),Dur=650;
+    (function f(now){if(!root.isConnected)return;var k=smoother(Math.min(1,(now-t0)/Dur));p=from.map(function(v,i){return v+(np[i]-v)*k;});draw();
+      if(k<1)anim=requestAnimationFrame(f);else{p=np;draw();done&&done();}})(t0);
+  }
+  function step(done){
+    if(!hist.length)hist=[rms(p)];
+    var np=gnStep(p);
+    tweenTo(np,function(){hist.push(rms(p));plot();done&&done();});
+  }
+  function stop(){running=false;clearTimeout(timer);cancelAnimationFrame(anim);bSolve.disabled=false;bStep.disabled=false;}
+  function solve(){
+    if(running)return;running=true;bSolve.disabled=true;bStep.disabled=true;hist=[rms(p)];plot();
+    (function go(){step(function(){
+      var n=hist.length, conv=n>2&&Math.abs(hist[n-2]-hist[n-1])<0.02;
+      if(!running)return;
+      if(conv||n>8){stop();sr.textContent='Solved: '+hist[n-1].toFixed(1)+' pixels rms, camera '+Math.round(p[2])+' millimetres above the board.';return;}
+      timer=setTimeout(function(){ if(visible) go(); else waitVisible(go); },reduce?0:180);
+    });})();
+  }
+  var pending=null; function waitVisible(fn){pending=fn;}
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&pending){var f=pending;pending=null;f();}}).observe(root);}
+  bSolve.addEventListener('click',solve);
+  bStep.addEventListener('click',function(){stop();bStep.disabled=true;step(function(){bStep.disabled=false;});});
+  bReset.addEventListener('click',function(){stop();gi=(gi+1)%GUESSES.length;hist=[];tweenTo(GUESSES[gi].slice(),function(){plot();});});
+  // drag on the frame to slide the guessed camera across / along the board
+  var stage=q('.pn-stage'), drag=null;
+  stage.style.touchAction='none'; stage.style.cursor='grab';
+  stage.addEventListener('pointerdown',function(e){stop();hist=[];plot();drag={x:e.clientX,y:e.clientY,p:p.slice()};stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointermove',function(e){if(!drag)return;var r=stage.getBoundingClientRect(),k=W/r.width,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+    // move the camera so the board follows the pointer: rotate the image drag into board axes using the yaw
+    var a=drag.p[3]*D2R, sc=drag.p[2]/FX;
+    p[0]=Math.max(23,Math.min(123,drag.p[0]-(Math.cos(a)*dx-Math.sin(a)*dy)*sc));
+    p[1]=Math.max(57,Math.min(157,drag.p[1]-(Math.sin(a)*dx+Math.cos(a)*dy)*sc));draw();});
+  stage.addEventListener('pointerup',function(){drag=null;});
+  draw(); plot();
+})();
+</script>

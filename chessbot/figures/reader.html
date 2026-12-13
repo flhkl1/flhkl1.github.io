@@ -53,7 +53,7 @@
 #fig-reader .rd-ctl label{display:flex;align-items:center;gap:10px;white-space:nowrap;flex-wrap:wrap}
 #fig-reader .rd-ctl input[type=range]{width:140px;max-width:40vw;accent-color:var(--rd-ink)}
 #fig-reader .rd-ctl output{font-family:var(--rd-mono);font-variant-numeric:tabular-nums;color:var(--rd-ink);min-width:1.4em}
-#fig-reader .rd-ctl .rd-fine{color:var(--rd-faint);font-size:12px;flex-basis:100%}
+#fig-reader .rd-chip,#fig-reader .rd-h .rd-chip{font:11px/1.6 var(--rd-sans);letter-spacing:.02em;color:var(--c-sim,#6b5ca5);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap;margin-left:6px}
 @media (max-width:640px){#fig-reader .rd-main{grid-template-columns:1fr;gap:22px}#fig-reader svg.rd-board{max-width:none}}
 </style>
 <figure class="cv wide" id="fig-reader">
@@ -67,12 +67,12 @@
   </div>
   <div class="rd-main">
     <div>
-      <p class="rd-h">What the camera reads <span>&middot; occupancy and colour, no piece types</span></p>
+      <p class="rd-h">Camera read <span>&middot; colour only</span> <span class="rd-chip">illustration</span></p>
       <svg class="rd-board" viewBox="0 0 352 352" role="img" aria-label="Camera read of the board"></svg>
-      <div class="rd-legend"><span><i class="w"></i>white piece</span><span><i class="b"></i>black piece</span><span class="rd-lh" hidden><i class="h"></i>hand: occupied, colour unknown</span><span><i class="x"></i>disagrees with the move in focus</span></div>
+      <div class="rd-legend"><span class="rd-lh" hidden><i class="h"></i>hand: colour unknown</span><span><i class="x"></i>mismatch</span></div>
     </div>
     <div>
-      <p class="rd-h">Legal moves, ranked by mismatch <span>&middot; squares that disagree with the read</span></p>
+      <p class="rd-h">Legal moves <span>&middot; squares mismatched</span> <span class="rd-chip">simplified score</span></p>
       <div class="rd-status" aria-live="polite"></div>
       <ol class="rd-list"></ol>
       <div class="rd-margin"></div>
@@ -80,12 +80,12 @@
     </div>
   </div>
   <div class="rd-ctl">
-    <label>Camera noise <input type="range" class="rd-noise" min="0" max="8" step="1" value="0" aria-label="Number of squares misread"> <output class="rd-nout">0</output> <span>squares misread</span></label>
+    <label>Camera noise <input type="range" class="rd-noise" min="0" max="8" step="1" value="0" aria-label="Number of squares misread"> <output class="rd-nout">0</output> <span>squares</span></label>
     <button type="button" class="rd-pill rd-hand" aria-pressed="false">Hand over board</button>
-    <span class="rd-fine">Illustration: the score is a plain count of disagreeing squares, the noise is simulated, and the margin of 2 is illustrative; the real reader weighs its evidence differently.</span>
+    <span class="rd-chip">noise: simulated</span>
   </div>
 </div>
-<figcaption>The robot doesn't need to recognise pieces. The game loop knows the position, so it only asks which legal move explains what changed on the board, and it waits until one move clearly beats the rest. Castling (11. O-O) changes four squares, and only one legal move explains all four; captures read by colour.</figcaption>
+<figcaption>No piece recognition: pick the legal move that best explains what changed.</figcaption>
 </figure>
 <script>
 (function(){
@@ -130,7 +130,7 @@ var cur=null;
 function render(){var R=cur=compute(),p=R.p,c=R.cands,best=c[0],second=c[1],margin=second.score-best.score,ok=!best.nm&&margin>=MARGIN;
  scrub.value=st.ply;mvBtns.forEach(function(b,i){b.classList.toggle('on',i===st.ply);b.classList.toggle('past',i<st.ply);if(i===st.ply)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
  root.querySelector('[data-step="-1"]').disabled=st.ply===0;root.querySelector('[data-step="1"]').disabled=st.ply===N-1;
- var white=st.ply%2===0;plyEl.innerHTML='';var b=document.createElement('b');b.textContent=(Math.floor(st.ply/2)+1)+(white?'. ':'... ')+p.played;plyEl.appendChild(b);plyEl.appendChild(document.createTextNode(white?'  the person’s move':'  the robot’s move, read back to verify'));
+ var white=st.ply%2===0;plyEl.innerHTML='';var b=document.createElement('b');b.textContent=(Math.floor(st.ply/2)+1)+(white?'. ':'... ')+p.played;plyEl.appendChild(b);plyEl.appendChild(document.createTextNode(white?'  person’s move':'  robot’s move, verified'));
  nout.textContent=st.k;handBtn.setAttribute('aria-pressed',st.hand?'true':'false');legH.hidden=!st.hand;
  // board
  gPc.textContent='';gMk.textContent='';gHand.textContent='';
@@ -138,7 +138,7 @@ function render(){var R=cur=compute(),p=R.p,c=R.cands,best=c[0],second=c[1],marg
  if(R.hr){var h=R.hr,x0=O+h.f0*S,y0=O+(7-h.r1)*S,w=(h.f1-h.f0+1)*S,hh=(h.r1-h.r0+1)*S;el('rect',{x:x0+2,y:y0+2,width:w-4,height:hh-4,rx:6,fill:'#a59f92','fill-opacity':.82,stroke:'#6d685e','stroke-width':1},gHand);var t=el('text',{x:x0+w/2,y:h.white?y0+hh-10:y0+18,'text-anchor':'middle',style:'font:12px var(--rd-sans);fill:#2a2824'},gHand);t.textContent=h.white?'hand':'arm';}
  // status
  status.textContent='';var tg=document.createElement('span');tg.className='rd-tag '+(ok?'ok':'wait');tg.textContent=ok?'reads '+best.san:'waiting';status.appendChild(tg);var wy=document.createElement('span');wy.className='rd-why';
- wy.textContent=ok?(best.san===p.played?'matches the move that was played':'a wrong move cleared the margin'):(best.nm?'the read fits no legal move better than “no move”':'no move beats the runner-up by '+MARGIN);status.appendChild(wy);
+ wy.textContent=ok?(best.san===p.played?'the played move':'wrong move!'):(best.nm?'nothing beats “no move”':'margin under '+MARGIN);status.appendChild(wy);
  // list
  list.textContent='';var shown=c.slice(0,SHOW),nmIn=shown.some(function(x){return x.nm;});var mx=Math.max(6,shown[shown.length-1].score);if(!nmIn)mx=Math.max(mx,c.filter(function(x){return x.nm;})[0].score);
  function row(x,isBest){var li=document.createElement('li'),bt=document.createElement('button');bt.type='button';bt.dataset.san=x.san;bt.className='rd-row'+(isBest?' best':'')+(isBest&&!ok?' waiting':'');
@@ -149,8 +149,8 @@ function render(){var R=cur=compute(),p=R.p,c=R.cands,best=c[0],second=c[1],marg
   li.appendChild(bt);list.appendChild(li);}
  shown.forEach(function(x,i){row(x,i===0);});
  var rest=c.length-SHOW;if(!nmIn){var g=document.createElement('li');g.className='rd-gap';g.textContent='… '+(rest-1)+' more legal moves';list.appendChild(g);row(c.filter(function(x){return x.nm;})[0],false);}else if(rest>0){g=document.createElement('li');g.className='rd-gap';g.textContent='… '+rest+' more legal moves';list.appendChild(g);}
- marginEl.innerHTML='';marginEl.appendChild(document.createTextNode('Margin to the runner-up: '));var mb=document.createElement('b');mb.textContent=margin;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' · needed: '));mb=document.createElement('b');mb.textContent=MARGIN;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' (illustrative)'));
- var note='';if(st.hand)note='A hand over the board doesn’t look like any legal move, so the reader waits for it to leave.';else if(p.played==='O-O'&&st.k===0)note='Castling changes four squares at once (e1, f1, g1, h1), and only one legal move explains all four.';else if(p.played.indexOf('x')>=0&&st.k===0)note='A capture leaves the target square occupied; only its colour changes, and colour is enough.';
+ marginEl.innerHTML='';marginEl.appendChild(document.createTextNode('margin '));var mb=document.createElement('b');mb.textContent=margin;marginEl.appendChild(mb);marginEl.appendChild(document.createTextNode(' · needed '));mb=document.createElement('b');mb.textContent=MARGIN;marginEl.appendChild(mb);
+ var note='';if(st.hand)note='Waits for the hand to leave.';else if(p.played==='O-O'&&st.k===0)note='Four squares change; one legal move explains them.';else if(p.played.indexOf('x')>=0&&st.k===0)note='Capture: only the colour changes.';
  noteEl.textContent=note;drawFocus();}
 function drawFocus(){var R=cur,c=R.cands,fc=null;if(st.focus!==null)fc=c.filter(function(x){return x.san===st.focus;})[0];if(!fc)fc=c[0];gMk.textContent='';
  fc.bad.forEach(function(s){var q=cells[s];el('rect',{x:q.x+3,y:q.y+3,width:S-6,height:S-6,rx:3,fill:'none',stroke:'#e5534b','stroke-width':2},gMk);});

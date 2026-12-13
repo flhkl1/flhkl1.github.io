@@ -1,0 +1,283 @@
+<style>
+#fig-fusion{
+  --fu-paper:var(--paper,#faf8f3); --fu-ink:var(--ink,#1b1a17); --fu-soft:var(--soft,#55524b);
+  --fu-faint:var(--faint,#8b877d); --fu-rule:var(--rule,#e4dfd3); --fu-wood:var(--wood,#9a5b2e);
+  --fu-wood-soft:var(--wood-soft,#f1e7da);
+  --fu-belief:var(--c-belief,#8b877d); --fu-meas:var(--c-measured,#2a78b8); --fu-err:var(--c-error,#e5534b);
+  --fu-ok:var(--c-ok,#2e9e5b); --fu-okband:var(--c-ok-band,rgba(46,204,113,.16));
+  --fu-base:var(--cv-base,#e33ad1); --fu-top:var(--cv-top,#35b6e0);
+  --fu-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --fu-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-fusion .fu-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px 34px;align-items:start}
+#fig-fusion .fu-h{font-family:var(--fu-sans);font-size:12.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--fu-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--fu-rule);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#fig-fusion .fu-chip{font:11px/1.6 var(--fu-sans);letter-spacing:.02em;text-transform:none;color:var(--c-sim,#6b5ca5);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+#fig-fusion svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-fusion svg text{font-family:var(--fu-sans);paint-order:stroke;stroke:var(--fu-paper);stroke-width:3px;stroke-linejoin:round}
+#fig-fusion .fu-ctl{display:grid;gap:12px;margin-top:14px;font-family:var(--fu-sans);font-size:12.5px;color:var(--fu-soft)}
+#fig-fusion .fu-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+#fig-fusion .fu-slider label{color:var(--fu-ink);font-size:13px}
+#fig-fusion .fu-slider output{font-family:var(--fu-mono);color:var(--fu-ink);min-width:3ch;text-align:right}
+#fig-fusion input[type=range]{width:100%;accent-color:var(--fu-wood);margin:0}
+#fig-fusion .fu-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#fig-fusion .fu-btns .fu-lbl{color:var(--fu-faint);margin-right:2px}
+#fig-fusion button{font-family:var(--fu-sans);font-size:13px;line-height:1.2;color:var(--fu-ink);background:transparent;border:1px solid var(--fu-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-fusion button:hover{background:var(--fu-wood-soft)}
+#fig-fusion button[aria-pressed="true"]{background:var(--fu-ink);color:var(--fu-paper)}
+#fig-fusion button:focus-visible,#fig-fusion input:focus-visible{outline:2px solid var(--fu-wood);outline-offset:2px}
+#fig-fusion .fu-read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;font-family:var(--fu-sans);font-size:12.5px;color:var(--fu-soft);margin-top:12px}
+#fig-fusion .fu-read dd{margin:0;font-family:var(--fu-mono);font-variant-numeric:tabular-nums;color:var(--fu-ink);font-size:13px}
+#fig-fusion .fu-read dt{color:var(--fu-faint)}
+#fig-fusion .fu-math{font-family:var(--fu-mono);font-size:12.5px;line-height:1.7;color:var(--fu-ink);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--fu-rule);overflow-x:auto}
+#fig-fusion .fu-math span{color:var(--fu-faint);font-family:var(--fu-sans);font-size:12px}
+#fig-fusion .fu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){#fig-fusion .fu-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){#fig-fusion .fu-side text{font-size:7.5px}#fig-fusion .fu-zoom text{font-size:14.5px}}
+</style>
+<figure class="wide" id="fig-fusion">
+  <div class="fu-grid">
+    <section aria-label="Side view: rays from each look toward the pawn">
+      <h3 class="fu-h"><span>Each look casts two rays</span><span class="fu-chip">illustration</span></h3>
+      <svg class="fu-side" viewBox="-160 -205 210 222" role="img" aria-label="Side view of the wrist camera at five positions as it descends; from each, a cyan ray through the pawn's top keypoint and a magenta ray through its base keypoint"></svg>
+    </section>
+    <section aria-label="Zoom: estimates of the pawn's axis">
+      <h3 class="fu-h"><span>Zoom: the pawn&rsquo;s axis</span><span class="fu-chip">illustration</span></h3>
+      <svg class="fu-zoom" viewBox="0 0 430 330" role="img" aria-label="Estimates of the pawn's position and height: one dot per look, and the fused estimate"></svg>
+      <div class="fu-ctl">
+        <div class="fu-slider">
+          <label for="fu-n">Looks fused</label>
+          <input id="fu-n" type="range" min="1" max="5" step="1" value="5">
+          <output for="fu-n" class="fu-nout">5</output>
+        </div>
+        <div class="fu-btns" role="group" aria-label="Loss">
+          <span class="fu-lbl">loss</span>
+          <button type="button" data-loss="0" aria-pressed="false">plain least squares</button>
+          <button type="button" data-loss="1" aria-pressed="true">soft-L1</button>
+        </div>
+        <div class="fu-btns">
+          <button type="button" class="fu-out" aria-pressed="true">look 3 outlier</button>
+          <button type="button" class="fu-play">Play</button>
+          <button type="button" class="fu-seed">New noise</button>
+        </div>
+      </div>
+      <dl class="fu-read">
+        <dt>fused, soft-L1</dt><dd class="fu-r1"></dd>
+        <dt>fused, plain LS</dt><dd class="fu-r0"></dd>
+        <dt>single looks</dt><dd class="fu-rs"></dd>
+      </dl>
+    </section>
+  </div>
+  <p class="fu-math">min &Sigma;<sub>k</sub> &rho;(&Vert;u<sub>top,k</sub> &minus; &pi;<sub>k</sub>(x, y, h)&Vert;&sup2;) + &frac12; &Sigma;<sub>k</sub> &rho;(&Vert;u<sub>base,k</sub> &minus; &pi;<sub>k</sub>(x, y, 0)&Vert;&sup2;) &nbsp;&nbsp;<span>&rho; = soft-L1</span></p>
+  <p class="fu-sr" aria-live="polite"></p>
+  <figcaption>Rays from five looks pin the pawn&rsquo;s axis; soft-L1 shrugs off the one bad look.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-fusion'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;}
+  function css(n,f){var v=getComputedStyle(root).getPropertyValue(n);return (v&&v.trim())||f;}
+  var C={ink:css('--fu-ink','#1b1a17'),soft:css('--fu-soft','#55524b'),faint:css('--fu-faint','#8b877d'),rule:css('--fu-rule','#e4dfd3'),
+    belief:css('--fu-belief','#8b877d'),meas:css('--fu-meas','#2a78b8'),err:css('--fu-err','#e5534b'),ok:css('--fu-ok','#2e9e5b'),
+    okband:css('--fu-okband','rgba(46,204,113,.16)'),base:css('--fu-base','#e33ad1'),top:css('--fu-top','#35b6e0'),paper:css('--fu-paper','#faf8f3'),
+    light:'#ecd9b8',dark:'#b5835a',wood:css('--fu-wood','#9a5b2e')};
+
+  /* ---------- the model (illustrative geometry; f is the wrist camera's 493 px) ---------- */
+  var F=493, H=40, AIM=[0,18], CSOFT=3, WB=0.5, OUTPX=60, OUTK=2;
+  var CAMS=[[-125,178],[-106,150],[-90,124],[-74,100],[-60,80]]; // camera centres per look (x, z) mm, descending
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function axisAng(c){return Math.atan2(AIM[1]-c[1],AIM[0]-c[0]);}
+  function proj(c,x,z){return F*Math.tan(Math.atan2(z-c[1],x-c[0])-axisAng(c));}
+  function makeLooks(seed,outlier){
+    var R=rng(seed),g=function(){var u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+    return CAMS.map(function(c,k){
+      var ut=proj(c,0,H)+2.5*g(), ub=proj(c,0,0)+5*g();
+      if(outlier&&k===OUTK) ub+=OUTPX;
+      return {c:c,ut:ut,ub:ub,k:k};
+    });
+  }
+  function solve(L,soft,wb){ // Gauss-Newton / IRLS on (x, h)
+    var p=[0,35];
+    for(var it=0;it<80;it++){
+      var a=0,b=0,d=0,g0=0,g1=0;
+      for(var i=0;i<L.length;i++){
+        var l=L[i], obs=[[l.ut,1,1],[l.ub,0,wb]];
+        for(var j=0;j<2;j++){
+          var o=obs[j], z=o[1]?p[1]:0, r=o[0]-proj(l.c,p[0],z), e=1e-4,
+              jx=(proj(l.c,p[0]+e,z)-proj(l.c,p[0],z))/e, jh=o[1]?(proj(l.c,p[0],z+e)-proj(l.c,p[0],z))/e:0,
+              w=o[2]*(soft?1/Math.sqrt(1+r*r/(CSOFT*CSOFT)):1);
+          a+=w*jx*jx;b+=w*jx*jh;d+=w*jh*jh;g0+=w*jx*r;g1+=w*jh*r;
+        }
+      }
+      var det=a*d-b*b; if(Math.abs(det)<1e-12) break;
+      var dx=(d*g0-b*g1)/det, dh=(a*g1-b*g0)/det;
+      p[0]+=dx;p[1]+=dh; if(Math.abs(dx)+Math.abs(dh)<1e-7) break;
+    }
+    return p;
+  }
+
+  /* ---------- state ---------- */
+  var st={n:5,soft:1,out:1,seed:2}, looks, single, fused={}, path={}, shown=null, anim=0;
+  function compute(){
+    looks=makeLooks(st.seed,st.out);
+    single=looks.map(function(l){return solve([l],false,1);});
+    [0,1].forEach(function(s){
+      path[s]=[];for(var n=1;n<=5;n++)path[s].push(solve(looks.slice(0,n),!!s,WB));
+      fused[s]=path[s][st.n-1];
+    });
+  }
+
+  /* ---------- side view ---------- */
+  var S=q('.fu-side');
+  function Y(z){return -z;}
+  el('line',{x1:-160,x2:50,y1:0,y2:0,stroke:C.soft,'stroke-width':1,'vector-effect':'non-scaling-stroke'},S);
+  for(var i=-4;i<1;i++) el('rect',{x:i*42-21,y:0,width:42,height:4,fill:(i&1)?C.dark:C.light},S);
+  el('rect',{x:21,y:0,width:29,height:4,fill:C.dark},S);
+  // pawn silhouette, true axis at x = 0, top keypoint at h = 40
+  el('path',{d:'M-13 0 L13 0 L11 -4 L6 -7 L4.5 -24 L8 -27 L3.5 -29 A8 8 0 1 0 -3.5 -29 L-8 -27 L-4.5 -24 L-6 -7 L-11 -4 Z',fill:C.light,stroke:C.wood,'stroke-width':1,'vector-effect':'non-scaling-stroke'},S);
+  var gRays=el('g',{},S), gCams=el('g',{},S);
+  var axGhost=el('line',{stroke:C.belief,'stroke-width':1.6,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'},S);
+  var axFused=el('line',{stroke:C.meas,'stroke-width':2.4,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'},S);
+  var axTop=el('circle',{r:2.2,fill:C.meas},S), axBase=el('circle',{r:2.2,fill:C.meas},S);
+  var outLbl=el('text',{'font-size':4.6,fill:C.err},S,'');
+  var camEls=CAMS.map(function(c,k){
+    var g=el('g',{},gCams), ang=axisAng(c)*180/Math.PI;
+    el('rect',{x:-6,y:-4,width:12,height:8,rx:1.5,fill:C.ink,transform:'translate('+c[0]+' '+Y(c[1])+') rotate('+(-ang)+')'},g);
+    el('path',{d:'M6 -3 L10 -5 L10 5 L6 3 Z',fill:C.ink,transform:'translate('+c[0]+' '+Y(c[1])+') rotate('+(-ang)+')'},g);
+    el('text',{x:c[0]-11,y:Y(c[1])+2.5,'text-anchor':'end','font-size':4.6,fill:C.soft},g,'look '+(k+1));
+    return g;
+  });
+  el('text',{x:-155,y:-196,'font-size':4.6,fill:C.faint},S,'wrist camera, descending');
+  var lgT=el('text',{x:-155,y:-32,'font-size':4.6,fill:C.top},S,'top ray');
+  var lgB=el('text',{x:-155,y:-22,'font-size':4.6,fill:C.base},S,'base ray');
+  function ray(c,u,len){var a=axisAng(c)+Math.atan(u/F);return [c[0]+Math.cos(a)*len,c[1]+Math.sin(a)*len];}
+  function rayToZ(c,u,z){var a=axisAng(c)+Math.atan(u/F),s=Math.sin(a);var t=(z-c[1])/s;return [c[0]+Math.cos(a)*t,z];}
+  function rayToX(c,u,x){var a=axisAng(c)+Math.atan(u/F),t=(x-c[0])/Math.cos(a);return [x,c[1]+Math.sin(a)*t];}
+  function drawSide(p,pg){
+    while(gRays.firstChild) gRays.removeChild(gRays.firstChild);
+    looks.forEach(function(l,k){
+      var on=k<st.n, op=on?1:0.18;
+      camEls[k].setAttribute('opacity',op);
+      if(!on) return;
+      var isOut=st.out&&k===OUTK;
+      var pt=rayToX(l.c,l.ut,9), pb=rayToZ(l.c,l.ub,0);
+      el('line',{x1:l.c[0],y1:Y(l.c[1]),x2:pt[0],y2:Y(pt[1]),stroke:C.top,'stroke-width':1.1,'stroke-opacity':.8,'vector-effect':'non-scaling-stroke'},gRays);
+      el('line',{x1:l.c[0],y1:Y(l.c[1]),x2:pb[0],y2:Y(pb[1]),stroke:C.base,'stroke-width':isOut?1.6:1.1,'stroke-opacity':.8,'stroke-dasharray':isOut?'3 2':'none','vector-effect':'non-scaling-stroke'},gRays);
+    });
+    // label the first look's two rays in place
+    var l0=looks[0], t0=rayToX(l0.c,l0.ut,9), b0=rayToZ(l0.c,l0.ub,0), f=0.42;
+    lgT.setAttribute('x',l0.c[0]+(t0[0]-l0.c[0])*f+2);lgT.setAttribute('y',Y(l0.c[1]+(t0[1]-l0.c[1])*f)-3);
+    var fb=0.8;lgB.setAttribute('x',l0.c[0]+(b0[0]-l0.c[0])*fb-3);lgB.setAttribute('y',Y(l0.c[1]+(b0[1]-l0.c[1])*fb)+2);lgB.setAttribute('text-anchor','end');
+    if(st.out&&st.n>OUTK){var pb=rayToZ(looks[OUTK].c,looks[OUTK].ub,0);outLbl.textContent='look 3: base mark off';outLbl.setAttribute('x',48);outLbl.setAttribute('y',10);outLbl.setAttribute('text-anchor','end');}
+    else outLbl.textContent='';
+    axFused.setAttribute('x1',p[0]);axFused.setAttribute('x2',p[0]);axFused.setAttribute('y1',0);axFused.setAttribute('y2',Y(p[1]));
+    axTop.setAttribute('cx',p[0]);axTop.setAttribute('cy',Y(p[1]));axBase.setAttribute('cx',p[0]);axBase.setAttribute('cy',0);
+    var gv=pg&&Math.hypot(pg[0]-p[0],pg[1]-p[1])>0.3;
+    axGhost.setAttribute('opacity',gv?1:0);
+    if(pg){axGhost.setAttribute('x1',pg[0]);axGhost.setAttribute('x2',pg[0]);axGhost.setAttribute('y1',0);axGhost.setAttribute('y2',Y(pg[1]));}
+  }
+
+  /* ---------- zoom panel: x vs h, mm ---------- */
+  var Z=q('.fu-zoom'), m={l:40,r:16,t:16,b:40}, ZW=430-m.l-m.r, ZH=330-m.t-m.b, XR=10, H0=31, H1=49;
+  function zx(x){return m.l+(x+XR)/(2*XR)*ZW;}
+  function zy(h){return m.t+(H1-h)/(H1-H0)*ZH;}
+  el('rect',{x:zx(-2),y:m.t,width:zx(2)-zx(-2),height:ZH,fill:C.okband},Z);
+  el('text',{x:zx(0),y:m.t+11,'text-anchor':'middle','font-size':11,fill:C.ok},Z,'±2 mm grasp tolerance');
+  for(var gx=-10;gx<=10;gx+=5){el('line',{x1:zx(gx),x2:zx(gx),y1:m.t,y2:m.t+ZH,stroke:C.rule,'stroke-width':gx?0.6:1},Z);el('text',{x:zx(gx),y:m.t+ZH+14,'text-anchor':'middle','font-size':11,fill:C.faint},Z,(gx>0?'+':'')+gx);}
+  for(var gh=35;gh<=45;gh+=5){el('line',{x1:m.l,x2:m.l+ZW,y1:zy(gh),y2:zy(gh),stroke:C.rule,'stroke-width':0.6},Z);el('text',{x:m.l-6,y:zy(gh)+4,'text-anchor':'end','font-size':11,fill:C.faint},Z,String(gh));}
+  el('text',{x:m.l+ZW/2,y:m.t+ZH+31,'text-anchor':'middle','font-size':11.5,fill:C.soft},Z,'base x, mm from true axis');
+  el('text',{x:m.l-6,y:m.t-4,'text-anchor':'end','font-size':11,fill:C.faint},Z,'h mm');
+  el('path',{d:'M'+(zx(0)-6)+' '+zy(H)+' h12 M'+zx(0)+' '+(zy(H)-6)+' v12',stroke:C.ink,'stroke-width':1.2},Z);
+  el('text',{x:zx(0)-8,y:zy(H)-8,'text-anchor':'end','font-size':10.5,fill:C.soft},Z,'truth');
+  var gDots=el('g',{},Z);
+  var pathL=el('polyline',{fill:'none',stroke:C.meas,'stroke-width':1,'stroke-opacity':.45,'stroke-dasharray':'2 2'},Z);
+  var ghost=el('circle',{r:6,fill:'none',stroke:C.belief,'stroke-width':1.5,'stroke-dasharray':'3 2'},Z);
+  var ghostT=el('text',{'font-size':11,fill:C.faint},Z,'');
+  var fz=el('circle',{r:6,fill:C.meas,stroke:C.paper,'stroke-width':1.5},Z);
+  var fzT=el('text',{'font-size':11.5,fill:C.meas},Z,'');
+  function clampX(x){return Math.max(-XR,Math.min(XR,x));}
+  function clampH(h){return Math.max(H0,Math.min(H1,h));}
+  function drawZoom(p,pg){
+    while(gDots.firstChild) gDots.removeChild(gDots.firstChild);
+    single.forEach(function(s,k){
+      if(k>=st.n) return;
+      var isOut=st.out&&k===OUTK, off=Math.abs(s[0])>XR||s[1]<H0||s[1]>H1;
+      var x=zx(clampX(s[0])), y=zy(clampH(s[1]));
+      if(off){
+        el('path',{d:'M'+(x-9)+' '+(y-5)+' L'+x+' '+y+' L'+(x-9)+' '+(y+5),fill:'none',stroke:isOut?C.err:C.meas,'stroke-width':1.5},gDots);
+        el('text',{x:x-12,y:y-8,'text-anchor':'end','font-size':10.5,fill:isOut?C.err:C.soft},gDots,'look '+(k+1)+' alone: x = '+(s[0]>0?'+':'')+s[0].toFixed(0)+' mm');
+      } else {
+        el('circle',{cx:x,cy:y,r:3.6,fill:C.paper,stroke:C.meas,'stroke-width':1.4},gDots);
+        el('text',{x:x+5,y:y-5,'font-size':10,fill:C.faint},gDots,String(k+1));
+      }
+    });
+    var pp=path[st.soft].slice(0,st.n).map(function(v){return zx(clampX(v[0])).toFixed(1)+','+zy(clampH(v[1])).toFixed(1);});
+    pathL.setAttribute('points',pp.join(' '));
+    fz.setAttribute('cx',zx(clampX(p[0])));fz.setAttribute('cy',zy(clampH(p[1])));
+    fzT.textContent='fused, '+(st.soft?'soft-L1':'plain LS');
+    var right=p[0]<4;
+    fzT.setAttribute('x',zx(clampX(p[0]))-10);fzT.setAttribute('y',zy(clampH(p[1]))+20);fzT.setAttribute('text-anchor','end');
+    var gv=pg&&Math.hypot(pg[0]-p[0],pg[1]-p[1])>0.3;
+    ghost.setAttribute('opacity',gv?1:0);ghostT.setAttribute('opacity',gv?1:0);
+    if(pg){
+      ghost.setAttribute('cx',zx(clampX(pg[0])));ghost.setAttribute('cy',zy(clampH(pg[1])));
+      ghostT.textContent=st.soft?'plain LS':'soft-L1';
+      ghostT.setAttribute('x',zx(clampX(pg[0]))+10);ghostT.setAttribute('y',zy(clampH(pg[1]))+16);
+    }
+  }
+
+  /* ---------- readouts & render ---------- */
+  var nIn=q('#fu-n'), nOut=q('.fu-nout'), r1=q('.fu-r1'), r0=q('.fu-r0'), rs=q('.fu-rs'), sr=q('.fu-sr');
+  function fmt(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+' mm';}
+  function readouts(){
+    var a=fused[1][0], b=fused[0][0];
+    r1.textContent='x '+fmt(a)+(Math.abs(a)<=2?'  inside 2 mm':'  outside 2 mm');
+    r0.textContent='x '+fmt(b)+(Math.abs(b)<=2?'  inside 2 mm':'  outside 2 mm');
+    r1.style.color=Math.abs(a)<=2?C.ok:C.err; r0.style.color=Math.abs(b)<=2?C.ok:C.err;
+    var xs=single.slice(0,st.n).filter(function(s,k){return !(st.out&&k===OUTK);}).map(function(s){return Math.abs(s[0]);});
+    rs.textContent=xs.length?('up to '+Math.max.apply(null,xs).toFixed(1)+' mm off'+(st.out&&st.n>OUTK?' (look 3: '+fmt(single[OUTK][0])+')':'')):'—';
+    sr.textContent=st.n+' looks fused with '+(st.soft?'soft-L1':'plain least squares')+': base '+fmt(fused[st.soft][0])+' from the true axis.';
+  }
+  function draw(p){var pg=fused[st.soft?0:1];drawSide(p,pg);drawZoom(p,pg);}
+  function smoother(t){return t*t*t*(t*(t*6-15)+10);}
+  function update(animate){
+    var from=shown?shown.slice():null;
+    compute(); readouts();
+    var to=fused[st.soft];
+    cancelAnimationFrame(anim);
+    if(!from||!animate||reduce){shown=to.slice();draw(shown);return;}
+    var t0=performance.now(),D=650;
+    (function f(now){
+      var t=Math.min(1,(now-t0)/D),k=smoother(t);
+      shown=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k];draw(shown);
+      if(t<1&&root.isConnected) anim=requestAnimationFrame(f);
+    })(t0);
+  }
+
+  /* ---------- controls ---------- */
+  var lossBtns=root.querySelectorAll('[data-loss]'), bOut=q('.fu-out'), bPlay=q('.fu-play'), bSeed=q('.fu-seed');
+  function setN(n,anim){st.n=n;nIn.value=n;nOut.textContent=n;nIn.setAttribute('aria-valuetext',n+' looks fused');update(anim);}
+  nIn.addEventListener('input',function(){stopPlay();setN(+nIn.value,true);});
+  Array.prototype.forEach.call(lossBtns,function(b){b.addEventListener('click',function(){
+    st.soft=+b.dataset.loss;Array.prototype.forEach.call(lossBtns,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});update(true);});});
+  bOut.addEventListener('click',function(){st.out=st.out?0:1;bOut.setAttribute('aria-pressed',st.out?'true':'false');update(true);});
+  bSeed.addEventListener('click',function(){st.seed++;update(true);});
+  var timer=0, playing=false, visible=true;
+  function stopPlay(){playing=false;clearTimeout(timer);bPlay.textContent='Play';}
+  function step(){
+    if(!playing) return;
+    if(!visible){timer=setTimeout(step,300);return;}
+    if(st.n>=5){stopPlay();return;}
+    setN(st.n+1,true);timer=setTimeout(step,reduce?200:1100);
+  }
+  bPlay.addEventListener('click',function(){
+    if(playing){stopPlay();return;}
+    playing=true;bPlay.textContent='Pause';setN(1,true);timer=setTimeout(step,reduce?200:1100);
+  });
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;}).observe(root);}
+  nIn.setAttribute('aria-valuetext','5 looks fused');
+  update(false);
+})();
+</script>

@@ -1,0 +1,162 @@
+<style>
+#fig-handeye{
+  --e-paper:var(--paper,#faf8f3); --e-ink:var(--ink,#1b1a17); --e-soft:var(--soft,#55524b);
+  --e-faint:var(--faint,#8b877d); --e-rule:var(--rule,#e4dfd3); --e-wood:var(--wood,#9a5b2e);
+  --e-wood-soft:var(--wood-soft,#f1e7da); --e-meas:var(--c-measured,#2a78b8); --e-belief:var(--c-belief,#8b877d);
+  --e-err:var(--c-error,#e5534b); --e-ok:var(--c-ok,#2e9e5b); --e-hand:var(--c-hand,#b9b3a6);
+  --e-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --e-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-handeye .he-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:start}
+#fig-handeye .he-h{font-family:var(--e-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--e-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--e-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:400}
+#fig-handeye .he-chip{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--e-soft);border:1px solid var(--e-rule);border-radius:999px;padding:1px 9px;white-space:nowrap}
+#fig-handeye .he-chip.ill{border-style:dashed}
+#fig-handeye .he-view{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a)}
+#fig-handeye .he-view div{position:absolute;inset:0;background-image:url(media/handeye_views.jpg);background-size:400% 200%}
+#fig-handeye .he-view span{position:absolute;left:10px;top:10px;font-family:var(--e-sans);font-size:12px;color:#fff;background:rgba(13,12,10,.6);border-radius:999px;padding:3px 10px}
+#fig-handeye .he-strip{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+#fig-handeye .he-dot{width:30px;height:18px;border-radius:3px;border:1px solid var(--e-rule);padding:0;background-image:url(media/handeye_views.jpg);background-size:400% 200%;cursor:pointer}
+#fig-handeye .he-dot[aria-pressed="true"]{outline:2px solid var(--e-ink);outline-offset:1px}
+#fig-handeye button{font-family:var(--e-sans);font-size:13px;line-height:1.2;color:var(--e-ink);background:transparent;border:1px solid var(--e-ink);border-radius:999px;padding:6px 13px;cursor:pointer}
+#fig-handeye button:hover{background:var(--e-wood-soft)}
+#fig-handeye button.he-dot{border-radius:3px;padding:0;border:1px solid var(--e-rule)}
+#fig-handeye button[aria-pressed="true"]:not(.he-dot){background:var(--e-ink);color:var(--e-paper)}
+#fig-handeye button:focus-visible{outline:2px solid var(--e-wood);outline-offset:2px}
+#fig-handeye svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-handeye .he-math{font-family:var(--e-mono);font-size:15px;text-align:center;color:var(--e-ink);background:var(--e-wood-soft);border-radius:4px;padding:8px 12px;margin:12px 0 6px;line-height:1.6}
+#fig-handeye .he-math span{color:var(--e-soft)}
+#fig-handeye .he-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;margin-top:34px;align-items:start}
+#fig-handeye .he-big{font-family:var(--e-mono);font-size:22px;color:var(--e-ink);font-variant-numeric:tabular-nums}
+#fig-handeye .he-bars,#fig-handeye .he-db{display:block;width:100%;max-width:340px;height:auto;margin:0 auto}
+#fig-handeye .he-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){#fig-handeye .he-side text{font-size:13.5px}}
+@media (max-width:860px){#fig-handeye .he-top{grid-template-columns:minmax(0,1fr)}#fig-handeye .he-row{grid-template-columns:minmax(0,1fr);gap:30px}}
+</style>
+<figure class="cv wide" id="fig-handeye">
+  <div class="he-top">
+    <section aria-label="What the wrist camera saw in one calibration pose">
+      <h3 class="he-h"><span>The wrist camera&rsquo;s view</span><span class="he-chip">real frames, 21&nbsp;Nov</span></h3>
+      <div class="he-view"><div role="img" aria-label="Wrist camera view of the ChArUco sheet, jaws at the bottom"></div><span class="he-vlab">pose 1 of 8</span></div>
+      <div class="he-strip" role="group" aria-label="Choose a calibration pose"></div>
+    </section>
+    <section aria-label="Side view of the arm in that pose">
+      <h3 class="he-h"><span>The arm in that pose, from the side</span><span class="he-chip">joint readings + fitted mount</span></h3>
+      <svg class="he-side" viewBox="0 0 440 290" role="img" aria-label="Side view of the arm at the selected pose; faint outlines are the other poses. A, the gripper's motion, comes from the joints; B, the camera's motion, comes from the sheet; X is the unknown camera mount."></svg>
+      <div class="he-math">A &middot; X = X &middot; B</div>
+    </section>
+  </div>
+
+  <div class="he-row">
+    <section aria-label="Joint offsets found from touches">
+      <h3 class="he-h"><span>Joints read wrong</span><span class="he-chip">measured</span></h3>
+      <svg class="he-bars" viewBox="0 0 300 128" role="img" aria-label="Joint offsets: shoulder lift plus 4.3 degrees, elbow plus 3.8, wrist flex minus 11.7"></svg>
+    </section>
+    <section aria-label="Hand-guided versus arm-replayed poses">
+      <h3 class="he-h"><span>Don&rsquo;t push the arm</span><span class="he-chip">measured</span></h3>
+      <svg class="he-db" viewBox="0 0 300 128" role="img" aria-label="Per-view rotation disagreement fell from 2.2 to 0.8 degrees and the fit from 22.7 to 7.4 pixels rms when the arm replayed the poses itself"></svg>
+    </section>
+  </div>
+  <p class="he-sr" aria-live="polite"></p>
+  <figcaption>The camera&rsquo;s mount X is unknown: gripper motion A and camera motion B pin it down.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-handeye'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  function txt(parent,x,y,s,attrs){var a={x:x,y:y,'font-size':11,fill:'#55524b','font-family':'var(--e-sans)'};for(var k in attrs)a[k]=attrs[k];var t=el('text',a,parent);t.textContent=s;return t;}
+  var D={"sel":[6,7,8,10,11,13,19,28],"V":[{"rz":[[0.0,0.0],[39.0,62.0],[68.0,117.0],[153.0,196.0],[286.0,218.0],[298.0,158.0],[315.0,62.0],[358.0,101.0]],"ax":[-0.438,-0.898],"sh":[214,358],"img":"view_00.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[154.0,195.0],[288.0,214.0],[304.0,155.0],[325.0,59.0],[365.0,101.0]],"ax":[-0.374,-0.923],"sh":[212,354],"img":"view_01.png"},{"rz":[[0.0,0.0],[39.0,62.0],[68.0,117.0],[155.0,193.0],[289.0,209.0],[304.0,150.0],[322.0,53.0],[361.0,93.0]],"ax":[-0.382,-0.909],"sh":[214,358],"img":"view_02.png"},{"rz":[[0.0,0.0],[38.0,62.0],[68.0,117.0],[147.0,202.0],[281.0,215.0],[301.0,157.0],[327.0,62.0],[362.0,105.0]],"ax":[-0.295,-0.937],"sh":[216,360],"img":"view_03.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[134.0,212.0],[270.0,210.0],[286.0,151.0],[309.0,56.0],[346.0,98.0]],"ax":[-0.344,-0.926],"sh":[212,353],"img":"view_04.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[122.0,220.0],[256.0,209.0],[280.0,153.0],[315.0,61.0],[349.0,108.0]],"ax":[-0.234,-0.967],"sh":[212,354],"img":"view_05.png"},{"rz":[[0.0,0.0],[37.0,62.0],[68.0,117.0],[122.0,219.0],[257.0,216.0],[270.0,157.0],[287.0,60.0],[325.0,100.0]],"ax":[-0.376,-0.904],"sh":[219,365],"img":"view_06.png"},{"rz":[[0.0,0.0],[34.0,62.0],[66.0,117.0],[109.0,224.0],[233.0,278.0],[253.0,220.0],[284.0,127.0],[321.0,173.0]],"ax":[-0.29,-0.957],"sh":[234,244],"img":"view_07.png"},{"rz":[[0.0,0.0],[37.0,62.0],[67.0,117.0],[150.0,198.0],[271.0,258.0],[298.0,204.0],[341.0,116.0],[372.0,166.0]],"ax":[-0.17,-0.985],"sh":[222,358],"img":"view_08.png"},{"rz":[[0.0,0.0],[38.0,62.0],[68.0,117.0],[152.0,197.0],[286.0,214.0],[305.0,156.0],[341.0,65.0],[367.0,106.0]],"ax":[-0.143,-0.894],"sh":[217,362],"img":"view_09.png"},{"rz":[[0.0,0.0],[38.0,62.0],[67.0,117.0],[138.0,208.0],[271.0,226.0],[277.0,165.0],[287.0,67.0],[321.0,100.0]],"ax":[-0.339,-0.827],"sh":[220,346],"img":"view_10.png"},{"rz":[[0.0,0.0],[38.0,62.0],[69.0,117.0],[91.0,230.0],[226.0,233.0],[253.0,178.0],[296.0,90.0],[327.0,139.0]],"ax":[-0.171,-0.979],"sh":[213,355],"img":"view_11.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[65.0,232.0],[199.0,253.0],[243.0,211.0],[312.0,141.0],[325.0,198.0]],"ax":[0.162,-0.987],"sh":[212,354],"img":"view_12.png"},{"rz":[[0.0,0.0],[38.0,62.0],[69.0,117.0],[43.0,230.0],[176.0,254.0],[221.0,212.0],[292.0,144.0],[304.0,202.0]],"ax":[0.184,-0.983],"sh":[212,354],"img":"view_13.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[53.0,232.0],[186.0,212.0],[226.0,166.0],[286.0,88.0],[305.0,143.0]],"ax":[0.051,-0.997],"sh":[212,354],"img":"view_14.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[53.0,232.0],[188.0,227.0],[225.0,178.0],[280.0,97.0],[301.0,150.0]],"ax":[0.002,-0.993],"sh":[212,354],"img":"view_15.png"},{"rz":[[0.0,0.0],[38.0,62.0],[69.0,117.0],[44.0,230.0],[178.0,246.0],[222.0,204.0],[289.0,132.0],[301.0,187.0]],"ax":[0.161,-0.977],"sh":[212,354],"img":"view_16.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[49.0,231.0],[182.0,254.0],[218.0,205.0],[272.0,122.0],[291.0,173.0]],"ax":[0.009,-0.973],"sh":[212,354],"img":"view_17.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[42.0,230.0],[175.0,251.0],[220.0,209.0],[287.0,137.0],[293.0,187.0]],"ax":[0.24,-0.904],"sh":[212,354],"img":"view_18.png"},{"rz":[[0.0,0.0],[38.0,62.0],[68.0,117.0],[74.0,232.0],[208.0,216.0],[247.0,168.0],[303.0,88.0],[311.0,132.0]],"ax":[0.163,-0.882],"sh":[218,364],"img":"view_19.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[76.0,232.0],[211.0,233.0],[253.0,189.0],[316.0,113.0],[323.0,161.0]],"ax":[0.202,-0.903],"sh":[213,355],"img":"view_20.png"},{"rz":[[0.0,0.0],[39.0,62.0],[68.0,117.0],[94.0,230.0],[227.0,210.0],[264.0,161.0],[319.0,79.0],[330.0,125.0]],"ax":[0.107,-0.916],"sh":[214,357],"img":"view_21.png"},{"rz":[[0.0,0.0],[37.0,62.0],[67.0,117.0],[92.0,230.0],[223.0,196.0],[254.0,143.0],[297.0,54.0],[322.0,102.0]],"ax":[-0.105,-0.964],"sh":[223,301],"img":"view_22.png"},{"rz":[[0.0,0.0],[38.0,62.0],[68.0,117.0],[82.0,232.0],[215.0,212.0],[251.0,162.0],[303.0,79.0],[323.0,129.0]],"ax":[0.001,-0.968],"sh":[216,360],"img":"view_23.png"},{"rz":[[0.0,0.0],[38.0,62.0],[68.0,117.0],[76.0,232.0],[208.0,206.0],[244.0,156.0],[297.0,73.0],[319.0,125.0]],"ax":[-0.021,-0.987],"sh":[216,359],"img":"view_24.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[78.0,232.0],[211.0,212.0],[249.0,164.0],[305.0,83.0],[323.0,135.0]],"ax":[0.044,-0.975],"sh":[212,353],"img":"view_25.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[96.0,229.0],[229.0,205.0],[262.0,153.0],[312.0,68.0],[336.0,119.0]],"ax":[-0.067,-0.987],"sh":[212,354],"img":"view_26.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[108.0,226.0],[238.0,188.0],[269.0,136.0],[316.0,49.0],[342.0,100.0]],"ax":[-0.104,-0.986],"sh":[212,353],"img":"view_27.png"},{"rz":[[0.0,0.0],[39.0,62.0],[69.0,117.0],[113.0,224.0],[242.0,186.0],[271.0,132.0],[312.0,42.0],[339.0,90.0]],"ax":[-0.123,-0.967],"sh":[212,353],"img":"view_28.png"}]};
+  /* ---------- top: views + side view ---------- */
+  var side=q('.he-side'), vimg=q('.he-view div'), vlab=q('.he-vlab'), strip=q('.he-strip'), sr=q('.he-sr');
+  function spritePos(k){return ((k%4)*100/3)+'% '+(Math.floor(k/4)*100)+'%';}
+  function X(r){return 30+r*1.0;} function Y(z){return 262-z*1.0;}
+  // table and sheet
+  el('line',{x1:0,y1:Y(0),x2:440,y2:Y(0),stroke:'#b9b3a6','stroke-width':1},side);
+  el('rect',{x:X(-26),y:Y(0)-2,width:52,height:4,fill:'#b9b3a6'},side);
+  var sh=D.V[0].sh;
+  el('rect',{x:X(sh[0]-20),y:Y(22),width:sh[1]-sh[0]+40,height:22,fill:'#e8dcc9'},side);
+  el('line',{x1:X(sh[0]),y1:Y(22),x2:X(sh[1]),y2:Y(22),stroke:'#1b1a17','stroke-width':3},side);
+  txt(side,X((sh[0]+sh[1])/2),Y(22)+15,'ChArUco sheet on the board',{'text-anchor':'middle','font-size':10.5});
+  var gGhost=el('g',{},side), gPrev=el('g',{},side), gArm=el('g',{},side), gLab=el('g',{},side);
+  D.V.forEach(function(v){var P=v.rz.slice(0,7);
+    el('circle',{cx:X(v.rz[7][0]),cy:Y(v.rz[7][1]),r:1.8,fill:'#2a78b8','fill-opacity':.3},gGhost);
+    el('circle',{cx:X(v.rz[6][0]),cy:Y(v.rz[6][1]),r:2,fill:'#8b877d','fill-opacity':.4},gGhost);});
+  function armShape(v,g,style){
+    var P=v.rz, pts=P.slice(0,7).map(function(p){return X(p[0])+','+Y(p[1]);}).join(' ');
+    if(style==='prev'){el('polyline',{points:pts,fill:'none',stroke:'#8b877d','stroke-width':1.5,'stroke-dasharray':'4 3','stroke-linejoin':'round'},g);return;}
+    el('polyline',{points:pts,fill:'none',stroke:'#e9e4d8','stroke-width':11,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+    el('polyline',{points:pts,fill:'none',stroke:'#1b1a17','stroke-width':1.4,'stroke-linejoin':'round'},g);
+    [1,2,3,4].forEach(function(i){el('circle',{cx:X(P[i][0]),cy:Y(P[i][1]),r:3.4,fill:'#faf8f3',stroke:'#1b1a17','stroke-width':1.2},g);});
+    // mount X: gripper link to camera
+    var c=P[7], gpt=P[5];
+    el('line',{x1:X(gpt[0]),y1:Y(gpt[1]),x2:X(c[0]),y2:Y(c[1]),stroke:'#9a5b2e','stroke-width':3,'stroke-linecap':'round'},g);
+    // camera view ray to the sheet
+    var lam=(c[1]-22)/(-v.ax[1]), hr=c[0]+v.ax[0]*lam;
+    el('path',{d:'M'+X(c[0])+' '+Y(c[1])+' L'+X(hr-26)+' '+Y(22)+' L'+X(hr+26)+' '+Y(22)+' Z',fill:'rgba(42,120,184,.10)',stroke:'none'},g);
+    el('line',{x1:X(c[0]),y1:Y(c[1]),x2:X(hr),y2:Y(22),stroke:'#2a78b8','stroke-width':1.2,'stroke-dasharray':'2 3'},g);
+    el('rect',{x:X(c[0])-6,y:Y(c[1])-5,width:12,height:10,rx:2,fill:'#2a78b8',transform:'rotate('+(Math.atan2(-v.ax[1],v.ax[0])*180/Math.PI-90).toFixed(1)+' '+X(c[0])+' '+Y(c[1])+')'},g);
+  }
+  var cur=0, prev=null;
+  function drawSide(){
+    [gPrev,gArm,gLab].forEach(function(g){while(g.firstChild)g.removeChild(g.firstChild);});
+    var v=D.V[D.sel[cur]];
+    if(prev!=null){var pv=D.V[D.sel[prev]];armShape(pv,gPrev,'prev');
+      // A and B arrows
+      var a0=pv.rz[6],a1=v.rz[6],b0=pv.rz[7],b1=v.rz[7];
+      el('line',{x1:X(a0[0]),y1:Y(a0[1]),x2:X(a1[0]),y2:Y(a1[1]),stroke:'#8b877d','stroke-width':1.6,'stroke-dasharray':'3 2','marker-end':'url(#he-ar-b)'},gLab);
+      el('line',{x1:X(b0[0]),y1:Y(b0[1]),x2:X(b1[0]),y2:Y(b1[1]),stroke:'#2a78b8','stroke-width':1.6,'marker-end':'url(#he-ar-m)'},gLab);}
+    armShape(v,gArm,'cur');
+    var P=v.rz, c=P[7], gpt=P[5], t=P[6];
+    txt(gLab,X(c[0])+4,Y(c[1])-14,'X: mount',{fill:'#9a5b2e'});
+    txt(gLab,X(c[0])+4,Y(c[1])+22,'B: camera',{fill:'#2a78b8'});txt(gLab,X(c[0])+4,Y(c[1])+35,'(the sheet says)',{fill:'#2a78b8','font-size':10.5});
+    txt(gLab,X(t[0])-10,Y(t[1])-4,'A: gripper',{'text-anchor':'end',fill:'#55524b'});txt(gLab,X(t[0])-10,Y(t[1])+9,'(the joints say)',{'text-anchor':'end',fill:'#55524b','font-size':10.5});
+    txt(gLab,X(P[3][0])-14,Y(P[3][1])+16,'elbow',{'text-anchor':'middle','font-size':10.5,fill:'#8b877d'});
+    txt(gLab,X(P[2][0])-8,Y(P[2][1])+4,'shoulder',{'text-anchor':'end','font-size':10.5,fill:'#8b877d'});
+    txt(gLab,X(P[4][0]),Y(P[4][1])-10,'wrist',{'text-anchor':'middle','font-size':10.5,fill:'#8b877d'});
+    txt(gLab,4,14,'dots: all 29 poses',{'font-size':10.5,fill:'#8b877d'});
+    if(prev!=null) txt(gLab,4,28,'dashed: previous pose',{'font-size':10.5,fill:'#8b877d'});
+  }
+  var defs=el('defs',{},side);
+  [['he-ar-b','#8b877d'],['he-ar-m','#2a78b8']].forEach(function(m){var mk=el('marker',{id:m[0],viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:6,markerHeight:6,orient:'auto'},defs);el('path',{d:'M0 0 L8 4 L0 8 Z',fill:m[1]},mk);});
+  var dots=[];
+  D.sel.forEach(function(s,k){var b=document.createElement('button');b.type='button';b.className='he-dot';b.style.backgroundPosition=spritePos(k);
+    b.setAttribute('aria-label','Pose '+(k+1));b.setAttribute('aria-pressed',k===0?'true':'false');b.addEventListener('click',function(){show(k);});strip.appendChild(b);dots.push(b);});
+  var nb=document.createElement('button');nb.type='button';nb.textContent='Next pose →';nb.addEventListener('click',function(){show((cur+1)%D.sel.length);});strip.appendChild(nb);
+  function show(k){if(k===cur&&prev!=null)return;prev=cur===k?null:cur;cur=k;vimg.style.backgroundPosition=spritePos(k);vlab.textContent='pose '+(k+1)+' of 8';
+    dots.forEach(function(d,i){d.setAttribute('aria-pressed',i===k?'true':'false');});drawSide();sr.textContent='Pose '+(k+1)+' of 8.';}
+  vimg.style.backgroundPosition=spritePos(0); prev=null; cur=0; drawSide();
+  // default: show a pair so A and B are visible
+  show(3);
+
+  /* ---------- joint offsets ---------- */
+  var bars=q('.he-bars');
+  var J=[['shoulder lift',4.3],['elbow',3.8],['wrist flex',-11.7]];
+  var bx0=150, bsc=9.5; // zero line, px per degree
+  el('line',{x1:bx0,y1:6,x2:bx0,y2:102,stroke:'#1b1a17','stroke-width':1},bars);
+  J.forEach(function(j,i){var y=14+i*32, w=j[1]*bsc;
+    el('rect',{x:w<0?bx0+w:bx0,y:y,width:Math.abs(w),height:16,fill:'#e5534b','fill-opacity':.85},bars);
+    txt(bars,w<0?bx0+6:bx0-6,y+12,j[0],{'text-anchor':w<0?'start':'end',fill:'#1b1a17','font-size':11.5});
+    txt(bars,w<0?bx0+w-5:bx0+w+5,y+12,(j[1]>0?'+':'−')+Math.abs(j[1]).toFixed(1)+'°',{'text-anchor':w<0?'end':'start','font-family':'var(--e-mono)',fill:'#1b1a17','font-size':12});
+  });
+  txt(bars,bx0,120,'zero offsets; 3.9 mm rms after fit',{'text-anchor':'middle','font-size':10.5,fill:'#8b877d'});
+
+  /* ---------- hand vs arm replay ---------- */
+  var db=q('.he-db');
+  function dumbbell(y,lab,a,b,max,unit){
+    var x0=14,x1=286; function Xs(v){return x0+(x1-x0)*v/max;}
+    txt(db,x0,y-10,lab,{fill:'#1b1a17','font-size':11.5});
+    el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#e4dfd3'},db);
+    el('line',{x1:Xs(a),y1:y,x2:Xs(b)+5,y2:y,stroke:'#2e9e5b','stroke-width':1.6,'marker-end':'url(#he-ar-g)'},db);
+    el('circle',{cx:Xs(a),cy:y,r:5,fill:'#b9b3a6'},db); el('circle',{cx:Xs(b),cy:y,r:5,fill:'#2e9e5b'},db);
+    txt(db,Xs(a),y+18,a+unit,{'text-anchor':'middle','font-family':'var(--e-mono)',fill:'#55524b'});
+    txt(db,Xs(b),y+18,b+unit,{'text-anchor':'middle','font-family':'var(--e-mono)',fill:'#2e9e5b'});
+  }
+  var d2=el('defs',{},db), mg=el('marker',{id:'he-ar-g',viewBox:'0 0 8 8',refX:8,refY:4,markerWidth:6,markerHeight:6,orient:'auto'},d2);el('path',{d:'M8 0 L0 4 L8 8 Z',fill:'#2e9e5b'},mg);
+  dumbbell(30,'joints vs camera, rotation per view',2.2,0.8,2.6,'°');
+  dumbbell(86,'fit, rms reprojection error',22.7,7.4,26,' px');
+  txt(db,14,124,'grey: by hand · green: arm replays',{'font-size':10.5,fill:'#8b877d'});
+
+})();
+</script>

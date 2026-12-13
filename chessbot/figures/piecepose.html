@@ -1,0 +1,324 @@
+<style>
+#fig-piecepose{
+  --pp-paper:var(--paper,#faf8f3);--pp-ink:var(--ink,#1b1a17);--pp-soft:var(--soft,#55524b);--pp-faint:var(--faint,#8b877d);
+  --pp-rule:var(--rule,#e4dfd3);--pp-wood:var(--wood,#9a5b2e);--pp-wood-soft:var(--wood-soft,#f1e7da);--pp-night:var(--night,#0d0c0a);
+  --pp-base:var(--cv-base,#e33ad1);--pp-top:var(--cv-top,#35b6e0);--pp-lat:var(--cv-lattice,#f2c230);
+  --pp-err:var(--c-error,#e5534b);--pp-belief:var(--c-belief,#8b877d);--pp-meas:var(--c-measured,#2a78b8);--pp-sim:var(--c-sim,#6b5ca5);
+  --pp-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);--pp-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+  color:var(--pp-ink);font-family:var(--pp-sans)
+}
+#fig-piecepose .pp-sec{padding:22px 0 6px;border-top:1px solid var(--pp-rule)}
+#fig-piecepose .pp-sec:first-child{border-top:0;padding-top:0}
+#fig-piecepose .pp-h{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--pp-faint);margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+#fig-piecepose .pp-h .pp-n{font-family:var(--pp-mono);letter-spacing:0;color:var(--pp-wood)}
+#fig-piecepose .pp-chip{font-size:11.5px;letter-spacing:.02em;text-transform:none;border:1px solid var(--pp-rule);border-radius:999px;padding:1px 9px;color:var(--pp-soft)}
+#fig-piecepose .pp-chip.sim{color:var(--pp-sim);border-color:rgba(107,92,165,.35)}
+#fig-piecepose .pp-lead{font-size:14px;line-height:1.55;color:var(--pp-soft);margin:0 0 14px;max-width:780px}
+#fig-piecepose .pp-lead b{font-weight:600;color:var(--pp-ink)}
+#fig-piecepose .pp-2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 34px;align-items:start}
+#fig-piecepose .pp-2b{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:20px 26px;align-items:start}
+#fig-piecepose .pp-2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+#fig-piecepose svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-piecepose svg text{font-family:var(--pp-sans)}
+#fig-piecepose .pp-cap{font-size:12.5px;color:var(--pp-faint);margin:8px 0 0;line-height:1.45}
+#fig-piecepose .pp-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px;font-size:13px;color:var(--pp-soft)}
+#fig-piecepose .pp-ctl label{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+#fig-piecepose .pp-ctl output{font-family:var(--pp-mono);color:var(--pp-ink);min-width:2.6em}
+#fig-piecepose input[type=range]{flex:1;min-width:100px;accent-color:var(--pp-wood);margin:0}
+#fig-piecepose button{font-family:var(--pp-sans);font-size:13px;line-height:1.2;color:var(--pp-ink);background:transparent;border:1px solid var(--pp-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-piecepose button:hover{background:var(--pp-wood-soft)}
+#fig-piecepose button[aria-pressed="true"]{background:var(--pp-ink);color:var(--pp-paper)}
+#fig-piecepose button:focus-visible,#fig-piecepose input:focus-visible{outline:2px solid var(--pp-wood);outline-offset:2px}
+#fig-piecepose .pp-read{font-size:13px;line-height:1.6;color:var(--pp-soft);margin:12px 0 0}
+#fig-piecepose .pp-read b{font-family:var(--pp-mono);font-weight:400;color:var(--pp-ink);font-variant-numeric:tabular-nums}
+#fig-piecepose .pp-read .bad{color:#c0392b}
+#fig-piecepose .pp-read .good{color:#1e7f47}
+#fig-piecepose .pp-stage{position:relative;border-radius:5px;overflow:hidden;background:var(--pp-night)}
+#fig-piecepose .pp-board{border-radius:4px;overflow:hidden}
+#fig-piecepose .pp-count{font-family:var(--pp-mono);font-size:12.5px;color:var(--pp-ink)}
+#fig-piecepose .pp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--pp-soft);margin-top:8px}
+#fig-piecepose .pp-key i{display:inline-block;vertical-align:-1px;margin-right:5px}
+#fig-piecepose .pp-math{font-family:var(--pp-mono);font-size:12.5px;line-height:1.8;color:var(--pp-ink);margin:10px 0 0;white-space:pre;overflow-x:auto}
+#fig-piecepose .pp-math .c{color:var(--pp-faint)}
+#fig-piecepose .pp-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:18px;font-size:12.5px;line-height:1.4;color:var(--pp-soft)}
+#fig-piecepose .pp-flow div{border:1px solid var(--pp-rule);border-radius:5px;padding:8px 10px;background:rgba(241,231,218,.35)}
+#fig-piecepose .pp-flow b{display:block;font-family:var(--pp-mono);font-weight:400;font-size:15px;color:var(--pp-ink)}
+#fig-piecepose .pp-flow span.ar{color:var(--pp-faint);font-size:15px}
+@media (max-width:860px){#fig-piecepose .pp-2,#fig-piecepose .pp-2b,#fig-piecepose .pp-2c{grid-template-columns:minmax(0,1fr)}#fig-piecepose .pp-boardwrap{max-width:420px}}
+@media (max-width:560px){#fig-piecepose .pp-flow{grid-template-columns:minmax(0,1fr)}#fig-piecepose .pp-flow span.ar{transform:rotate(90deg);justify-self:center}}
+</style>
+<figure class="cv wide" id="fig-piecepose">
+
+  <section class="pp-sec" aria-label="Why the centre of a box is the wrong point">
+    <h3 class="pp-h"><span><span class="pp-n">1</span> &nbsp;Box centre vs. base keypoint</span><span class="pp-chip sim">illustration: 75&nbsp;mm king, 660&nbsp;mm camera</span></h3>
+    <div class="pp-2">
+      <div>
+        <svg class="pp-side" viewBox="0 0 640 300" role="img" aria-label="Side view: camera rays to a king. The ray through the box centre meets the board behind the king; the ray through the base meets it under the king."></svg>
+        <div class="pp-ctl"><label for="pp-el">camera elevation <input id="pp-el" type="range" min="20" max="90" step="1" value="44"><output class="pp-el-o">44&deg;</output></label></div>
+      </div>
+      <div>
+        <svg class="pp-cam" viewBox="0 0 300 170" role="img" aria-label="What the camera sees: the king with its box, the box centre and the base keypoint"></svg>
+        <svg class="pp-top" viewBox="0 0 300 92" role="img" aria-label="Top view of three squares: where each point lands on the board" style="margin-top:14px"></svg>
+        <p class="pp-read" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pp-sec" aria-label="PiecePose on a real overhead frame">
+    <h3 class="pp-h"><span><span class="pp-n">2</span> &nbsp;Through H&#8315;&sup1; onto the board</span><span class="pp-chip">real frame, 8 Dec &middot; PiecePose v1 output</span></h3>
+    <div class="pp-2b">
+      <div>
+        <div class="pp-stage"><svg class="pp-frame" viewBox="290 18 545 405" role="img" aria-label="Overhead frame with PiecePose boxes, box centres, base and top keypoints"></svg></div>
+      </div>
+      <div class="pp-boardwrap">
+        <div class="pp-board"><svg class="pp-rect" viewBox="-0.75 -0.95 9.5 9.6" role="img" aria-label="Rectified board with base keypoints and box centres mapped through the inverse homography"></svg></div>
+        <div class="pp-ctl" style="margin-top:10px">
+          <span style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Which point to map">
+            <button type="button" data-m="both" aria-pressed="true">both</button><button type="button" data-m="base" aria-pressed="false">base</button><button type="button" data-m="box" aria-pressed="false">box centre</button>
+          </span>
+        </div>
+        <p class="pp-read pp-count2" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pp-sec" aria-label="The wrist view, and results">
+    <h3 class="pp-h"><span><span class="pp-n">3</span> &nbsp;Wrist: ray meets z = 0 &middot; accuracy</span></h3>
+    <div class="pp-2c">
+      <div>
+        <svg class="pp-wrist" viewBox="0 0 420 230" role="img" aria-label="The wrist camera 113 millimetres above the board; the ray through the base keypoint meets the board plane at the piece's base."></svg>
+      </div>
+      <div>
+        <svg class="pp-res" viewBox="0 0 420 170" role="img" aria-label="Squares read correctly: Fenit 93.4 percent with the box detector, 97.8 with PiecePose; ChessQ 88.4 and 98.0."></svg>
+        <div class="pp-flow">
+          <div><b>23,000</b>Blender renders</div><span class="ar" aria-hidden="true">&rarr;</span>
+          <div><b>7,218</b>real photos, auto-labelled</div><span class="ar" aria-hidden="true">&rarr;</span>
+          <div><b>&asymp; 3 : 1</b>synthetic : real</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <figcaption>The base keypoint lies on the board, so it maps exactly; a box centre floats and lands behind.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-piecepose'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+  var BASE='#e33ad1',TOP='#35b6e0',ERR='#e5534b',INK='#1b1a17',SOFT='#55524b',FAINT='#8b877d';
+  var D={"H":[[39.699517,-7.726197,339.413483],[-7.238344,19.229923,114.578552],[0.006284,-0.036025,1.0]],"P":[{"c":"K","box":[456.9,34.5,485.4,105.6],"bc":[471.1,70.0],"base":[471.4,99.4],"top":[468.3,37.9],"bB":[3.46,0.527],"bC":[3.766,-0.718]},{"c":"r","box":[733.8,225.2,773.9,276.3],"bc":[753.8,250.8],"base":[748.9,264.6],"top":[761.9,234.2],"bB":[7.547,7.551],"bC":[7.821,7.257]},{"c":"R","box":[337.3,87.2,370.1,131.5],"bc":[353.7,109.3],"base":[358.6,124.5],"top":[350.2,95.9],"bB":[0.434,0.565],"bC":[0.393,-0.091]},{"c":"p","box":[592.5,155.3,615.0,192.6],"bc":[603.8,173.9],"base":[603.3,184.7],"top":[607.7,158.7],"bB":[5.585,4.521],"bC":[5.722,4.198]},{"c":"p","box":[647.3,172.2,671.2,211.0],"bc":[659.2,191.6],"base":[657.5,202.3],"top":[665.3,175.1],"bB":[6.52,5.4],"bC":[6.693,5.109]},{"c":"P","box":[389.6,110.5,412.1,146.5],"bc":[400.9,128.5],"base":[401.3,140.0],"top":[397.5,112.1],"bB":[1.391,1.512],"bC":[1.458,1.075]},{"c":"b","box":[672.5,193.9,704.5,250.5],"bc":[688.5,222.2],"base":[686.5,239.9],"top":[698.9,195.4],"bB":[6.646,6.582],"bC":[6.904,6.141]},{"c":"p","box":[519.0,207.5,541.1,244.5],"bc":[530.0,226.0],"base":[530.4,236.0],"top":[530.9,211.1],"bB":[3.534,5.49],"bC":[3.612,5.213]},{"c":"R","box":[607.8,30.2,632.5,72.3],"bc":[620.1,51.2],"base":[617.0,66.1],"top":[623.2,34.9],"bB":[7.572,0.438],"bC":[7.91,-0.167]},{"c":"K","box":[496.1,33.4,526.0,100.8],"bc":[511.1,67.1],"base":[509.9,92.6],"top":[511.5,34.7],"bB":[4.501,0.586],"bC":[4.844,-0.479]},{"c":"k","box":[543.8,260.9,579.5,330.9],"bc":[561.6,295.9],"base":[561.2,317.2],"top":[566.9,266.1],"bB":[3.486,7.659],"bC":[3.661,7.181]},{"c":"P","box":[585.8,69.5,606.6,104.8],"bc":[596.2,87.2],"base":[595.2,98.3],"top":[599.0,71.4],"bB":[6.527,1.537],"bC":[6.717,1.112]},{"c":"n","box":[687.5,235.6,722.6,289.1],"bc":[705.0,262.4],"base":[702.4,279.1],"top":[712.2,240.0],"bB":[6.495,7.612],"bC":[6.739,7.24]},{"c":"p","box":[393.0,279.9,419.1,315.7],"bc":[406.1,297.8],"base":[406.4,305.7],"top":[402.9,282.6],"bB":[0.594,6.499],"bC":[0.622,6.305]},{"c":"p","box":[548.1,170.0,570.0,206.6],"bc":[559.0,188.3],"base":[558.4,198.7],"top":[561.2,171.8],"bB":[4.468,4.625],"bC":[4.588,4.319]},{"c":"p","box":[714.3,191.8,741.7,230.8],"bc":[728.0,211.3],"base":[725.5,222.2],"top":[735.1,194.5],"bB":[7.647,6.376],"bC":[7.846,6.107]},{"c":"p","box":[577.5,127.3,599.5,162.4],"bc":[588.5,144.8],"base":[587.8,153.9],"top":[590.5,129.4],"bB":[5.611,3.446],"bC":[5.739,3.151]},{"c":"p","box":[552.5,258.0,575.4,284.8],"bc":[564.0,271.4],"base":[563.5,276.3],"top":[566.5,260.4],"bB":[3.858,6.728],"bC":[3.908,6.611]},{"c":"p","box":[487.3,257.6,512.2,294.9],"bc":[499.8,276.2],"base":[500.0,284.1],"top":[499.7,261.7],"bB":[2.554,6.535],"bC":[2.603,6.341]},{"c":"k","box":[590.9,244.5,628.5,313.3],"bc":[609.7,278.9],"base":[606.6,301.7],"top":[616.7,246.5],"bB":[4.465,7.572],"bC":[4.731,7.065]},{"c":"n","box":[451.7,292.1,482.8,341.3],"bc":[467.2,316.7],"base":[468.2,328.9],"top":[466.4,297.7],"bB":[1.665,7.395],"bC":[1.715,7.113]},{"c":"P","box":[353.9,119.1,379.1,154.4],"bc":[366.5,136.8],"base":[367.0,146.3],"top":[361.7,121.1],"bB":[0.522,1.469],"bC":[0.562,1.106]},{"c":"b","box":[617.3,98.4,644.4,154.2],"bc":[630.8,126.3],"base":[628.6,147.1],"top":[637.3,100.4],"bB":[6.617,3.528],"bC":[6.961,2.844]},{"c":"N","box":[437.9,112.9,465.4,165.2],"bc":[451.6,139.1],"base":[452.0,158.0],"top":[450.8,119.6],"bB":[2.461,2.555],"bC":[2.608,1.883]},{"c":"n","box":[555.9,83.3,583.3,134.5],"bc":[569.6,108.9],"base":[569.2,126.4],"top":[570.8,87.8],"bB":[5.525,2.363],"bC":[5.761,1.726]},{"c":"B","box":[421.9,60.1,447.5,114.6],"bc":[434.7,87.3],"base":[434.6,107.6],"top":[429.8,61.8],"bB":[2.459,0.54],"bC":[2.641,-0.298]},{"c":"R","box":[623.4,55.9,645.1,95.1],"bc":[634.2,75.5],"base":[633.3,88.6],"top":[638.6,58.1],"bB":[7.601,1.484],"bC":[7.842,0.975]},{"c":"R","box":[396.1,311.9,428.1,366.8],"bc":[412.1,339.4],"base":[413.6,354.5],"top":[407.5,317.9],"bB":[0.52,7.651],"bC":[0.556,7.311]},{"c":"Q","box":[415.4,172.1,446.8,231.6],"bc":[431.1,201.8],"base":[432.3,220.3],"top":[424.7,181.0],"bB":[1.579,4.393],"bC":[1.671,3.829]},{"c":"N","box":[536.2,131.8,559.8,170.9],"bc":[548.0,151.4],"base":[547.6,163.1],"top":[549.4,135.4],"bB":[4.601,3.447],"bC":[4.738,3.062]},{"c":"b","box":[441.6,272.1,469.3,311.9],"bc":[455.5,292.0],"base":[454.3,300.3],"top":[453.3,276.7],"bB":[1.558,6.654],"bC":[1.627,6.46]},{"c":"p","box":[494.9,217.8,509.3,235.4],"bc":[502.1,226.6],"base":[501.8,229.3],"top":[502.5,221.5],"bB":[2.994,5.118],"bC":[3.021,5.045]}],"elev":44.4};
+
+  /* ---------- 1. side view ---------- */
+  var SQ=42, HK=75, DC=660;
+  // king profile: [z, radius] from base to top (a simple Staunton outline, mm)
+  var PROF=[[0,16],[4,16],[6,13],[9,11.5],[12,9],[36,6],[40,9.5],[43,9.5],[45,7],[56,9],[59,10],[61,7],[64,3],[64,2],[71,2],[71,4.5],[73,4.5],[73,2],[75,2],[75,0]];
+  var side=q('.pp-side'), cam=q('.pp-cam'), top=q('.pp-top'), elIn=q('#pp-el'), elOut=q('.pp-el-o'), read=q('.pp-read');
+  // board x in mm -> svg: x0 at 360, 2.6 px/mm; z -> y: board at y=230
+  var SX=2.6, X0=330, YB=236;
+  function sx(x){return X0+x*SX;} function sy(z){return YB-z*SX;}
+  function geom(th){
+    var t=th*Math.PI/180, C=[-DC*Math.cos(t), DC*Math.sin(t)+HK/2];   // camera aims at the king's middle
+    var ax=[-C[0],HK/2-C[1]], L=Math.hypot(ax[0],ax[1]); ax=[ax[0]/L,ax[1]/L]; var nx=[-ax[1],ax[0]];
+    function u(p){var v=[p[0]-C[0],p[1]-C[1]];return (v[0]*nx[0]+v[1]*nx[1])/(v[0]*ax[0]+v[1]*ax[1]);}
+    var us=[];PROF.forEach(function(pr){us.push(u([pr[1],pr[0]]));us.push(u([-pr[1],pr[0]]));});
+    var umin=Math.min.apply(0,us),umax=Math.max.apply(0,us),uc=(umin+umax)/2;
+    function hit(uu){var d=[ax[0]+uu*nx[0],ax[1]+uu*nx[1]];var s=-C[1]/d[1];return [C[0]+s*d[0],s,d];}
+    var hc=hit(uc);
+    // the point on the box-centre ray above the piece axis (x = 0)
+    var sAx=-C[0]/hc[2][0], air=[0,C[1]+sAx*hc[2][1]];
+    return {C:C,umin:umin,umax:umax,uc:uc,u:u,hitC:hc[0],air:air,hitMin:hit(umin)[0],hitMax:hit(umax)[0],dirAt:function(uu){var d=[ax[0]+uu*nx[0],ax[1]+uu*nx[1]];return d;}};
+  }
+  function kingPath(scale,cx,cy,flip){ // in svg coords from profile; flip: y up
+    var pts=[];PROF.forEach(function(p){pts.push([cx+p[1]*scale,cy-p[0]*scale]);});
+    for(var k=PROF.length-1;k>=0;k--) pts.push([cx-PROF[k][1]*scale,cy-PROF[k][0]*scale]);
+    return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+' Z';
+  }
+  function rayTo(g,C,P,attrs){ // draw from where the ray enters the panel to point P
+    var dx=P[0]-C[0],dz=P[1]-C[1]; // clip start to panel: x >= -125 mm or z <= 90 mm
+    var s0=0, sxl=(-126-C[0])/dx, szt=(88-C[1])/dz; s0=Math.max(sxl>0&&sxl<1?sxl:0, szt>0&&szt<1?szt:0);
+    var A=[C[0]+s0*dx,C[1]+s0*dz];
+    return el('line',Object.assign({x1:sx(A[0]),y1:sy(A[1]),x2:sx(P[0]),y2:sy(P[1])},attrs),g);
+  }
+  function drawSide(th){
+    clear(side); var G=geom(th);
+    var g=el('g',{},side);
+    // squares (side view as a strip)
+    for(var k=-3;k<=3;k++){el('rect',{x:sx(k*SQ-SQ/2),y:YB,width:SQ*SX,height:9,fill:(k&1)?'#b5835a':'#ecd9b8'},g);}
+    el('line',{x1:sx(-126),y1:YB,x2:sx(126),y2:YB,stroke:'#9a5b2e','stroke-width':1.2},g);
+    var names=['e1','e2','e3','e4','e5','e6','e7'];
+    for(k=-2;k<=2;k++) el('text',{x:sx(k*SQ),y:YB+26,'font-size':12,fill:k?FAINT:INK,'text-anchor':'middle'},g,names[k+3]);
+    // view cone of the box
+    var tipT=[G.hitMax,0], tipB=[G.hitMin,0];
+    var c1=G.dirAt(G.umin), c2=G.dirAt(G.umax);
+    // light wedge: rays to the box edges, cut at the board
+    rayTo(g,G.C,[G.hitMin,0],{stroke:'#cfc7b8','stroke-width':1});
+    rayTo(g,G.C,[G.hitMax,0],{stroke:'#cfc7b8','stroke-width':1});
+    // king
+    el('path',{d:kingPath(SX,sx(0),YB),fill:'#ecd9b8',stroke:'#9a5b2e','stroke-width':1.2,'stroke-linejoin':'round'},g);
+    // box-centre ray (belief, dashed) and base ray (measured)
+    rayTo(g,G.C,[G.hitC,0],{stroke:FAINT,'stroke-width':1.6,'stroke-dasharray':'5 4'});
+    rayTo(g,G.C,[0,0],{stroke:BASE,'stroke-width':1.8});
+    el('circle',{cx:sx(G.air[0]),cy:sy(G.air[1]),r:4.5,fill:'#fbf7ee',stroke:INK,'stroke-width':1.5},g);
+    el('text',{x:sx(G.air[0])+9,y:sy(G.air[1])-8,'font-size':12,fill:INK},g,'box centre (in air)');
+    el('circle',{cx:sx(0),cy:YB,r:4.5,fill:BASE,stroke:'#fff','stroke-width':1},g);
+    // where the box centre lands
+    var hx=Math.min(G.hitC,124);
+    el('path',{d:'M'+(sx(hx)-5)+' '+(YB-5)+' l10 10 m0 -10 l-10 10',stroke:ERR,'stroke-width':2},g);
+    if(Math.abs(G.hitC)>2){
+      el('line',{x1:sx(0),y1:YB+38,x2:sx(hx),y2:YB+38,stroke:ERR,'stroke-width':1.6},g);
+      el('path',{d:'M'+sx(hx)+' '+(YB+38)+' l-6 -3.5 v7 z',fill:ERR},g);
+      el('text',{x:sx(hx/2),y:YB+54,'font-size':12,fill:ERR,'text-anchor':'middle'},g,Math.round(G.hitC)+' mm'+(G.hitC>124?' (off the panel)':''));
+    }
+    el('text',{x:sx(-4),y:YB+54,'font-size':12,fill:'#b0259f','text-anchor':'end'},g,'base: 0 mm');
+    // camera direction label
+    var dcam=[G.C[0],G.C[1]], ang=Math.atan2(-(dcam[1]-HK/2),dcam[0]);
+    el('text',{x:16,y:22,'font-size':12,fill:SOFT},g,'camera rays, '+Math.round(th)+'°');
+  }
+  function drawCam(th){
+    clear(cam); var G=geom(th), defs=el('defs',{},cam), cp=el('clipPath',{id:'pp-camclip'},defs); el('rect',{x:0,y:0,width:300,height:170,rx:5},cp); var g=el('g',{'clip-path':'url(#pp-camclip)'},cam);
+    el('rect',{x:0,y:0,width:300,height:170,rx:5,fill:'#0d0c0a'},g);
+    
+    // image coordinate: v = u * f, centre at (150, 92); scale so the king fills ~110 px at 90 deg
+    var f=1050, cx=150, cy=95;
+    function V(x,z){return cy-G.u([x,z])*f;}
+    // board line hint: squares projected along the axis direction
+    for(var k=-2;k<=2;k++){var y1=V(k*SQ-SQ/2,0),y2=V(k*SQ+SQ/2,0);el('rect',{x:40,y:Math.min(y1,y2),width:220,height:Math.abs(y2-y1),fill:(k&1)?'#5a3d26':'#8a6a4a',opacity:.75},g);}
+    // king silhouette in the image: axis points at V(0,z), half width r*f/dist
+    var dist=Math.hypot(G.C[0],G.C[1]-HK/2), pts=[];
+    PROF.forEach(function(p){pts.push([cx+p[1]*f/dist,V(0,p[0])]);});
+    for(var j=PROF.length-1;j>=0;j--) pts.push([cx-PROF[j][1]*f/dist,V(0,PROF[j][0])]);
+    var sinT=Math.sin(th*Math.PI/180), rb=16*f/dist;
+    el('ellipse',{cx:cx,cy:V(0,0),rx:rb,ry:Math.max(1,rb*sinT),fill:'#ecd9b8',stroke:'#9a5b2e'},g);
+    el('path',{d:'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+' Z',fill:'#ecd9b8',stroke:'#9a5b2e','stroke-width':1},g);
+    var y0=cy-G.umax*f, y1b=cy-G.umin*f;
+    el('rect',{x:cx-rb-6,y:y0,width:2*rb+12,height:y1b-y0,fill:'none',stroke:'#fbf7ee','stroke-width':1.2,'stroke-dasharray':'4 3'},g);
+    el('circle',{cx:cx,cy:(y0+y1b)/2,r:4.5,fill:'#555',stroke:'#fbf7ee','stroke-width':1.5},g);
+    el('circle',{cx:cx,cy:V(0,0),r:4.5,fill:BASE,stroke:'#fff','stroke-width':1},g);
+    el('line',{x1:cx,y1:V(0,HK),x2:cx,y2:V(0,HK)-0.01,stroke:TOP},g);
+    el('text',{x:10,y:18,'font-size':11.5,fill:'#e9e4d8','paint-order':'stroke',stroke:'#0d0c0a','stroke-width':3},g,'what the camera sees');
+    el('text',{x:cx+rb+12,y:(y0+y1b)/2+4,'font-size':11.5,fill:'#fbf7ee'},g,'box centre');
+    el('text',{x:cx+rb+12,y:V(0,0)+4+(Math.abs(V(0,0)-(y0+y1b)/2)<14?10:0),'font-size':11.5,fill:'#f39be8'},g,'base keypoint');
+  }
+  function drawTop(th){
+    clear(top); var G=geom(th), g=el('g',{},top), s=0.98, ox=150, oy=46;
+    function tx(x){return ox+x*s;}
+    for(var k=-3;k<=3;k++){el('rect',{x:tx(k*SQ-SQ/2),y:oy-SQ*s/2,width:SQ*s,height:SQ*s,fill:(k&1)?'#b5835a':'#ecd9b8'},g);}
+    var names=['e1','e2','e3','e4','e5','e6','e7'];
+    for(k=-3;k<=3;k++){var t=el('text',{x:tx(k*SQ),y:oy+SQ*s/2+14,'font-size':11.5,fill:k?FAINT:INK,'text-anchor':'middle'},g,names[k+3]);}
+    el('text',{x:4,y:10,'font-size':11.5,fill:SOFT},g,'top view');var wrongSq=Math.abs(G.hitC)>SQ/2;el('text',{x:tx(Math.max(-120,Math.min(120,G.hitC))),y:oy-SQ*s/2-4,'font-size':11.5,fill:wrongSq?'#c0392b':SOFT,'text-anchor':'middle'},g,wrongSq?'wrong square':'off centre');
+    el('text',{x:tx(-3*SQ)+2,y:oy+SQ*s/2+14,'font-size':11.5,fill:FAINT},g,'');
+    el('circle',{cx:tx(0),cy:oy,r:16*s,fill:'rgba(154,91,46,.18)',stroke:'rgba(154,91,46,.5)'},g);
+    var hx=Math.max(-140/s,Math.min(140/s,G.hitC));
+    if(Math.abs(G.hitC)>2){el('line',{x1:tx(0),y1:oy,x2:tx(hx)-6,y2:oy,stroke:ERR,'stroke-width':1.6},g);el('path',{d:'M'+(tx(hx)-1)+' '+oy+' l-7 -4 v8 z',fill:ERR},g);}
+    el('path',{d:'M'+(tx(hx)-5)+' '+(oy-5)+' l10 10 m0 -10 l-10 10',stroke:ERR,'stroke-width':2},g);
+    el('circle',{cx:tx(0),cy:oy,r:4.5,fill:BASE,stroke:'#fff','stroke-width':1},g);
+  }
+  function sqName(x){var i=Math.round(x/SQ);return String.fromCharCode(101)+(4+i);}
+  function update(){
+    var th=+elIn.value; elOut.textContent=th+'°'; elIn.setAttribute('aria-valuetext',th+' degrees');
+    drawSide(th);drawCam(th);drawTop(th);
+    var G=geom(th), off=G.hitC, wrong=Math.abs(off)>SQ/2;
+    read.innerHTML='The base lands on <b>e4</b>, 0&nbsp;mm off. The box centre lands <b>'+Math.round(off)+'&nbsp;mm</b> behind the piece'+
+      (wrong?', on <b class="bad">'+sqName(off)+'</b>: the wrong square.':', still on e4, but '+Math.round(off/SQ*100)+'% of a square off, too far for a 2&nbsp;mm grasp.');
+  }
+  elIn.addEventListener('input',update); update();
+
+  /* ---------- 2. real frame ---------- */
+  var H=D.H, PS=D.P, frame=q('.pp-frame'), rect=q('.pp-rect');
+  function hp(x,y){var w=H[2][0]*x+H[2][1]*y+H[2][2];return[(H[0][0]*x+H[0][1]*y+H[0][2])/w,(H[1][0]*x+H[1][1]*y+H[1][2])/w];}
+  el('image',{href:'media/classify_frame.jpg',x:0,y:0,width:913,height:514},frame);
+  el('rect',{x:0,y:0,width:913,height:514,fill:'rgba(13,12,10,.1)'},frame);
+  var lat=el('g',{stroke:'#f2c230','stroke-width':1,'stroke-opacity':.75,fill:'none'},frame);
+  for(var k=0;k<=8;k++){var a=hp(k,0),b=hp(k,8),c=hp(0,k),d=hp(8,k);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1]},lat);el('line',{x1:c[0],y1:c[1],x2:d[0],y2:d[1]},lat);}
+  var fG=el('g',{},frame);
+  // rectified board
+  el('rect',{x:-0.75,y:-0.95,width:9.5,height:9.6,fill:'#efe7da'},rect);
+  el('image',{href:'media/classify_board.jpg',x:-0.5,y:-0.5,width:9,height:9,preserveAspectRatio:'none'},rect);
+  el('rect',{x:-0.5,y:-0.5,width:9,height:9,fill:'rgba(250,248,243,.28)'},rect);
+  var rg=el('g',{stroke:'#f2c230','stroke-width':.03,fill:'none'},rect);
+  for(k=0;k<=8;k++){el('line',{x1:k,y1:0,x2:k,y2:8},rg);el('line',{x1:0,y1:k,x2:8,y2:k},rg);}
+  var hl=el('g',{},rect), rG=el('g',{},rect);
+  var mode='both', items=[];
+  var nWrong=0, nOff=0;
+  PS.forEach(function(p,n){
+    var sB=[Math.floor(p.bB[0]),Math.floor(p.bB[1])], sC=[Math.floor(p.bC[0]),Math.floor(p.bC[1])], wrong=sB[0]!==sC[0]||sB[1]!==sC[1];
+    if(wrong) nWrong++; if(p.bC[0]<0||p.bC[0]>8||p.bC[1]<0||p.bC[1]>8) nOff++;
+    var g=el('g',{'data-n':n},fG);
+    el('rect',{x:p.box[0],y:p.box[1],width:p.box[2]-p.box[0],height:p.box[3]-p.box[1],fill:'none',stroke:'rgba(251,247,238,.7)','stroke-width':1},g);
+    el('line',{x1:p.base[0],y1:p.base[1],x2:p.top[0],y2:p.top[1],stroke:TOP,'stroke-width':2},g);
+    var cB=el('circle',{cx:p.bc[0],cy:p.bc[1],r:3.6,fill:'#555',stroke:'#fbf7ee','stroke-width':1.3},g);
+    var bB=el('circle',{cx:p.base[0],cy:p.base[1],r:3.6,fill:BASE,stroke:'#fff','stroke-width':.8},g);
+    var r=el('g',{},rG);
+    var ln=el('line',{x1:p.bB[0],y1:p.bB[1],x2:p.bC[0],y2:p.bC[1],stroke:wrong?ERR:'#6d685e','stroke-width':.05},r);
+    var hr=null; if(wrong) hr=el('rect',{x:sC[0]+.04,y:sC[1]+.04,width:.92,height:.92,fill:'rgba(229,83,75,.16)',stroke:ERR,'stroke-width':.05},hl);
+    var mc=el('circle',{cx:p.bC[0],cy:p.bC[1],r:.13,fill:'#555',stroke:'#fbf7ee','stroke-width':.045},r);
+    var mb=el('circle',{cx:p.bB[0],cy:p.bB[1],r:.13,fill:BASE,stroke:'#fff','stroke-width':.035},r);
+    items.push({ln:ln,mc:mc,mb:mb,hr:hr,cB:cB});
+  });
+  function setMode(m){mode=m;
+    root.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m?'true':'false');});
+    items.forEach(function(it){var sb=m!=='box',sc=m!=='base';it.mb.style.display=sb?'':'none';it.mc.style.display=sc?'':'none';it.ln.style.display=m==='both'?'':'none';if(it.hr)it.hr.style.display=sc?'':'none';});
+    var c2=q('.pp-count2');
+    c2.innerHTML=m==='base'?'<b>32</b> bases, each on its piece&rsquo;s square':'<b class="bad">'+nWrong+' / '+PS.length+'</b> box centres on another square ('+nOff+' off board)';
+      'Box centres land on a different square from the base for <b class="bad">'+nWrong+' of '+PS.length+'</b> pieces (red), mostly tall pieces on the far ranks; '+nOff+' land off the board altogether.';
+  }
+  root.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.m);});});
+  setMode('both');
+
+  /* ---------- 3a. wrist ray diagram ---------- */
+  (function(){
+    var s=q('.pp-wrist'), g=el('g',{},s);
+    // board plane in oblique projection
+    function P(x,y,z){return[60+x*1.55+y*0.95, 200-y*0.45-z*1.25];} // mm -> svg
+    var sq=42;
+    for(var i=0;i<4;i++)for(var j=0;j<3;j++){var a=P(i*sq-20,j*sq-60,0),b=P((i+1)*sq-20,j*sq-60,0),c=P((i+1)*sq-20,(j+1)*sq-60,0),d=P(i*sq-20,(j+1)*sq-60,0);
+      el('path',{d:'M'+a+' L'+b+' L'+c+' L'+d+' Z',fill:((i+j)&1)?'#c9a27a':'#ecd9b8',stroke:'rgba(154,91,46,.35)','stroke-width':.8},g);}
+    el('text',{x:P(148,-60,0)[0]+8,y:P(148,-60,0)[1]+16,'font-size':11.5,fill:FAINT},g,'board, z = 0');
+    // piece (pawn-ish cylinder)
+    var B=[85,6,0];
+    var pb=P(B[0],B[1],0), pt=P(B[0],B[1],46);
+    el('ellipse',{cx:pb[0],cy:pb[1],rx:15,ry:6,fill:'#7a4a28'},g);
+    el('path',{d:'M'+(pb[0]-11)+' '+pb[1]+' L'+(pt[0]-5)+' '+(pt[1]+12)+' L'+(pt[0]+5)+' '+(pt[1]+12)+' L'+(pb[0]+11)+' '+pb[1]+' Z',fill:'#8e5a33'},g);
+    el('circle',{cx:pt[0],cy:pt[1]+6,r:8,fill:'#8e5a33'},g);
+    // camera at 113 mm above the board
+    var Cw=[20,-30,113], pc=P(Cw[0],Cw[1],Cw[2]), pg=P(Cw[0],Cw[1],0);
+    el('line',{x1:pc[0],y1:pc[1],x2:pg[0],y2:pg[1],stroke:FAINT,'stroke-width':1,'stroke-dasharray':'3 3'},g);
+    el('text',{x:pc[0]-8,y:(pc[1]+pg[1])/2+4,'font-size':11.5,fill:SOFT,'text-anchor':'end'},g,'113 mm');
+    el('rect',{x:pc[0]-14,y:pc[1]-12,width:28,height:18,rx:3,fill:INK},g);
+    el('circle',{cx:pc[0]+6,cy:pc[1]-3,r:4,fill:'#555',stroke:'#fbf7ee','stroke-width':1},g);
+    el('text',{x:pc[0]+20,y:pc[1]-14,'font-size':11.5,fill:INK},g,'camera C (PnP pose)');
+    // image plane and pixel
+    var t1=0.28, pix=[pc[0]+(pb[0]-pc[0])*t1,pc[1]+(pb[1]-pc[1])*t1];
+    el('line',{x1:pc[0],y1:pc[1],x2:pb[0],y2:pb[1],stroke:'#2a78b8','stroke-width':1.8},g);
+    el('line',{x1:pix[0]-16,y1:pix[1]-20,x2:pix[0]+12,y2:pix[1]+18,stroke:SOFT,'stroke-width':1.2},g);
+    el('circle',{cx:pix[0],cy:pix[1],r:3.2,fill:BASE},g);
+    el('text',{x:pix[0]+10,y:pix[1]-6,'font-size':11.5,fill:INK},g,'base keypoint (u, v)');
+    el('circle',{cx:pb[0],cy:pb[1],r:4.5,fill:BASE,stroke:'#fff','stroke-width':1},g);
+    el('text',{x:pb[0]+18,y:pb[1]-4,'font-size':11.5,fill:INK,'paint-order':'stroke',stroke:'rgba(250,248,243,.9)','stroke-width':3.5},g,'X = C + s·d');
+  })();
+
+  /* ---------- 3b. results ---------- */
+  (function(){
+    var s=q('.pp-res'), g=el('g',{},s), X0=86,X1=402, lo=85, hi=100;
+    function x(v){return X0+(X1-X0)*(v-lo)/(hi-lo);}
+    [85,90,95,100].forEach(function(v){el('line',{x1:x(v),y1:30,x2:x(v),y2:128,stroke:'#e4dfd3'},g);el('text',{x:x(v),y:143,'font-size':11,fill:FAINT,'text-anchor':'middle'},g,v+'%');});
+    el('text',{x:X0,y:162,'font-size':11.5,fill:SOFT},g,'squares correct, unseen sets');
+    var rows=[['Fenit',93.39,97.82,'13.0','51.8'],['ChessQ',88.39,97.97,'3.3','36.7']];
+    rows.forEach(function(r,i){var y=54+i*50;
+      el('text',{x:0,y:y+4,'font-size':12.5,fill:INK},g,r[0]);
+      el('line',{x1:x(r[1]),y1:y,x2:x(r[2]),y2:y,stroke:'#cfc7b8','stroke-width':2},g);
+      el('circle',{cx:x(r[1]),cy:y,r:5,fill:'#fbf7ee',stroke:FAINT,'stroke-width':1.6},g);
+      el('circle',{cx:x(r[2]),cy:y,r:5.5,fill:BASE},g);
+      el('text',{x:x(r[1]),y:y-11,'font-size':11.5,fill:SOFT,'text-anchor':'middle'},g,r[1].toFixed(1));
+      el('text',{x:x(r[2]),y:y-11,'font-size':11.5,fill:INK,'text-anchor':'middle'},g,r[2].toFixed(1));
+      el('text',{x:0,y:y+19,'font-size':1,fill:FAINT},g,'');
+      el('text',{x:X1,y:y+20,'font-size':11,fill:FAINT,'text-anchor':'end'},g,'whole boards '+r[3]+' → '+r[4]+'%');
+    });
+    el('circle',{cx:X0+4,cy:16,r:4.5,fill:'#fbf7ee',stroke:FAINT,'stroke-width':1.5},g);el('text',{x:X0+14,y:20,'font-size':11.5,fill:SOFT},g,'box detector');
+    el('circle',{cx:X0+110,cy:16,r:5,fill:BASE},g);el('text',{x:X0+120,y:20,'font-size':11.5,fill:INK},g,'PiecePose');
+  })();
+})();
+</script>

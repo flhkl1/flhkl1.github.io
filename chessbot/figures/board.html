@@ -21,7 +21,7 @@
 #fig-board button.fb-pill[aria-pressed="true"]{background:var(--fb-ink);color:var(--fb-paper)}
 #fig-board button.fb-pill .n{font-family:var(--fb-mono);font-variant-numeric:tabular-nums;margin-right:5px;opacity:.7}
 #fig-board button:focus-visible{outline:2px solid var(--fb-ink);outline-offset:2px}
-#fig-board .fb-desc{font-family:var(--serif,Georgia,serif);font-size:15px;line-height:1.5;color:var(--fb-ink);margin:0 0 10px;min-height:4.5em}
+#fig-board .fb-desc{font-family:var(--serif,Georgia,serif);font-size:15px;line-height:1.5;color:var(--fb-ink);margin:0 0 10px;min-height:1.5em}
 #fig-board .fb-key{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 #fig-board .fb-key li{display:flex;align-items:center;gap:8px}
 #fig-board .sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
@@ -74,23 +74,23 @@
   </div>
 
   <div class="fb-sec fb-grid fb-try">
-    <p class="fb-kicker"><b>Try it</b> &middot; a drawn board</p>
+    <p class="fb-kicker"><b>Try it</b> &middot; drawing, simulated clutter</p>
     <div class="fb-wrap">
       <canvas class="fb-cam" aria-label="A drawn wooden chessboard in perspective, with its fitted lattice and inner corners"></canvas>
     </div>
     <div class="fb-side">
       <canvas class="fb-rect" aria-label="The drawn board rectified top-down by the fitted homography"></canvas>
-      <p class="fb-sub">Rectified by the fitted homography</p>
+      <p class="fb-sub">rectified</p>
       <p class="fb-read"><span class="lab">inliers</span> <span class="fb-n">49</span> <span class="lab">/ candidates</span> <span class="fb-m">49</span></p>
       <p class="fb-fit"></p>
       <div class="fb-ctl">
         <button type="button" class="fb-pill fb-clutter" aria-pressed="false">Add clutter</button>
         <button type="button" class="fb-pill fb-reset">Reset</button>
       </div>
-      <p class="fb-hint">Drag the four board corners (or focus one and use the arrow keys).</p>
+      <p class="fb-hint">Drag the corners.</p>
     </div>
   </div>
-  <figcaption>We find the board&rsquo;s inner corners, fit a homography to them with RANSAC, and the same homography rectifies the board so each square can be read. The strip is a real frame from our overhead camera; the board you can drag is a drawing, and its clutter and jitter are simulated.</figcaption>
+  <figcaption>Find the corners, fit a homography with RANSAC, rectify, read each square.</figcaption>
 </figure>
 <script>
 (function(){
@@ -105,11 +105,11 @@
   var desc=strip.querySelector('.fb-desc');
   var key=strip.querySelector('.fb-key');
   var STEPS=[
-    {d:'Checkerboard X-corners (saddle points) are proposed all over the frame. The ones that sit on the board’s lattice are kept; the rest are rejected.',
+    {d:'Saddle points everywhere; only the lattice survives.',
      k:[['g','accepted corner'],['r','rejected candidate']]},
-    {d:'A homography fitted to the inner corners places the full 8×8 grid. A keypoint detector marks each piece’s base and top.',
+    {d:'x′ ~ H x places the full 8×8 grid.',
      k:[['y','grid from the homography'],['p','piece base'],['c','piece top']]},
-    {d:'The same homography warps the board to a top-down square, so each square can be read for occupancy and colour.',
+    {d:'The same H warps it top-down.',
      k:[['w','white piece'],['k','black piece']]}
   ];
   var step=0;
@@ -419,8 +419,8 @@
 
     outN.textContent=nIn;outM.textContent=dst.length;
     outFit.textContent=clutter
-      ?'RANSAC: '+ITERS+' four-point samples, inlier threshold '+THR+' px, refit on inliers.'
-      :'Homography from the four corners (direct linear transform).';
+      ?'RANSAC: '+ITERS+' samples, '+THR+' px threshold'
+      :'exact fit: 4 corners';
   }
 
   function rectify(H){

@@ -1,0 +1,332 @@
+<style>
+#fig-ransac{
+  --rs-paper:var(--paper,#faf8f3);--rs-ink:var(--ink,#1b1a17);--rs-soft:var(--soft,#55524b);
+  --rs-faint:var(--faint,#8b877d);--rs-rule:var(--rule,#e4dfd3);--rs-wood:var(--wood,#9a5b2e);
+  --rs-wood-soft:var(--wood-soft,#f1e7da);--rs-night:var(--night,#0d0c0a);
+  --rs-ok:var(--cv-corner,#2ecc71);--rs-bad:var(--cv-reject,#e5534b);--rs-lat:var(--cv-lattice,#f2c230);
+  --rs-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --rs-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-ransac .rs-h{font-family:var(--rs-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--rs-faint);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rs-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#fig-ransac .rs-chip{text-transform:none;letter-spacing:0;font-size:12px;border:1px solid var(--rs-rule);border-radius:999px;padding:2px 9px;color:var(--rs-soft)}
+#fig-ransac .rs-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 30px;align-items:start}
+#fig-ransac .rs-stage{position:relative;aspect-ratio:960/540;border-radius:5px;overflow:hidden;background:var(--rs-night)}
+#fig-ransac canvas.rs-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fig-ransac .rs-side{font-family:var(--rs-sans);font-size:13px;line-height:1.5;color:var(--rs-soft)}
+#fig-ransac .rs-steps{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--rs-rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 18px;counter-reset:rs;font-family:var(--rs-sans);font-size:13px;line-height:1.45;color:var(--rs-faint)}
+#fig-ransac .rs-steps li{display:grid;grid-template-rows:auto 1fr;gap:6px;padding:0;transition:color .25s}
+#fig-ransac .rs-steps li::before{counter-increment:rs;content:counter(rs);font-family:var(--rs-mono);font-size:11px;width:18px;height:18px;line-height:17px;text-align:center;border:1px solid var(--rs-rule);border-radius:50%;color:var(--rs-faint);transition:all .25s}
+#fig-ransac .rs-steps li.on{color:var(--rs-ink)}
+#fig-ransac .rs-steps li.on::before{background:var(--rs-ink);border-color:var(--rs-ink);color:var(--rs-paper)}
+#fig-ransac .rs-steps b{font-weight:600;color:var(--rs-ink)}
+#fig-ransac .rs-math{font-family:var(--rs-mono);font-size:12.5px;color:var(--rs-ink);background:var(--rs-wood-soft);border-radius:4px;padding:7px 10px;margin:0 0 14px;line-height:1.55}
+#fig-ransac .rs-math span{color:var(--rs-faint);font-family:var(--rs-sans)}
+#fig-ransac .rs-chart-l{display:flex;justify-content:space-between;font-size:12px;color:var(--rs-faint);margin:0 0 2px}
+#fig-ransac .rs-chart-l b{font-family:var(--rs-mono);font-weight:500;color:var(--rs-ink);font-size:12.5px}
+#fig-ransac svg.rs-chart{display:block;width:100%;height:auto;overflow:visible}
+#fig-ransac .rs-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+#fig-ransac button{font-family:var(--rs-sans);font-size:13px;line-height:1.2;color:var(--rs-ink);background:transparent;border:1px solid var(--rs-ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#fig-ransac button:hover{background:var(--rs-wood-soft)}
+#fig-ransac button.fill{background:var(--rs-ink);color:var(--rs-paper)}
+#fig-ransac button:disabled{opacity:.38;cursor:default}
+#fig-ransac button:focus-visible,#fig-ransac input:focus-visible{outline:2px solid var(--rs-wood);outline-offset:2px}
+#fig-ransac .rs-sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:4px}
+#fig-ransac .rs-sl label{color:var(--rs-ink)}
+#fig-ransac .rs-sl output{font-family:var(--rs-mono);font-size:13px;color:var(--rs-ink)}
+#fig-ransac .rs-sl input{grid-column:1/-1;width:100%;accent-color:var(--rs-wood);margin:4px 0 0}
+#fig-ransac .rs-sl small{grid-column:1/-1;color:var(--rs-faint);font-size:12px}
+#fig-ransac .rs-read{margin:10px 0 0;font-size:12.5px;color:var(--rs-soft);min-height:3em}
+#fig-ransac .rs-read b{font-family:var(--rs-mono);font-weight:500;color:var(--rs-ink)}
+#fig-ransac .rs-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-family:var(--rs-sans);font-size:12px;color:var(--rs-soft)}
+#fig-ransac .rs-key i{display:inline-block;vertical-align:-1px;margin-right:5px}
+#fig-ransac .rs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:820px){#fig-ransac .rs-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){#fig-ransac .rs-steps{grid-template-columns:minmax(0,1fr)}#fig-ransac .rs-steps li{grid-template-rows:none;grid-template-columns:22px 1fr;align-items:baseline}}
+@media (prefers-reduced-motion:reduce){#fig-ransac .rs-steps li,#fig-ransac .rs-steps li::before{transition:none}}
+</style>
+<figure class="cv wide" id="fig-ransac">
+  <h3 class="rs-h"><span>RANSAC: guess, count, keep the best</span><span class="rs-chip">real frame, overhead camera, 8 Dec</span></h3>
+  <div class="rs-grid">
+    <div>
+      <div class="rs-stage">
+        <canvas class="rs-cv" role="img" aria-label="Overhead frame of the board. Green dots are corners that agree with the current guess, red ones do not; four ringed dots are the sample the guess was made from; the yellow grid is that guess's board."></canvas>
+      </div>
+      <div class="rs-key" aria-hidden="true">
+        <span><i style="width:12px;height:12px;border:2px solid var(--rs-ink);border-radius:50%"></i>the 4 sampled corners</span>
+        <span><i style="width:8px;height:8px;background:var(--rs-ok);border-radius:50%"></i>agrees (within 2.5&nbsp;px)</span>
+        <span><i style="width:8px;height:8px;border:1.5px solid var(--rs-bad);border-radius:50%"></i>disagrees</span>
+        <span><i style="width:14px;height:0;border-top:1.5px solid var(--rs-lat)"></i>this guess's board</span>
+      </div>
+      <ol class="rs-steps">
+        <li data-k="0"><span><b>Guess</b> from 4</span></li>
+        <li data-k="1"><span><b>Count</b> within 2.5&nbsp;px</span></li>
+        <li data-k="2"><span><b>Keep</b> the best</span></li>
+        <li data-k="3"><span><b>Refit</b> on agreers</span></li>
+      </ol>
+    </div>
+    <div class="rs-side">
+      <p class="rs-math">(u, v, 1)ᵀ ~ H (i, j, 1)ᵀ</p>
+      <p class="rs-chart-l"><span>corners that agree, per guess</span><span>trial <b class="rs-tn">0</b> / <b class="rs-tN">30</b></span></p>
+      <svg class="rs-chart" viewBox="0 0 320 130" role="img" aria-label="Bar chart of how many corners agree with each guess, with the best so far marked"></svg>
+      <div class="rs-ctl">
+        <button type="button" class="rs-step fill">Step</button>
+        <button type="button" class="rs-run" aria-pressed="false">Run</button>
+        <button type="button" class="rs-reset">Reset</button>
+      </div>
+      <div class="rs-sl">
+        <label for="rs-out">False corners added</label><output class="rs-outv" for="rs-out">30</output>
+        <input id="rs-out" type="range" min="0" max="120" step="5" value="30">
+      </div>
+      <p class="rs-read" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="rs-sr" aria-live="polite"></p>
+  <figcaption>Fit H to four random corners, count who agrees, keep the best, refit; false corners barely matter.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-ransac'); if(!root) return;
+  var D={"corr":[[1,-3,402.2,136.4],[0,-2,451.2,154.4],[1,3,454.7,336.0],[0,1,480.6,246.8],[-1,-3,482.6,119.0],[1,-2,409.7,163.7],[0,-3,442.6,127.7],[0,0,469.7,213.1],[1,2,443.8,295.5],[-1,-1,502.9,173.2],[-2,-2,533.5,136.0],[-1,0,513.9,202.9],[-1,-2,492.4,145.1],[-1,1,526.7,235.8],[1,-1,416.8,192.6],[1,1,433.9,257.8],[1,0,424.6,223.2],[0,2,492.4,283.6],[0,-1,460.2,183.1],[-4,1,661.3,203.7],[-4,3,701.3,274.6],[-4,0,644.3,172.8],[-2,-1,545.3,163.6],[-2,-3,522.1,110.4],[-4,2,680.5,237.9],[-3,0,601.2,182.7],[-1,3,555.7,310.9],[-5,0,686.5,163.2],[-2,0,557.9,192.8],[-2,1,572.2,225.0],[-3,-1,586.9,154.2],[-1,2,540.5,271.9],[-5,-6,596.2,21.8],[-1,4,573.7,355.5],[-3,-4,550.5,78.0],[-6,0,730.5,152.7],[-6,5,854.4,328.4],[-3,2,634.7,249.0],[-3,1,616.1,214.0],[-4,4,726.0,315.0],[-2,2,587.8,260.1],[1,4,463.9,383.0],[-2,4,625.9,342.0]],"pool":[[593.2,69.8],[581.2,99.0],[584.2,71.2],[594.0,64.5],[588.8,108.8],[637.5,61.5],[579.8,125.2],[595.5,85.5],[582.0,117.8],[575.2,131.2],[581.2,129.8],[402.0,136.5],[612.8,90.0],[717.0,39.8],[451.5,154.5],[454.5,336.0],[471.0,417.8],[480.8,246.8],[377.2,234.0],[483.0,119.2],[594.0,74.2],[409.5,163.5],[140.2,24.8],[442.5,127.5],[466.5,120.8],[469.5,213.0],[444.0,295.5],[718.5,235.5],[503.2,173.2],[533.2,135.8],[513.8,203.2],[492.8,145.5],[580.5,56.2],[621.8,47.2],[526.5,235.5],[417.0,192.8],[540.8,40.5],[505.5,323.2],[454.5,67.5],[434.2,258.0],[552.0,234.8],[424.5,223.5],[808.5,292.5],[607.5,90.0],[492.8,283.5],[460.5,183.0],[787.5,259.5],[661.5,204.0],[453.0,61.5],[701.2,274.5],[783.8,337.5],[362.2,102.0],[644.2,172.5],[545.2,163.5],[622.5,115.5],[519.0,288.0],[532.5,41.2],[191.2,278.2],[617.2,129.0],[448.5,62.2],[522.0,110.2],[724.5,45.8],[676.5,149.2],[690.8,197.2],[571.5,105.8],[717.0,228.0],[606.0,84.0],[680.2,237.8],[601.5,183.0],[555.8,310.5],[688.5,131.2],[618.8,93.0],[419.2,312.0],[686.2,163.5],[354.8,239.2],[616.5,108.8],[628.5,145.5],[594.8,16.5],[347.2,241.5],[583.5,193.5],[578.2,304.5],[558.0,192.8],[360.0,95.2],[804.8,299.2],[594.0,90.0],[540.0,34.5],[762.0,218.2],[642.0,111.8],[587.2,154.5],[580.5,187.5],[602.2,95.2],[798.8,301.5],[375.8,136.5],[604.5,77.2],[186.0,450.0],[414.8,301.5],[488.2,34.5],[563.2,234.8],[190.5,43.5],[576.0,112.5],[788.2,340.5],[717.8,30.0],[654.8,134.2],[570.0,36.8],[377.2,141.0],[720.0,217.5],[683.2,48.0],[734.2,267.0],[546.8,43.5],[631.5,56.2],[527.2,45.8],[594.8,102.8],[840.8,443.2],[551.2,103.5],[687.8,136.5],[635.2,54.8],[699.8,62.2],[377.2,99.8],[825.8,293.2],[469.5,423.0],[502.5,72.8],[540.8,271.5],[593.2,194.2],[769.5,344.2],[782.2,252.8],[154.5,54.8],[537.8,197.2],[516.0,276.8],[549.8,229.5],[583.5,313.5],[639.8,69.0],[689.2,192.8],[741.0,11.2],[663.8,17.2],[642.0,60.8],[459.8,81.8],[716.2,81.0],[376.5,92.2],[685.5,54.8],[656.2,24.0],[597.0,25.5],[531.8,287.2],[642.8,13.5],[621.0,123.8],[439.5,341.2],[652.5,140.2],[620.2,37.5],[696.8,180.0],[497.2,45.8],[486.8,76.5],[629.2,39.8],[568.5,239.2],[572.2,354.8],[546.8,238.5],[417.8,345.8],[477.0,330.0],[582.0,63.0],[447.8,85.5],[597.0,127.5],[475.5,120.0],[480.8,339.8],[740.2,223.5],[557.2,96.8],[547.5,64.5],[196.5,45.8],[669.8,222.0],[532.5,273.0],[837.0,315.8],[708.8,124.5],[798.8,279.0],[489.0,40.5],[715.5,25.5],[735.8,257.2],[720.8,93.0],[365.2,90.0],[396.0,111.0],[729.8,204.0],[771.8,237.8],[648.8,132.0],[370.5,89.2],[385.5,434.2],[651.8,183.0],[596.2,183.8],[819.0,290.2],[510.8,86.2],[566.2,353.2],[584.2,381.8],[566.2,225.0],[589.5,90.0],[808.5,323.2],[682.5,27.0],[578.2,68.2],[519.0,281.2],[648.0,120.8],[521.2,367.5],[722.2,224.2],[698.2,12.8],[501.8,336.0],[690.8,185.2],[605.2,133.5],[578.2,197.2],[696.0,54.8],[729.0,153.8],[427.5,334.5],[433.5,102.8],[696.8,51.0],[716.2,87.0],[216.8,38.2],[476.2,285.0],[360.8,146.2],[870.8,244.5],[372.0,204.0],[684.0,142.5],[366.0,171.8],[504.8,88.5],[432.0,333.8],[600.0,315.8],[720.8,51.8],[545.2,246.8],[502.5,51.0],[582.0,156.0],[568.5,129.0],[503.2,67.5],[772.5,279.8],[620.2,10.5],[854.2,327.8],[855.0,288.8],[738.0,205.5],[532.5,46.5],[634.5,249.0],[554.2,187.5],[724.5,267.0],[540.0,192.8],[465.8,114.8],[729.8,270.0],[506.2,345.0],[638.2,85.5],[617.2,214.5],[597.8,348.0],[858.0,282.8],[582.0,147.0],[588.0,260.2],[178.5,34.5],[169.5,30.0],[465.8,381.8],[735.8,162.8],[362.2,158.2],[603.8,10.5],[585.0,25.5],[624.8,340.5],[376.5,387.8],[889.5,111.0],[519.8,99.0],[372.0,358.5],[149.2,25.5]],"Hd":[-47.59623492,-9.19133466,470.02765444,8.98481342,23.29177803,213.44323292,-0.00633514,-0.04131545,1.0],"block":[-6,-4]};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function q(s){return root.querySelector(s);}
+  var NS='http://www.w3.org/2000/svg';
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+  /* ---------- homography maths (DLT with Hartley normalisation) ---------- */
+  function solve(A,b,n){
+    for(var c=0;c<n;c++){var p=c,mx=Math.abs(A[c][c]);
+      for(var r=c+1;r<n;r++){var v=Math.abs(A[r][c]);if(v>mx){mx=v;p=r;}}
+      if(mx<1e-12) return null;
+      if(p!==c){var t=A[c];A[c]=A[p];A[p]=t;var tb=b[c];b[c]=b[p];b[p]=tb;}
+      for(var r2=c+1;r2<n;r2++){var f=A[r2][c]/A[c][c];if(!f)continue;for(var k=c;k<n;k++)A[r2][k]-=f*A[c][k];b[r2]-=f*b[c];}}
+    var x=new Array(n);for(var i=n-1;i>=0;i--){var s=b[i];for(var j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;
+  }
+  function normT(P){var n=P.length,mx=0,my=0,d=0,i;for(i=0;i<n;i++){mx+=P[i][0];my+=P[i][1];}mx/=n;my/=n;
+    for(i=0;i<n;i++)d+=Math.hypot(P[i][0]-mx,P[i][1]-my);d/=n;return [d>1e-12?Math.SQRT2/d:1,mx,my];}
+  function mul(a,b){var o=new Array(9);for(var r=0;r<3;r++)for(var c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o;}
+  function fitH(src,dst){
+    var n=src.length;if(n<4)return null;var ts=normT(src),td=normT(dst),A=[],b=[0,0,0,0,0,0,0,0],i,j,k;
+    for(i=0;i<8;i++)A.push([0,0,0,0,0,0,0,0]);var r1=new Array(8),r2=new Array(8);
+    for(i=0;i<n;i++){var x=(src[i][0]-ts[1])*ts[0],y=(src[i][1]-ts[2])*ts[0],u=(dst[i][0]-td[1])*td[0],v=(dst[i][1]-td[2])*td[0];
+      r1[0]=x;r1[1]=y;r1[2]=1;r1[3]=0;r1[4]=0;r1[5]=0;r1[6]=-x*u;r1[7]=-y*u;
+      r2[0]=0;r2[1]=0;r2[2]=0;r2[3]=x;r2[4]=y;r2[5]=1;r2[6]=-x*v;r2[7]=-y*v;
+      for(j=0;j<8;j++){b[j]+=r1[j]*u+r2[j]*v;for(k=0;k<8;k++)A[j][k]+=r1[j]*r1[k]+r2[j]*r2[k];}}
+    var h=solve(A,b,8);if(!h)return null;
+    var s=ts[0],qq=1/td[0];
+    var M=mul([qq,0,td[1],0,qq,td[2],0,0,1],mul([h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1],[s,0,-s*ts[1],0,s,-s*ts[2],0,0,1]));
+    for(i=0;i<9;i++)if(!isFinite(M[i]))return null;return M;
+  }
+  function ap(H,x,y){var w=H[6]*x+H[7]*y+H[8];return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w,w];}
+
+  /* ---------- data ---------- */
+  var SC=0.75, THR=2.5*SC;           // 2.5 px in the 1280x720 frame, as in our code; display is 0.75x
+  var NTRIAL=30;
+  var real=D.corr.map(function(c){return {ij:[c[0],c[1]],p:[c[2],c[3]],real:true};});
+  var all=[], nFalse=30;
+  function buildSet(){
+    var R=rng(97), pool=D.pool.slice(), out=real.slice();
+    for(var k=0;k<nFalse&&pool.length;k++){
+      var at=Math.floor(R()*pool.length), p=pool.splice(at,1)[0];
+      out.push({ij:[-7+Math.floor(R()*10),-5+Math.floor(R()*11)],p:p,real:false});
+    }
+    all=out;
+  }
+
+  /* ---------- RANSAC state ---------- */
+  var trials=[], best=-1, final=null, phase=0, R=null;
+  function collinear(S){
+    for(var a=0;a<4;a++)for(var b=a+1;b<4;b++)for(var c=b+1;c<4;c++){
+      var A=S[a].ij,B=S[b].ij,C=S[c].ij;
+      if(Math.abs((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]))<1e-9) return true;
+      if(A[0]===B[0]&&A[1]===B[1]) return true;
+    }
+    return false;
+  }
+  function count(H){
+    var m=new Array(all.length),n=0;
+    for(var k=0;k<all.length;k++){var p=ap(H,all[k].ij[0],all[k].ij[1]);
+      m[k]=p[2]>0&&Math.hypot(p[0]-all[k].p[0],p[1]-all[k].p[1])<THR; if(m[k])n++;}
+    return {m:m,n:n};
+  }
+  function trial(){
+    var id,S,H,g=0;
+    do{
+      id=[];while(id.length<4){var r=Math.floor(R()*all.length);if(id.indexOf(r)<0)id.push(r);}
+      S=id.map(function(k){return all[k];});
+      H=collinear(S)?null:fitH(S.map(function(s){return s.ij;}),S.map(function(s){return s.p;}));
+      g++;
+    }while(!H&&g<50);
+    var c=count(H);
+    var t={id:id,H:H,m:c.m,n:c.n,clean:S.every(function(s){return s.real;})};
+    trials.push(t);
+    if(best<0||t.n>trials[best].n) best=trials.length-1;
+    return t;
+  }
+  function refit(){
+    var b=trials[best],src=[],dst=[];
+    for(var k=0;k<all.length;k++) if(b.m[k]){src.push(all[k].ij);dst.push(all[k].p);}
+    var H=fitH(src,dst), c=count(H), e=0, n=0;
+    for(k=0;k<all.length;k++) if(c.m[k]){var p=ap(H,all[k].ij[0],all[k].ij[1]);e+=Math.pow(p[0]-all[k].p[0],2)+Math.pow(p[1]-all[k].p[1],2);n++;}
+    final={H:H,m:c.m,n:c.n,rms:Math.sqrt(e/Math.max(1,n))/SC,
+      fa:all.reduce(function(s,a,k){return s+(c.m[k]&&!a.real?1:0);},0),
+      ra:all.reduce(function(s,a,k){return s+(c.m[k]&&a.real?1:0);},0)};
+  }
+
+  /* ---------- drawing: stage ---------- */
+  var cv=q('.rs-cv'),cx=cv.getContext('2d'),img=new Image(),W=0,Hh=0,dpr=1,ready=false;
+  img.onload=function(){ready=true;draw();};
+  img.src='media/finder_frame.jpg';
+  function gridLines(H,alpha,width,dash,col){
+    var I0=D.block[0],J0=D.block[1];
+    cx.save();cx.globalAlpha=alpha;cx.strokeStyle=col;cx.lineWidth=width;cx.setLineDash(dash||[]);
+    cx.beginPath();
+    for(var k=0;k<=8;k++){
+      seg(H,I0+k,J0,I0+k,J0+8); seg(H,I0,J0+k,I0+8,J0+k);
+    }
+    cx.stroke();cx.restore();
+  }
+  function seg(H,a0,b0,a1,b1){
+    var N=16,pen=false;
+    for(var s=0;s<=N;s++){
+      var t=s/N,p=ap(H,a0+(a1-a0)*t,b0+(b1-b0)*t);
+      if(p[2]<=0||!isFinite(p[0])||Math.abs(p[0])>5000||Math.abs(p[1])>5000){pen=false;continue;}
+      if(pen) cx.lineTo(p[0],p[1]); else {cx.moveTo(p[0],p[1]);pen=true;}
+    }
+  }
+  function draw(){
+    if(!W||!ready) return;
+    cx.setTransform(dpr*W/960,0,0,dpr*W/960,0,0);
+    cx.clearRect(0,0,960,540);
+    cx.globalAlpha=1;cx.filter='brightness(1.12)';cx.drawImage(img,0,0,960,540);cx.filter='none';
+    var z=W/960;
+    cx.fillStyle='rgba(13,12,10,0.12)';cx.fillRect(0,0,960,540);
+    var t=shown(), H=null, m=null, sample=[];
+    if(phase===3&&final){H=final.H;m=final.m;}
+    else if(t){H=t.H;m=t.m;sample=t.id;}
+    // ghosts of the previous few guesses
+    if(phase!==3){
+      var lo=Math.max(0,cur-4);
+      for(var k=lo;k<cur;k++) if(trials[k]&&k!==cur) gridLines(trials[k].H,0.22,1/(W/960),null,'#f3eee3');
+    }
+    if(H) gridLines(H,phase===3?0.95:0.85,(phase===3?1.4:1.2)/(W/960),null,getVar('--rs-lat','#f2c230'));
+    var ok=getVar('--rs-ok','#2ecc71'),bad=getVar('--rs-bad','#e5534b');
+    for(k=0;k<all.length;k++){
+      var p=all[k].p, good=m?m[k]:false;
+      cx.beginPath();cx.arc(p[0],p[1],(good?3.2:3.4)/z,0,Math.PI*2);
+      if(m&&good){cx.fillStyle=ok;cx.fill();cx.lineWidth=0.8/z;cx.strokeStyle='rgba(13,12,10,.7)';cx.stroke();}
+      else if(m){cx.lineWidth=1.5/z;cx.strokeStyle=bad;cx.stroke();}
+      else {cx.fillStyle='rgba(243,238,227,.85)';cx.fill();}
+    }
+    cx.font='600 '+(12/z).toFixed(1)+'px '+getVar('--rs-sans','system-ui');
+    for(var s=0;s<sample.length;s++){
+      var a=all[sample[s]],pp=a.p;
+      cx.beginPath();cx.arc(pp[0],pp[1],8/z,0,Math.PI*2);cx.lineWidth=2/z;cx.strokeStyle='#fff';cx.stroke();
+      var lbl='('+a.ij[0]+', '+a.ij[1]+')';
+      cx.lineWidth=3/z;cx.strokeStyle='rgba(13,12,10,.85)';cx.strokeText(lbl,pp[0]+10/z,pp[1]-8/z);
+      cx.fillStyle='#fff';cx.fillText(lbl,pp[0]+10/z,pp[1]-8/z);
+    }
+  }
+  var css=getComputedStyle(root);
+  function getVar(n,f){var v=css.getPropertyValue(n);return v&&v.trim()?v.trim():f;}
+
+  /* ---------- drawing: chart ---------- */
+  var ch=q('.rs-chart'), CW=320, CH=130, PL=26, PB=16, PT=6;
+  function drawChart(){
+    while(ch.firstChild) ch.removeChild(ch.firstChild);
+    var tot=all.length, x0=PL, x1=CW-2, y0=CH-PB, y1=PT, bw=(x1-x0)/NTRIAL;
+    function Y(v){return y0-(y0-y1)*v/tot;}
+    el('line',{x1:x0,y1:y0+.5,x2:x1,y2:y0+.5,stroke:'#1b1a17','stroke-width':1},ch);
+    [0,real.length,tot].forEach(function(v,i){
+      if(i===2&&tot===real.length) return;
+      var y=Y(v);
+      if(v>0) el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:i===1?'#2e9e5b':'#e4dfd3','stroke-width':1,'stroke-dasharray':i===1?'3 3':''},ch);
+      var t=el('text',{x:x0-5,y:y+3.5,'text-anchor':'end','font-size':10,fill:'#8b877d','font-family':'var(--rs-mono)'},ch);t.textContent=v;
+    });
+    var lab=el('text',{x:x1,y:Y(real.length)-4,'text-anchor':'end','font-size':10,fill:'#2e9e5b','font-family':'var(--rs-sans)'},ch);
+    lab.textContent='the finder\u2019s '+real.length+' corners';
+    var bs=-1,steps=[];
+    for(var k=0;k<trials.length&&k<=cur;k++){
+      var t=trials[k],isB=bs<0||t.n>trials[bs].n; if(isB) bs=k;
+      var h=y0-Y(t.n);
+      el('rect',{x:x0+k*bw+1,y:Y(t.n),width:Math.max(1,bw-2),height:Math.max(0.5,h),
+        fill:isB?'#2e9e5b':'#b9b3a6',opacity:k===cur&&phase!==3?1:.85,rx:1},ch);
+      if(k===cur&&phase!==3) el('rect',{x:x0+k*bw+.5,y:Y(t.n)-.5,width:Math.max(1,bw-1),height:Math.max(1,h+1),fill:'none',stroke:'#1b1a17','stroke-width':1.2},ch);
+      steps.push([x0+k*bw,Y(trials[bs].n)],[x0+(k+1)*bw,Y(trials[bs].n)]);
+    }
+    if(steps.length) el('polyline',{points:steps.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' '),fill:'none',stroke:'#9a5b2e','stroke-width':1.6},ch);
+    if(bs>=0){
+      var bt=el('text',{x:Math.min(x0+(bs+.5)*bw,x1-40),y:Y(trials[bs].n)-5,'text-anchor':'middle','font-size':10,fill:'#9a5b2e','font-family':'var(--rs-sans)'},ch);
+      bt.textContent='best so far';
+    }
+    var xl=el('text',{x:x0,y:CH-2,'font-size':10,fill:'#8b877d','font-family':'var(--rs-sans)'},ch);xl.textContent='trial 1';
+    var xr=el('text',{x:x1,y:CH-2,'text-anchor':'end','font-size':10,fill:'#8b877d','font-family':'var(--rs-sans)'},ch);xr.textContent=NTRIAL;
+  }
+
+  /* ---------- state machine ---------- */
+  var cur=-1, timer=0, running=false;
+  var stepsLi=root.querySelectorAll('.rs-steps li'), read=q('.rs-read'), sr=q('.rs-sr');
+  var bStep=q('.rs-step'), bRun=q('.rs-run'), bReset=q('.rs-reset'), sl=q('#rs-out'), slv=q('.rs-outv');
+  function shown(){return cur>=0?trials[cur]:null;}
+  var ON=[[0],[0,1],[0,1,2],[3]];
+  function setPhase(p){phase=p;for(var i=0;i<4;i++) stepsLi[i].classList.toggle('on',ON[p].indexOf(i)>=0);}
+  function pct(x){return (100*x).toFixed(x<0.01?1:0)+'%';}
+  function update(){
+    q('.rs-tn').textContent=Math.max(0,Math.min(cur+1,NTRIAL));
+    var tot=all.length, w=real.length/tot;
+    var html='';
+    if(phase===3&&final) html='refit: <b>'+final.n+'</b> agree, <b>'+final.fa+'</b> false &middot; rms <b>'+final.rms.toFixed(2)+' px</b>';
+    else if(cur>=0) html='guess '+(cur+1)+': <b>'+trials[cur].n+'</b> agree &middot; best <b>'+trials[best].n+'</b>';
+    html+='<br>P(4 real picks) = <b>'+pct(Math.pow(w,4))+'</b>';
+    read.innerHTML=html;
+    bRun.textContent=running?'Pause':'Run'; bRun.setAttribute('aria-pressed',running?'true':'false');
+    drawChart(); draw();
+  }
+  function step(){
+    if(phase===3) return;
+    if(cur+1<trials.length){cur++;}
+    else if(trials.length<NTRIAL){trial();cur=trials.length-1;}
+    else {refit();setPhase(3);update();sr.textContent='Refit: '+final.n+' corners agree.';return false;}
+    setPhase(cur===best?2:1); update();
+    sr.textContent='Guess '+(cur+1)+': '+trials[cur].n+' agree.';
+    return true;
+  }
+  function stop(){running=false;clearTimeout(timer);update();}
+  function run(){
+    if(running){stop();return;}
+    running=true;update();
+    (function tick(){
+      if(!running||!root.isConnected) return;
+      var more=step();
+      if(more===false||phase===3){running=false;update();return;}
+      timer=setTimeout(tick,reduce?0:(cur<6?650:260));
+    })();
+  }
+  function reset(keep){
+    stop(); buildSet(); R=rng(2024+nFalse); trials=[]; best=-1; final=null; cur=-1; setPhase(0);
+    if(!keep){ // the untouched figure shows a finished run
+      for(var k=0;k<NTRIAL;k++) trial();
+      cur=NTRIAL-1; refit(); setPhase(3);
+    }
+    update();
+  }
+  bStep.addEventListener('click',function(){stop();if(phase===3)reset(true);step();});
+  bRun.addEventListener('click',function(){if(phase===3&&!running){reset(true);} run();});
+  bReset.addEventListener('click',function(){reset(true);});
+  sl.addEventListener('input',function(){nFalse=+sl.value;slv.textContent=nFalse;sl.setAttribute('aria-valuetext',nFalse+' false corners');reset(false);});
+  q('.rs-tN').textContent=NTRIAL;
+
+  /* ---------- sizing, visibility ---------- */
+  function resize(){
+    if(!root.isConnected){ro.disconnect();return;}
+    var w=cv.clientWidth;if(!w)return;
+    dpr=Math.min(window.devicePixelRatio||1,2);W=w;Hh=w*540/960;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);draw();
+  }
+  var ro=new ResizeObserver(resize);ro.observe(cv);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&running)stop();});}).observe(root);
+  }
+  reset(false);
+})();
+</script>

@@ -1,0 +1,275 @@
+<style>
+#fig-lens{
+  --l-paper:var(--paper,#faf8f3); --l-ink:var(--ink,#1b1a17); --l-soft:var(--soft,#55524b);
+  --l-faint:var(--faint,#8b877d); --l-rule:var(--rule,#e4dfd3); --l-wood:var(--wood,#9a5b2e);
+  --l-wood-soft:var(--wood-soft,#f1e7da); --l-meas:var(--c-measured,#2a78b8); --l-belief:var(--c-belief,#8b877d);
+  --l-corner:var(--cv-corner,#2ecc71); --l-lat:var(--cv-lattice,#f2c230); --l-err:var(--c-error,#e5534b);
+  --l-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);
+  --l-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+#fig-lens .ln-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 44px;align-items:start}
+#fig-lens .ln-h{font-family:var(--l-sans);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--l-faint);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--l-rule);display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:400}
+#fig-lens .ln-chip{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--l-soft);border:1px solid var(--l-rule);border-radius:999px;padding:1px 9px;white-space:nowrap}
+#fig-lens .ln-chip.ill{border-style:dashed}
+#fig-lens svg{display:block;width:100%;height:auto;overflow:visible}
+#fig-lens .ln-pin{touch-action:none;user-select:none;-webkit-user-select:none}
+#fig-lens .ln-pin .ln-drag{cursor:grab;outline:none}
+#fig-lens .ln-pin .ln-drag:focus-visible .ln-halo{stroke:var(--l-wood);stroke-width:2}
+#fig-lens .ln-eq{font-family:var(--l-mono);font-size:13.5px;color:var(--l-ink);margin:10px 0 0;font-variant-numeric:tabular-nums;line-height:1.7}
+#fig-lens .ln-eq .ln-dim{color:var(--l-faint)}
+#fig-lens .ln-stage{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--night,#0d0c0a)}
+#fig-lens .ln-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fig-lens .ln-stage svg.ln-ov{position:absolute;inset:0;width:100%;height:100%}
+#fig-lens .ln-mk{cursor:pointer;outline:none}
+#fig-lens .ln-mk:focus-visible rect{stroke:var(--l-wood);stroke-width:2}
+#fig-lens .ln-slider{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;font-family:var(--l-sans);font-size:12.5px;color:var(--l-soft);margin-top:14px}
+#fig-lens .ln-slider label{grid-column:1/-1;color:var(--l-ink);font-size:13px}
+#fig-lens .ln-ticks{grid-column:2;position:relative;height:16px;font-size:11.5px;color:var(--l-faint)}
+#fig-lens .ln-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+#fig-lens input[type=range]{width:100%;accent-color:var(--l-wood);margin:0}
+#fig-lens input:focus-visible,#fig-lens button:focus-visible{outline:2px solid var(--l-wood);outline-offset:2px}
+#fig-lens .ln-sw{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px;margin:0 3px 0 1px}
+#fig-lens .ln-solve{margin-top:34px}
+#fig-lens .ln-solve p.ln-sq{font-family:var(--l-sans);font-size:12.5px;color:var(--l-faint,#8b877d);margin:10px 0 0;text-align:right}
+#fig-lens .ln-solve p{font-family:var(--l-sans);font-size:13.5px;line-height:1.55;color:var(--l-soft);margin:0 0 8px}
+#fig-lens .ln-solve p b{font-weight:600;color:var(--l-ink)}
+#fig-lens .ln-math{font-family:var(--l-mono);font-size:13px;color:var(--l-ink);background:var(--l-wood-soft);border-radius:4px;padding:8px 12px;margin:6px 0 10px;line-height:1.6}
+#fig-lens table{border-collapse:collapse;width:100%;font-family:var(--l-sans);font-size:13.5px;line-height:1.35;margin:0}
+#fig-lens th,#fig-lens td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--l-rule);vertical-align:baseline;font-weight:400}
+#fig-lens th{color:var(--l-faint);font-size:12px;border-bottom:1px solid var(--l-ink)}
+#fig-lens td.n,#fig-lens th.n{text-align:right;font-family:var(--l-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fig-lens td small{display:block;color:var(--l-faint);font-size:11.5px}
+#fig-lens .ln-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#fig-lens .ln-tw{overflow-x:auto}
+@media (max-width:520px){#fig-lens table{font-size:12.5px}#fig-lens td.n,#fig-lens th.n{font-size:12px}#fig-lens th,#fig-lens td{padding-right:8px}}
+@media (max-width:820px){#fig-lens .ln-grid,#fig-lens .ln-solve{grid-template-columns:minmax(0,1fr);gap:30px}}
+</style>
+<figure class="cv wide" id="fig-lens">
+  <div class="ln-grid">
+    <section aria-label="The pinhole model">
+      <h3 class="ln-h"><span>1 &middot; A pinhole</span><span class="ln-chip ill">diagram, wrist-camera numbers</span></h3>
+      <svg class="ln-pin" viewBox="0 0 360 292" role="img" aria-label="Top view of a pinhole camera. A ray from a board corner passes through the pinhole and lands on the image plane at pixel u."></svg>
+      <p class="ln-eq" aria-live="polite"></p>
+    </section>
+    <section aria-label="Lens distortion on a real wrist-camera frame">
+      <h3 class="ln-h"><span>2 &middot; A real lens bends it</span><span class="ln-chip">real wrist frame, 21&nbsp;Nov</span></h3>
+      <div class="ln-stage">
+        <canvas width="640" height="360" aria-hidden="true"></canvas>
+        <svg class="ln-ov" viewBox="0 0 640 360" role="group" aria-label="ChArUco sheet seen by the wrist camera; ArUco marker IDs are labelled. Focus a marker to see which board corners it names."></svg>
+      </div>
+      <div class="ln-slider">
+        <label for="ln-a">Lens distortion</label>
+        <span>none</span><input id="ln-a" type="range" min="0" max="300" value="100" aria-valuetext="our wrist lens"><span>&times;3</span>
+        <div class="ln-ticks" aria-hidden="true"><span style="left:0%">undistorted</span><span style="left:33.33%">our lens</span><span style="left:100%;transform:translateX(-100%)">exaggerated</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ln-solve">
+    <section aria-label="Solving for the intrinsics">
+      <h3 class="ln-h"><span>3 &middot; Fit over 15&ndash;25 tilted views per camera</span><span class="ln-chip">measured</span></h3>
+      <div class="ln-math">K, k&#8321;k&#8322;k&#8323; = argmin &Sigma;<sub>views</sub> &Sigma;<sub>corners</sub> &#8214; u &minus; distort(K [R|t] X) &#8214;&sup2;</div>
+      <div class="ln-tw"><table>
+        <thead><tr><th>Camera</th><th class="n">f<sub>x</sub></th><th class="n">FOV</th><th class="n">rms error</th></tr></thead>
+        <tbody>
+          <tr><td>Overhead (C920)<small>k&#8321; only</small></td><td class="n">939 px</td><td class="n">69&deg; &times; 42&deg;</td><td class="n">0.33 px</td></tr>
+          <tr><td>Side</td><td class="n">517 px</td><td class="n">102&deg; &times; 70&deg;</td><td class="n">0.47 px</td></tr>
+          <tr><td>Wrist (shown above)</td><td class="n">493 px</td><td class="n">105&deg; &times; 73&deg;</td><td class="n">0.37 px</td></tr>
+        </tbody>
+      </table></div>
+      <p class="ln-sq">printed square: <b>28.43&nbsp;mm</b>, not the nominal 30</p>
+    </section>
+  </div>
+  <figcaption>Calibration measures pinhole (f,&nbsp;c) and lens bend (k): every pixel becomes a ray.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-lens'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+  var D={"W":640,"H":360,"K":[246.5385,245.0447,322.9343,181.9508],"newK":[219.6020,239.8318,320.5724,180.9108],
+    "dist":[-0.021107729064674383,-0.03587276670750465,-0.00268564529507554,-0.0015993227710851476,0.010142972947607288],
+    "corners":[[0,451.7,44.7],[1,483.7,73.0],[2,514.0,99.3],[3,542.8,123.9],[4,569.2,146.6],[5,594.6,168.0],[6,420.4,89.4],[7,451.4,114.3],[8,480.3,137.3],[9,507.8,159.2],[10,533.4,179.3],[11,557.8,198.5],[12,393.2,128.9],[13,423.1,150.7],[14,450.8,171.0],[15,477.6,190.6],[16,502.6,208.8],[17,526.5,226.2],[18,369.6,162.8],[19,398.4,182.3],[20,425.5,200.8],[21,451.5,218.4],[22,475.8,234.9],[23,499.0,250.6]],
+    "markers":[[0,486.8,34.5],[3,418.8,53.5],[1,548.4,90.6],[4,482.0,106.6],[2,602.4,139.4],[7,422.1,121.2],[5,538.0,152.8],[10,366.0,134.9],[8,479.2,164.9],[6,587.6,193.4],[11,424.5,176.4],[9,529.8,203.4],[14,373.5,187.8],[12,476.6,213.1],[15,427.1,222.8],[13,523.9,246.2],[16,475.1,254.2]],
+    "Hs":[1.97180931,0.0755949,451.62960994,1.21617239,2.07209346,-42.91266456,0.00141301,0.00313503,1.0],
+    "mk":{"0":[1,0,[0,1]],"1":[3,0,[2,3]],"2":[5,0,[4,5]],"3":[0,1,[0,6]],"4":[2,1,[1,2,7,8]],"5":[4,1,[3,4,9,10]],"6":[6,1,[5,11]],"7":[1,2,[6,7,12,13]],"8":[3,2,[8,9,14,15]],"9":[5,2,[10,11,16,17]],"10":[0,3,[12,18]],"11":[2,3,[13,14,19,20]],"12":[4,3,[15,16,21,22]],"13":[6,3,[17,23]],"14":[1,4,[18,19]],"15":[3,4,[20,21]],"16":[5,4,[22,23]]}};
+  var S=28.43; // printed square, mm
+
+  /* ================= 1. pinhole ================= */
+  var pin=q('.ln-pin'), eq=q('.ln-eq');
+  var VW=360, VH=292;
+  var FX=493.08, CX=645.87, IW=1280;
+  var OX=44, FU=88, KP=FU/FX, M=0.98; // pinhole x, f in svg units, px->units, mm->units
+  var AY=22+CX*KP, PX=OX+FU;
+  var yTop=AY-CX*KP, yBot=AY+(IW-CX)*KP;
+  var defs=el('defs',{},pin), cp=el('clipPath',{id:'ln-clip'},defs); el('rect',{x:0,y:0,width:VW,height:VH},cp);
+  var gc=el('g',{'clip-path':'url(#ln-clip)'},pin);
+  // field of view
+  var ex=VW, fy1=AY+(yTop-AY)*(ex-OX)/(PX-OX), fy2=AY+(yBot-AY)*(ex-OX)/(PX-OX);
+  el('line',{x1:OX,y1:AY,x2:ex,y2:fy1,stroke:'#8b877d','stroke-width':1,'stroke-dasharray':'2 4'},gc);
+  el('line',{x1:OX,y1:AY,x2:ex,y2:fy2,stroke:'#8b877d','stroke-width':1,'stroke-dasharray':'2 4'},gc);
+  // optical axis
+  el('line',{x1:OX,y1:AY,x2:VW,y2:AY,stroke:'#8b877d','stroke-width':1},pin);
+  var tAx=el('text',{x:VW-2,y:AY-5,'text-anchor':'end','font-size':10.5,fill:'#8b877d','font-family':'var(--l-sans)'},pin);tAx.textContent='optical axis';
+  // camera body
+  el('rect',{x:6,y:AY-18,width:OX-10,height:36,rx:5,fill:'#2b2924'},pin);
+  el('path',{d:'M'+(OX-4)+' '+(AY-9)+' L'+OX+' '+(AY-3)+' L'+OX+' '+(AY+3)+' L'+(OX-4)+' '+(AY+9)+' Z',fill:'#2b2924'},pin);
+  // image plane with a pixel ruler
+  el('line',{x1:PX,y1:yTop,x2:PX,y2:yBot,stroke:'#1b1a17','stroke-width':2},pin);
+  [0,640,1280].forEach(function(u){var y=AY+(u-CX)*KP;el('line',{x1:PX,y1:y,x2:PX+4,y2:y,stroke:'#1b1a17','stroke-width':1},pin);});
+  [0,1280].forEach(function(u){var y=AY+(u-CX)*KP;var t=el('text',{x:PX+7,y:y+(u?0:7),'font-size':9.5,fill:'#8b877d','font-family':'var(--l-sans)'},pin);t.textContent=u+' px';});
+  var tIP=el('text',{x:PX-6,y:yTop+4,'text-anchor':'end','font-size':11,fill:'#55524b','font-family':'var(--l-sans)'},pin);tIP.textContent='image plane';
+  // principal point
+  el('circle',{cx:PX,cy:AY,r:2.6,fill:'#1b1a17'},pin);
+  var tc=el('text',{x:PX+6,y:AY+13,'font-size':11,fill:'#1b1a17','font-family':'var(--l-sans)'},pin);tc.textContent='c = 646';
+  // f bracket above the axis
+  var fby=AY-12;
+  el('path',{d:'M'+OX+' '+(fby+4)+' V'+fby+' H'+PX+' V'+(fby+4),fill:'none',stroke:'#55524b','stroke-width':1},pin);
+  var tf=el('text',{x:(OX+PX)/2,y:fby-5,'text-anchor':'middle','font-size':11,fill:'#55524b','font-family':'var(--l-sans)'},pin);tf.textContent='f = 493 px';
+  var tO=el('text',{x:OX-18,y:AY+32,'text-anchor':'middle','font-size':10.5,fill:'#8b877d','font-family':'var(--l-sans)'},pin);tO.textContent='pinhole';
+  el('circle',{cx:OX,cy:AY,r:2.4,fill:'#faf8f3',stroke:'#1b1a17','stroke-width':1.2},pin);
+  // world
+  var gSheet=el('g',{},pin);
+  var ray=el('line',{stroke:'#2a78b8','stroke-width':1.6},pin);
+  var zLine=el('path',{fill:'none',stroke:'#55524b','stroke-width':1},pin), zTxt=el('text',{'text-anchor':'middle','font-size':11,fill:'#55524b','font-family':'var(--l-sans)'},pin);
+  var xLine=el('path',{fill:'none',stroke:'#55524b','stroke-width':1},pin), xTxt=el('text',{'font-size':11,fill:'#55524b','font-family':'var(--l-sans)'},pin);
+  var uDot=el('circle',{r:3.6,fill:'#2a78b8',stroke:'#faf8f3','stroke-width':1},pin);
+  var uTxt=el('text',{'text-anchor':'end','font-size':11.5,fill:'#2a78b8','font-family':'var(--l-sans)','paint-order':'stroke',stroke:'#faf8f3','stroke-width':3},pin);
+  var drag=el('g',{'class':'ln-drag',tabindex:0,role:'slider','aria-label':'Board corner. Left and right change its depth, up and down move to the next corner on the sheet.'},pin);
+  el('circle',{'class':'ln-halo',r:12,fill:'rgba(154,91,46,.12)',stroke:'rgba(154,91,46,.55)','stroke-width':1},drag);
+  el('circle',{r:4.4,fill:'#2ecc71',stroke:'#1b1a17','stroke-width':1},drag);
+  var Z=190, N=2; // depth mm, corner index along the sheet (X = N*S)
+  function wx(z){return OX+z*M;} function wy(x){return AY+x*M;}
+  var ZMIN=110, ZMAX=(VW-14-OX)/M;
+  function drawPin(){
+    var X=N*S, u=FX*X/Z+CX, inFrame=u>=0&&u<=IW;
+    while(gSheet.firstChild) gSheet.removeChild(gSheet.firstChild);
+    var x0=wx(Z);
+    for(var k=-4;k<4;k++){ el('rect',{x:x0-2.5,y:wy(k*S),width:5,height:S*M,fill:(k&1)?'#1b1a17':'#fff',stroke:'#1b1a17','stroke-width':.6},gSheet);}
+    var t=el('text',{x:Math.min(x0,VW-60),y:wy(-4*S)-8,'text-anchor':'middle','font-size':10.5,fill:'#8b877d','font-family':'var(--l-sans)'},gSheet);t.textContent='our sheet, edge on';
+    var px=wx(Z), py=wy(X);
+    drag.setAttribute('transform','translate('+px+' '+py+')');
+    ray.setAttribute('x1',OX);ray.setAttribute('y1',AY);ray.setAttribute('x2',px);ray.setAttribute('y2',py);
+    ray.setAttribute('stroke-opacity',inFrame?1:.35);
+    var iy=AY+(u-CX)*KP;
+    uDot.setAttribute('cx',PX);uDot.setAttribute('cy',iy);uDot.style.display=inFrame?'':'none';
+    uTxt.setAttribute('x',PX-8);uTxt.setAttribute('y',iy+4);uTxt.textContent=inFrame?('u = '+Math.round(u)):'';
+    var zy=VH-6;
+    zLine.setAttribute('d','M'+OX+' '+(zy-8)+' V'+(zy-4)+' H'+px+' V'+(zy-8));
+    zTxt.setAttribute('x',(OX+px)/2+30);zTxt.setAttribute('y',zy-8);zTxt.textContent='Z = '+Math.round(Z)+' mm';
+    var xx=px+14;
+    xLine.setAttribute('d','M'+(xx-4)+' '+AY+' H'+xx+' V'+py+' H'+(xx-4));
+    xTxt.setAttribute('x',Math.min(xx+5,VW-50));xTxt.setAttribute('y',(AY+py)/2+4);xTxt.textContent='X = '+X.toFixed(0)+' mm';
+    xLine.style.display=xTxt.style.display=X===0?'none':'';
+    eq.innerHTML='u = f&middot;X/Z + c<br><span class="ln-dim">&nbsp;&nbsp;= 493 &times; '+X.toFixed(1)+' / '+Math.round(Z)+' + 646 = </span><b>'+
+      (inFrame?Math.round(u)+' px':Math.round(u)+' px: outside the frame')+'</b>';
+    drag.setAttribute('aria-valuetext','corner at X '+X.toFixed(0)+' millimetres, depth '+Math.round(Z)+' millimetres, lands at pixel '+Math.round(u));
+  }
+  function svgPt(e){var r=pin.getBoundingClientRect();return [(e.clientX-r.left)*VW/r.width,(e.clientY-r.top)*VH/r.height];}
+  var dragging=false;
+  drag.addEventListener('pointerdown',function(e){dragging=true;drag.setPointerCapture(e.pointerId);e.preventDefault();});
+  drag.addEventListener('pointermove',function(e){if(!dragging)return;var p=svgPt(e);
+    Z=Math.max(ZMIN,Math.min(ZMAX,(p[0]-OX)/M)); N=Math.max(-3,Math.min(3,Math.round((p[1]-AY)/M/S))); drawPin();});
+  drag.addEventListener('pointerup',function(){dragging=false;});
+  drag.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){Z=Math.max(ZMIN,Z-10);} else if(e.key==='ArrowRight'){Z=Math.min(ZMAX,Z+10);}
+    else if(e.key==='ArrowUp'){N=Math.max(-3,N-1);} else if(e.key==='ArrowDown'){N=Math.min(3,N+1);} else return;
+    e.preventDefault(); drawPin();
+  });
+  drawPin();
+
+  /* ================= 2. distortion on the real frame ================= */
+  var cv=q('.ln-stage canvas'), ctx=cv.getContext('2d'), ov=q('.ln-ov'), slider=q('#ln-a');
+  var W=D.W, H=D.H, K=D.K, NK=D.newK, dc=D.dist;
+  var srcData=null, outImg=ctx.createImageData(W,H);
+  var img=new Image(); img.decoding='async';
+  img.onload=function(){var c2=document.createElement('canvas');c2.width=W;c2.height=H;var x2=c2.getContext('2d');x2.drawImage(img,0,0,W,H);
+    try{srcData=x2.getImageData(0,0,W,H).data;}catch(err){srcData=null;}
+    render();};
+  img.src='media/lens_charuco.jpg';
+  function kAt(a){var t=Math.min(1,a);return [NK[0]+(K[0]-NK[0])*t,NK[1]+(K[1]-NK[1])*t,NK[2]+(K[2]-NK[2])*t,NK[3]+(K[3]-NK[3])*t];}
+  function distortN(x,y,a){var k1=dc[0]*a,k2=dc[1]*a,p1=dc[2]*a,p2=dc[3]*a,k3=dc[4]*a,r2=x*x+y*y,rad=1+k1*r2+k2*r2*r2+k3*r2*r2*r2;
+    return [x*rad+2*p1*x*y+p2*(r2+2*x*x), y*rad+p1*(r2+2*y*y)+2*p2*x*y];}
+  function undistortN(xd,yd,a){var k1=dc[0]*a,k2=dc[1]*a,p1=dc[2]*a,p2=dc[3]*a,k3=dc[4]*a,x=xd,y=yd;
+    for(var i=0;i<6;i++){var r2=x*x+y*y,rad=1+k1*r2+k2*r2*r2+k3*r2*r2*r2,dx=2*p1*x*y+p2*(r2+2*x*x),dy=p1*(r2+2*y*y)+2*p2*x*y;x=(xd-dx)/rad;y=(yd-dy)/rad;}
+    return [x,y];}
+  // undistorted pixel -> displayed pixel at amount a
+  function fwd(u,v,a){var x=(u-NK[2])/NK[0],y=(v-NK[3])/NK[1],d=distortN(x,y,a),k=kAt(a);return [k[0]*d[0]+k[2],k[1]*d[1]+k[3]];}
+  function render(){
+    var a=+slider.value/100;
+    if(srcData){
+      var k=kAt(a), o=outImg.data, s=srcData;
+      for(var v=0;v<H;v++){for(var u=0;u<W;u++){
+        var n=undistortN((u-k[2])/k[0],(v-k[3])/k[1],a), su=n[0]*NK[0]+NK[2], sv=n[1]*NK[1]+NK[3], i=(v*W+u)*4;
+        if(su<0||sv<0||su>W-1.001||sv>H-1.001){o[i]=13;o[i+1]=12;o[i+2]=10;o[i+3]=255;continue;}
+        var x0=su|0,y0=sv|0,fx=su-x0,fy=sv-y0,j=(y0*W+x0)*4,j2=j+W*4;
+        for(var c=0;c<3;c++){o[i+c]=(s[j+c]*(1-fx)+s[j+4+c]*fx)*(1-fy)+(s[j2+c]*(1-fx)+s[j2+4+c]*fx)*fy;}
+        o[i+3]=255;}}
+      ctx.putImageData(outImg,0,0);
+    }
+    drawOverlay(a);
+  }
+  function Hs(x,y){var h=D.Hs,w=h[6]*x+h[7]*y+h[8];return [(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w];}
+  // the sheet's own grid lines (lattice), within the sheet
+  var LINES=[];
+  for(var r=0;r<=5;r++) LINES.push({dir:'row',k:r});
+  for(var c=0;c<=7;c++) LINES.push({dir:'col',k:c});
+  function linePts(L,a){
+    var pts=[], hi=L.dir==='row'?7*S:5*S;
+    for(var t=0;t<=hi;t+=3){var p=L.dir==='row'?Hs(t,L.k*S):Hs(L.k*S,t);pts.push(fwd(p[0],p[1],a));}
+    return pts;
+  }
+  // a ruled grid of lines that are straight in the pinhole image (graph paper laid over the frame)
+  var RULE=[];
+  for(var i=1;i<8;i++) RULE.push({x:i*W/8});
+  for(i=1;i<5;i++) RULE.push({y:i*H/5});
+  RULE.push({y:H*0.1}); // a line near the top of the frame
+  function rulePts(R,a){var pts=[];
+    if(R.x!=null){for(var v=-10;v<=H+10;v+=6)pts.push(fwd(R.x,v,a));}
+    else{for(var u=-10;u<=W+10;u+=6)pts.push(fwd(u,R.y,a));}
+    return pts;}
+  var gRule=el('g',{},ov), gLat=el('g',{},ov), gRef=el('g',{},ov), gCor=el('g',{},ov), gMk=el('g',{},ov), gHi=el('g',{},ov);
+  var sel=8;
+  function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');}
+  function drawOverlay(a){
+    [gRule,gLat,gRef,gCor,gMk,gHi].forEach(function(g){while(g.firstChild)g.removeChild(g.firstChild);});
+    RULE.slice(0,-1).forEach(function(R){el('polyline',{points:poly(rulePts(R,a)),fill:'none',stroke:'#fff','stroke-opacity':.38,'stroke-width':1},gRule);});
+    LINES.forEach(function(L){el('polyline',{points:poly(linePts(L,a)),fill:'none',stroke:'#f2c230','stroke-width':1.5},gLat);});
+    // measure the bow of the line that is straight along the top of the undistorted frame
+    var P=rulePts(RULE[RULE.length-1],a), A=fwd(0,H*0.1,a), B=fwd(W,H*0.1,a);
+    var dx=B[0]-A[0],dy=B[1]-A[1],Ln=Math.hypot(dx,dy),bow=0,mi=0;
+    P.forEach(function(p,i){var d=((p[0]-A[0])*dy-(p[1]-A[1])*dx)/Ln;if(Math.abs(d)>Math.abs(bow)){bow=d;mi=i;}});
+    el('polyline',{points:poly(P),fill:'none',stroke:'#fff','stroke-width':2.2},gRef);
+    el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#fff','stroke-width':1.3,'stroke-dasharray':'5 4'},gRef);
+    var m=P[mi], fx=m[0]-bow*dy/Ln, fy=m[1]+bow*dx/Ln;
+    if(Math.abs(bow)>1.5){el('line',{x1:m[0],y1:m[1],x2:fx,y2:fy,stroke:'#e5534b','stroke-width':2.4},gRef);
+      var bt=el('text',{x:m[0]+8,y:Math.max(m[1],fy)+15,'font-size':12,fill:'#fff','font-family':'var(--l-sans)','paint-order':'stroke',stroke:'rgba(0,0,0,.6)','stroke-width':3},gRef);
+      bt.textContent=(Math.abs(bow)*2).toFixed(0)+' px';}
+    // corners
+    D.corners.forEach(function(c){var p=fwd(c[1],c[2],a);el('circle',{cx:p[0],cy:p[1],r:3.2,fill:'#2ecc71',stroke:'#0d0c0a','stroke-width':1},gCor);});
+    // marker ID pills
+    D.markers.forEach(function(m){
+      var p=fwd(m[1],m[2],a), id=m[0], on=id===sel;
+      var g=el('g',{'class':'ln-mk',tabindex:0,role:'button','aria-pressed':on?'true':'false','aria-label':'ArUco marker '+id,transform:'translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')'},gMk);
+      g.dataset.id=id;
+      el('rect',{x:-9,y:-7.5,width:18,height:15,rx:7.5,fill:on?'#9a5b2e':'rgba(255,255,255,.93)',stroke:on?'#fff':'#0d0c0a','stroke-width':on?1.5:.8},g);
+      var t=el('text',{x:0,y:4,'text-anchor':'middle','font-size':10.5,fill:on?'#fff':'#1b1a17','font-family':'var(--l-sans)'},g);t.textContent=id;
+    });
+    // selected marker's corners
+    var mk=D.mk[sel];
+    if(mk){mk[2].forEach(function(cid){var c=D.corners.filter(function(cc){return cc[0]===cid;})[0];if(!c)return;var p=fwd(c[1],c[2],a);
+      el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:'#9a5b2e','stroke-width':2.2},gHi);
+      el('circle',{cx:p[0],cy:p[1],r:7,fill:'none',stroke:'#fff','stroke-width':.8},gHi);
+      });}
+      '<b>'+(a>0.995&&a<1.005?'Our wrist lens.':(a<1?'Part of our lens.':'Exaggerated &times;'+a.toFixed(1)+'.'))+'</b> Lines that are straight in the world (white) come out curved; the one near the top of the frame bows <b>'+b.toFixed(0)+' px</b> (of 1280) off its dashed chord. Radial distortion moves each point along its radius: r&prime; = r(1 + k&#8321;r&sup2; + k&#8322;r&#8308; + k&#8323;r&#8310;), so the edges suffer most.';
+    slider.setAttribute('aria-valuetext',a<0.005?'undistorted':(a>0.995&&a<1.005?'our wrist lens':'distortion times '+a.toFixed(2)));
+  }
+  ov.addEventListener('click',function(e){var g=e.target.closest('.ln-mk');if(!g)return;sel=+g.dataset.id;drawOverlay(+slider.value/100);
+    var f=ov.querySelector('.ln-mk[data-id="'+sel+'"]'); if(f) f.focus();});
+  ov.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var g=e.target.closest('.ln-mk');if(!g)return;e.preventDefault();sel=+g.dataset.id;drawOverlay(+slider.value/100);
+    var f=ov.querySelector('.ln-mk[data-id="'+sel+'"]'); if(f) f.focus();});
+  var raf=0; slider.addEventListener('input',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render);});
+  drawOverlay(1);
+})();
+</script>

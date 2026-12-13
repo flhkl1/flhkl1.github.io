@@ -1,0 +1,130 @@
+<style>
+#fig-classify{
+  --cl-paper:var(--paper,#faf8f3);--cl-ink:var(--ink,#1b1a17);--cl-soft:var(--soft,#55524b);--cl-faint:var(--faint,#8b877d);
+  --cl-rule:var(--rule,#e4dfd3);--cl-wood:var(--wood,#9a5b2e);--cl-wood-soft:var(--wood-soft,#f1e7da);--cl-err:var(--c-error,#e5534b);
+  --cl-sans:var(--sans,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif);--cl-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+  color:var(--cl-ink);font-family:var(--cl-sans)
+}
+#fig-classify .cl-sec{padding:20px 0 6px;border-top:1px solid var(--cl-rule)}
+#fig-classify .cl-sec:first-child{border-top:0;padding-top:0}
+#fig-classify .cl-h{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cl-faint);margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+#fig-classify .cl-h .cl-n{font-family:var(--cl-mono);letter-spacing:0;color:var(--cl-wood)}
+#fig-classify .cl-chip{font-size:11.5px;letter-spacing:.02em;text-transform:none;border:1px solid var(--cl-rule);border-radius:999px;padding:1px 9px;color:var(--cl-soft)}
+#fig-classify .cl-lead{font-size:14px;line-height:1.55;color:var(--cl-soft);margin:0 0 14px;max-width:780px}
+#fig-classify .cl-lead b{font-weight:600;color:var(--cl-ink)}
+#fig-classify .cl-pipe{display:grid;grid-template-columns:minmax(0,300px) auto 92px auto 88px auto minmax(0,1fr);gap:10px 12px;align-items:center}
+#fig-classify svg{display:block;width:100%;height:auto}
+#fig-classify .cl-board{cursor:pointer;border-radius:4px;outline:none;touch-action:manipulation}
+#fig-classify .cl-board:focus-visible{box-shadow:0 0 0 2px var(--cl-paper),0 0 0 4px var(--cl-wood)}
+#fig-classify .cl-ar{color:var(--cl-faint);font-size:18px;text-align:center}
+#fig-classify .cl-crop svg{border-radius:3px;box-shadow:0 1px 0 rgba(27,26,23,.08)}
+#fig-classify .cl-net{border:1px solid var(--cl-ink);border-radius:6px;padding:12px 8px;text-align:center;font-size:13px;line-height:1.35;color:var(--cl-ink)}
+#fig-classify .cl-net small{display:block;color:var(--cl-faint);font-size:11.5px;margin-top:4px}
+#fig-classify .cl-small{font-size:12px;color:var(--cl-faint);line-height:1.4;margin:6px 0 0;text-align:center}
+#fig-classify .cl-classes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 5px}
+#fig-classify .cl-cls{margin:0}
+#fig-classify .cl-cls i{display:block;aspect-ratio:116/212;border-radius:3px;background-image:url(media/classify_crops.jpg);background-size:1482.76% 100%;background-repeat:no-repeat}
+#fig-classify .cl-cls span{display:block;font-size:11.5px;color:var(--cl-soft);text-align:center;margin-top:3px;font-family:var(--cl-mono)}
+#fig-classify .cl-cls.empty{grid-row:span 2;align-self:center}
+#fig-classify .cl-gl{font-size:11.5px;color:var(--cl-faint);margin:0 0 6px}
+#fig-classify .cl-stat{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:13px;color:var(--cl-soft)}
+#fig-classify .cl-stat b{font-family:var(--cl-mono);font-weight:400;font-size:24px;color:var(--cl-ink)}
+#fig-classify .cl-fail{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px 28px;align-items:center}
+#fig-classify .cl-king{border-radius:4px;display:block;width:100%;aspect-ratio:1;background-image:url(media/classify_crops.jpg);background-size:811.3% 100%;background-position:100% 0}
+#fig-classify .cl-next{font-size:14px;color:var(--cl-ink);margin:18px 0 0;padding-top:12px;border-top:1px dashed var(--cl-rule)}
+#fig-classify .cl-next span{color:var(--cl-wood)}
+@media (max-width:820px){
+  #fig-classify .cl-pipe{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
+  #fig-classify .cl-pipe .cl-ar.cl-a2{display:none}
+  #fig-classify .cl-boardwrap{grid-column:1/-1;max-width:360px}
+  #fig-classify .cl-pipe .cl-a1{display:none}
+  #fig-classify .cl-galwrap{grid-column:1/-1}
+}
+@media (max-width:520px){#fig-classify .cl-fail{grid-template-columns:96px minmax(0,1fr)}}
+</style>
+<figure class="cv wide" id="fig-classify">
+  <section class="cl-sec" aria-label="Classifying each square">
+    <h3 class="cl-h"><span><span class="cl-n">1</span> &nbsp;Rectify, cut 64 crops, classify</span><span class="cl-chip">real frame, 8 Dec &middot; ChessReD2K crops</span></h3>
+    <div class="cl-pipe">
+      <div class="cl-boardwrap"><svg class="cl-board" viewBox="-0.5 -0.5 9 9" tabindex="0" role="application" aria-label="Rectified board. Click a square, or use the arrow keys, to see its crop."></svg></div>
+      <div class="cl-ar cl-a1" aria-hidden="true">&rarr;</div>
+      <div class="cl-crop"><svg class="cl-cropsvg" viewBox="0 0 1.3 2.38" role="img" aria-label="The crop of the selected square"></svg><p class="cl-small cl-sqname"></p></div>
+      <div class="cl-ar" aria-hidden="true">&rarr;</div>
+      <div><div class="cl-net">ResNet-18<small>13-way</small></div></div>
+      <div class="cl-ar cl-a2" aria-hidden="true">&rarr;</div>
+      <div class="cl-galwrap">
+        <p class="cl-gl">13 classes</p>
+        <div class="cl-classes"></div>
+      </div>
+    </div>
+    <div class="cl-stat"><b>99.5%</b><span>squares right, ChessReD2K (annotated corners)</span></div>
+  </section>
+
+  <section class="cl-sec" aria-label="Where it failed: the robot's own camera">
+    <h3 class="cl-h"><span><span class="cl-n">2</span> &nbsp;A king from above: what it was called</span><span class="cl-chip">real frame, original robot&rsquo;s overhead camera &middot; multi-set ViT-S</span></h3>
+    <div class="cl-fail">
+      <div><i class="cl-king" role="img" aria-label="A white king seen from almost straight above: a stack of rings, its cross invisible"></i><p class="cl-small">white king, from above</p></div>
+      <div>
+        <svg class="cl-bar" viewBox="0 0 820 74" role="img" aria-label="Out of 363 frames: king 5.8 percent, bishop 61.7 percent, rook 11.0, pawn 9.9, queen 8.0, knight 3.0, empty 0.6."></svg>
+      </div>
+    </div>
+    <p class="cl-next">occupied and white: <b style="font-family:var(--cl-mono);font-weight:400">99.4%</b> of frames <span>&darr;</span></p>
+  </section>
+  <figcaption>Square classifiers work on familiar photos and fail on the robot&rsquo;s own camera, but occupancy and colour survive.</figcaption>
+</figure>
+<script>
+(function(){
+  var root=document.getElementById('fig-classify'); if(!root) return;
+  var NS='http://www.w3.org/2000/svg';
+  function q(s){return root.querySelector(s);}
+  function el(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  var BOARD='media/classify_board.jpg', PAD=.15, UP=1.08;
+  var bs=q('.cl-board'), cs=q('.cl-cropsvg'), nameOut=q('.cl-sqname');
+  el('image',{href:BOARD,x:-.5,y:-.5,width:9,height:9,preserveAspectRatio:'none'},bs);
+  var gg=el('g',{stroke:'rgba(27,26,23,.35)','stroke-width':.025},bs);
+  for(var k=0;k<=8;k++){el('line',{x1:k,y1:0,x2:k,y2:8},gg);el('line',{x1:0,y1:k,x2:8,y2:k},gg);}
+  var cropR=el('rect',{fill:'rgba(250,248,243,.18)',stroke:'#fbf7ee','stroke-width':.05,'stroke-dasharray':'.12 .08'},bs);
+  var sqR=el('rect',{width:1,height:1,fill:'none',stroke:'#1b1a17','stroke-width':.07},bs);
+  var sqR2=el('rect',{width:1,height:1,fill:'none',stroke:'#fbf7ee','stroke-width':.03},bs);
+  el('image',{href:BOARD,x:0,y:0,width:9,height:9,preserveAspectRatio:'none'},cs);
+  var cImg=cs.firstChild;
+  var cSq=el('rect',{x:PAD,y:PAD+UP,width:1,height:1,fill:'none',stroke:'#fbf7ee','stroke-width':.03,'stroke-dasharray':'.08 .06'},cs);
+  var sel=[1,4];
+  function show(c,r){
+    sel=[Math.max(0,Math.min(7,c)),Math.max(0,Math.min(7,r))];c=sel[0];r=sel[1];
+    var x0=c-PAD,y0=r-PAD-UP;
+    cropR.setAttribute('x',x0);cropR.setAttribute('y',y0);cropR.setAttribute('width',1+2*PAD);cropR.setAttribute('height',1+2*PAD+UP);
+    [sqR,sqR2].forEach(function(s){s.setAttribute('x',c);s.setAttribute('y',r);});
+    cImg.setAttribute('x',-.5-x0);cImg.setAttribute('y',-.5-y0);
+    nameOut.textContent='crop '+(r*8+c+1)+' of 64';
+  }
+  function at(e){var b=bs.getBoundingClientRect();return[Math.floor((e.clientX-b.left)/b.width*9-.5),Math.floor((e.clientY-b.top)/b.height*9-.5)];}
+  bs.addEventListener('click',function(e){var p=at(e);if(p[0]>=0&&p[0]<8&&p[1]>=0&&p[1]<8)show(p[0],p[1]);});
+  bs.addEventListener('keydown',function(e){var m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){show(sel[0]+m[0],sel[1]+m[1]);e.preventDefault();}});
+  show(1,4);
+
+  // the 13 classes
+  var CL=[['empty','empty'],['P','white pawn'],['N','white knight'],['B','white bishop'],['R','white rook'],['Q','white queen'],['K','white king'],['p','black pawn'],['n','black knight'],['b','black bishop'],['r','black rook'],['q','black queen'],['k','black king']];
+  var box=q('.cl-classes');
+  CL.forEach(function(c,i){
+    var f=document.createElement('figure');f.className='cl-cls'+(i===0?' empty':'');
+    var t=document.createElement('i');t.setAttribute('role','img');t.setAttribute('aria-label',c[1]+', a ChessReD2K test crop');
+    t.style.backgroundPosition=(i*116/(1720-116)*100).toFixed(3)+'% 0';
+    var s=document.createElement('span');s.textContent=c[0];s.title=c[1];
+    f.appendChild(t);f.appendChild(s);box.appendChild(f);
+  });
+
+  // what the king was called (363 frames)
+  var bar=q('.cl-bar'), DATA=[['king',21],['bishop',224],['rook',40],['pawn',36],['queen',29],['knight',11],['empty',2]], N=363, W=820, x=0;
+  DATA.forEach(function(d,i){
+    var w=d[1]/N*W, col=i===0?'#1b1a17':i===1?'#e5534b':'#d8d1c4';
+    el('rect',{x:x,y:18,width:Math.max(w-1.5,1),height:20,fill:col},bar);
+    var pct=(d[1]/N*100).toFixed(1)+'%';
+    var lx=i===0?0:i===1?Math.max(x+2,44):x+2;
+    if(i<2||w>36){el('text',{x:lx,y:54,'font-size':12,fill:i===1?'#c0392b':i===0?'#1b1a17':'#55524b','font-family':'var(--cl-sans)'},bar,d[0]);
+      el('text',{x:lx,y:69,'font-size':11.5,fill:'#8b877d','font-family':'var(--cl-mono)'},bar,pct);}
+    x+=w;
+  });
+  el('text',{x:W,y:11,'font-size':11.5,fill:'#8b877d','text-anchor':'end','font-family':'var(--cl-sans)'},bar,'n = 363 frames');
+})();
+</script>
