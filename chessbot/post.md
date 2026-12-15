@@ -184,5 +184,5 @@ CHEAT SHEET (this comment never shows on the page)
   ---                     a thin rule; paragraphs after it are set small, as credits
 
 The title, dek and authors are the block at the very top of this file. The stream and the
-paper / Twitch / Code buttons are in index.html (search for data-twitch-video).
+paper / YouTube / Code buttons are in index.html (search for data-youtube).
 -->
